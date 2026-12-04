@@ -1,9 +1,11 @@
 import {
     BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide,
     Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
-    MeshStandardMaterial, Object3D, RepeatWrapping, SRGBColorSpace
-} from "../vendor/three-0.187.0.js?v=79501fc024a2";
-import {locais, porta, pilares} from "./geometria.js?v=79501fc024a2";
+    MeshStandardMaterial, Object3D, RepeatWrapping, SRGBColorSpace, TorusGeometry, Vector3
+} from "../vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import {locais, porta, pilares} from "./geometria.js?v=6a29d2ebbbc4";
+
+import {criarVitrais} from "../vitrais.js?v=6a29d2ebbbc4";
 
 // Uma unidade da planta continua sendo a unidade de colisão e de salvamento.
 export const escala = .118;
@@ -37,46 +39,6 @@ function silhar(piso) {
         }
     },true);
 }
-function vidro(rotulo) {
-    return textura(192,384,(c,w,h)=>{
-        const arco=()=>{c.beginPath();c.moveTo(5,h-5);c.lineTo(5,132);c.quadraticCurveTo(7,66,96,6);c.quadraticCurveTo(185,66,187,132);c.lineTo(187,h-5);c.closePath();};
-        arco();c.clip();c.fillStyle="#303345";c.fillRect(0,0,w,h);
-        const cores=["#3770a9","#5aaeb3","#ba657e","#8e3e65","#d4aa65","#7894c4"];
-        for(let j=-1;j<12;j++)for(let i=-1;i<5;i++){
-            const x=i*48+(j%2)*24,y=j*36;
-            c.fillStyle=cores[Math.abs(i*3+j*5+rotulo)%cores.length];c.strokeStyle="#323548";c.lineWidth=2.5;
-            c.beginPath();c.moveTo(x,y-27);c.lineTo(x+24,y+8);c.lineTo(x,y+43);c.lineTo(x-24,y+8);c.closePath();c.fill();c.stroke();
-        }
-        for(const [x,y,r] of [[96,125,45],[96,254,55]]){
-            c.strokeStyle="#efd898";c.lineWidth=5;c.fillStyle="#563e65";c.beginPath();c.arc(x,y,r,0,tau);c.fill();c.stroke();
-            for(let k=0;k<8;k++){
-                const a=k*tau/8, b=a+.29;
-                c.beginPath();c.moveTo(x,y);
-                c.quadraticCurveTo(x+Math.cos(b)*r*.88,y+Math.sin(b)*r*.88,x+Math.cos(a)*r*.88,y+Math.sin(a)*r*.88);
-                c.quadraticCurveTo(x+Math.cos(a-.34)*r*.64,y+Math.sin(a-.34)*r*.64,x,y);
-                c.fillStyle=k%2?"#68a7c1":"#e8b577";c.fill();
-            }
-            c.beginPath();c.arc(x,y,r*.19,0,tau);c.fillStyle="#ffda93";c.fill();
-        }
-        c.fillStyle="#302b3d";c.fillRect(0,h-11,w,6);c.fillRect(2,181,w-4,4);
-        arco();c.strokeStyle="#dfc194";c.lineWidth=11;c.stroke();
-    });
-}
-function rosacea() {
-    return textura(256,256,(c)=>{
-        c.translate(128,128);
-        const disco=(r,cor)=>{c.beginPath();c.arc(0,0,r,0,tau);c.fillStyle=cor;c.fill();};
-        disco(127,"#b7a284");disco(120,"#363449");disco(113,"#674666");
-        for(let i=0;i<12;i++){
-            c.save();c.rotate(tau*i/12);c.lineWidth=3;c.strokeStyle="#ceae82";
-            c.beginPath();c.moveTo(18,0);c.bezierCurveTo(49,-23,85,-19,107,0);c.bezierCurveTo(82,20,48,24,18,0);
-            c.fillStyle=i%3===0?"#bd668a":i%3===1?"#5395c2":"#68b7b8";c.fill();c.stroke();
-            c.beginPath();c.moveTo(55,0);c.lineTo(77,-12);c.lineTo(95,0);c.lineTo(77,12);c.closePath();c.fillStyle="#e2a971";c.fill();
-            c.restore();
-        }
-        disco(24,"#d4aa6d");disco(18,"#7d4563");disco(10,"#ffda93");
-    });
-}
 function mosaico() {
     return textura(160,160,c=>{
         c.translate(80,80);c.beginPath();c.arc(0,0,76,0,tau);c.strokeStyle="#d5af72";c.lineWidth=4;c.stroke();
@@ -85,16 +47,35 @@ function mosaico() {
         c.beginPath();c.arc(0,0,10,0,tau);c.fillStyle="#c79a65";c.fill();
     });
 }
-function luzColorida() {
-    return textura(96,192,(c,w,h)=>{
-        const g=c.createRadialGradient(w*.5,h*.48,0,w*.5,h*.48,h*.5);
-        g.addColorStop(0,"#eac99544");g.addColorStop(.35,"#ab91b435");g.addColorStop(1,"#81659b00");
-        c.fillStyle=g;c.fillRect(0,0,w,h);
-        c.globalCompositeOperation="destination-out";c.strokeStyle="#000a";c.lineWidth=3;
-        for(let i=-h;i<w+h;i+=24){c.beginPath();c.moveTo(i,0);c.lineTo(i+h*.6,h);c.stroke();}
+function oclusao() {
+    return textura(96,96,(c,w,h)=>{
+        const grad=c.createRadialGradient(w/2,h/2,.5,w/2,h/2,w/2);
+        grad.addColorStop(0,"#160e19ed");grad.addColorStop(.22,"#211925b0");
+        grad.addColorStop(.55,"#241c273a");grad.addColorStop(1,"#241c2700");
+        c.fillStyle=grad;c.fillRect(0,0,w,h);
     });
 }
-
+function fachos() {
+    return textura(128,256,(c,w,h)=>{
+        for(let x=0;x<w;x++){
+            const u=x/w,borda=Math.sin(Math.PI*u)**1.5;
+            const a=borda*(.23+.1*Math.sin(u*48)+.07*Math.sin(u*83+.7));
+            const g=c.createLinearGradient(0,0,0,h);
+            g.addColorStop(0,"rgba(195,191,210,"+a*.02+")");
+            g.addColorStop(.31,"rgba(182,174,205,"+a*.29+")");
+            g.addColorStop(.76,"rgba(215,207,209,"+a*.55+")");
+            g.addColorStop(1,"rgba(238,213,190,"+a+")");c.fillStyle=g;c.fillRect(x,0,1,h);
+        }
+    });
+}
+function folhaDeCapitel(){
+    const frente=[[0,0,.02],[-.55,.26,.47],[-.37,.57,.93],[-.57,.78,1.05],[-.15,.74,1.05],[0,1,.92],
+        [.15,.74,1.05],[.57,.78,1.05],[.37,.57,.93],[.55,.26,.47]];
+    const meio=[0,.48,.99],vert=[];
+    for(let i=0;i<frente.length;i++)vert.push(...frente[i],...frente[(i+1)%frente.length],...meio);
+    const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(vert,3));geo.computeVertexNormals();
+    return geo;
+}
 export function construirCatedral(cena,aoTexturizar) {
     const raiz=new Group();cena.add(raiz);
     const geometrias=[],materiais=[],texturas=[];
@@ -118,17 +99,20 @@ export function construirCatedral(cena,aoTexturizar) {
         }
         contexto.restore();pavimento.map.needsUpdate=true;aoTexturizar();
     };
-    cantaria.src=new URL("../modelos/texturas/cantaria.webp?v=79501fc024a2",import.meta.url).href;
-    const pedra=superficie("#ae9f94"), fuste=superficie("#e6d8c8"), sombra=superficie("#746d73"), friso=superficie("#bba68f"), bronze=superficie("#a58550",{metalness:.35});
-    const telha=superficie("#817c8c"), vinho=superficie("#7e344a"), forro=superficie("#575367");
+    cantaria.src=new URL("../modelos/texturas/cantaria.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    const pedra=superficie("#a19692"), fuste=superficie("#d5c8b8"), sombra=superficie("#675e65"), friso=superficie("#baaa96"), bronze=superficie("#a47d44",{metalness:.48,roughness:.42});
+    const telha=superficie("#534957"), vinho=superficie("#70233a"), forro=superficie("#45404c");
     const vela=iluminada({color:"#ffe0a0"}), ardosia=superficie("#504957");
-    const janelas=[0,2,4].map(i=>iluminada({map:guardada(vidro(i)),transparent:true,alphaTest:.25}));
-    const rosa=iluminada({map:guardada(rosacea()),transparent:true,alphaTest:.25});
-    const realce=iluminada({map:guardada(mosaico()),transparent:true,depthWrite:false});
-    const luz=iluminada({map:guardada(luzColorida()),transparent:true,depthWrite:false});
-    const caixa=new BoxGeometry(1,1,1),cil=new CylinderGeometry(1,1,1,10),haste=new CylinderGeometry(1,1,1,7);
-    const cone=new CylinderGeometry(.03,1,1,6);
-    geometrias.push(caixa,cil,haste,cone);
+    const arte=criarVitrais(aoTexturizar);
+    const janelas=arte.lancetas.map(map=>iluminada({map,transparent:true,alphaTest:.24}));
+    const rosa=iluminada({map:arte.rosa,transparent:true,alphaTest:.24});
+    const realce=iluminada({map:guardada(mosaico()),transparent:true,depthWrite:false,opacity:.76});
+    const vidrosNoPiso=arte.projecoes.map(map=>iluminada({map,transparent:true,depthWrite:false,opacity:.51}));
+    const feixe=iluminada({map:guardada(fachos()),transparent:true,depthWrite:false,opacity:.61});
+    const penumbra=iluminada({map:guardada(oclusao()),transparent:true,depthWrite:false,opacity:.78});
+    const caixa=new BoxGeometry(1,1,1),cil=new CylinderGeometry(1,1,1,14),haste=new CylinderGeometry(1,1,1,8);
+    const cone=new CylinderGeometry(.03,1,1,8),folha=folhaDeCapitel(),anel=new TorusGeometry(1,.045,6,28);
+    anel.rotateX(Math.PI/2);geometrias.push(caixa,cil,haste,cone,folha,anel);
     const instancias=new Map(), paineis=new Map(),tr=new Object3D();
     function bloco(geo,mat,x,y,z,w,h,d,angulo=0){
         let porMaterial=instancias.get(geo);
@@ -152,6 +136,19 @@ export function construirCatedral(cena,aoTexturizar) {
     function painel(mat,x,y,z,angulo,l,h){
         const a=Math.cos(angulo)*l*.5,b=Math.sin(angulo)*l*.5;
         quad(mat,[x-a,y,z-b],[x+a,y,z+b],[x+a,y+h,z+b],[x-a,y+h,z-b]);
+    }
+    function mancha(mat,x,z,l,h,y=.006,desvio=0) {
+        quad(mat,[x-l/2-desvio,y,z+h/2],[x-l/2+desvio,y,z-h/2],[x+l/2+desvio,y,z-h/2],[x+l/2-desvio,y,z+h/2]);
+    }
+    function janela(i,x,y,z,ang,l,h) {
+        const c=Math.cos(ang),s=Math.sin(ang),a=l*.5;
+        painel(janelas[i%3],x,y,z,ang,l,h);
+        bloco(caixa,sombra,x,y-.06,z,l+.20,.13,.19,-ang);
+        for(const n of [-1,1]){
+            const xx=x+n*c*a,zz=z+n*s*a;
+            bloco(haste,friso,xx,y+h*.32,zz,.051,h*.65,.051);
+        }
+        arco(x-c*a,z-s*a,x+c*a,z+s*a,y+h*.65,h*.354,.064,friso);
     }
     // Cada metade de um arco é um segmento circular com centro na linha de nascença oposta.
     const arcoY=(t,altura)=>Math.sqrt(Math.max(0,4-(1+Math.abs(t))**2))*altura/Math.sqrt(3);
@@ -195,6 +192,33 @@ export function construirCatedral(cena,aoTexturizar) {
         for(let j=0;j<4;j++){const a=tau*j/4;bloco(haste,friso,x+Math.cos(a)*r*.83,1.9,z+Math.sin(a)*r*.83,.125,3.15,.125);}
         bloco(cil,sombra,x,3.46,z,r*1.12,.11,r*1.12);bloco(cil,pedra,x,3.59,z,r*1.3,.2,r*1.3);
         bloco(caixa,friso,x,3.76,z,r*2.55,.13,r*2.55);
+        bloco(cil,friso,x,.34,z,r*1.12,.07,r*1.12);
+        for(let k=0;k<8;k++){
+            const a=k*tau/8;
+            bloco(folha,friso,x+r*Math.sin(a),3.37,z+r*Math.cos(a),.19,.34,.15,a);
+        }
+        mancha(penumbra,x,z,r*6.8,r*6.8);
+    }
+    function tirante(x1,y1,z1,x2,y2,z2){
+        const direcao=new Vector3(x2-x1,y2-y1,z2-z1);
+        const comprimento=direcao.length();
+        let grupo=instancias.get(haste);if(!grupo){grupo=new Map();instancias.set(haste,grupo);}
+        if(!grupo.has(bronze))grupo.set(bronze,[]);
+        tr.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
+        tr.quaternion.setFromUnitVectors(new Vector3(0,1,0),direcao.normalize());
+        tr.scale.set(.016,comprimento,.016);tr.updateMatrix();grupo.get(bronze).push(tr.matrix.clone());
+    }
+    function candelabro(z){
+        const y=4.65,raio=.72;
+        bloco(haste,bronze,0,7.32,z,.019,2.94,.019);
+        bloco(anel,bronze,0,y,z,raio,raio,raio);bloco(anel,bronze,0,y-.10,z,raio*.95,raio,raio*.95);
+        for(let i=0;i<8;i++){
+            const a=i*tau/8,x=raio*Math.cos(a),d=raio*Math.sin(a);
+            bloco(cil,bronze,x,y+.029,z+d,.095,.07,.095);
+            bloco(cil,friso,x,y+.16,z+d,.031,.23,.031);bloco(cone,vela,x,y+.31,z+d,.026,.09,.026);
+            if(i%2===0)tirante(x,y+.12,z+d,0,5.87,z);
+        }
+        bloco(cone,bronze,0,5.94,z,.14,.18,.14);
     }
     // Naves e braços da cruz compartilham a direção das juntas do piso.
     piso(140,100,243,547);piso(14,147,140,246);piso(243,147,370,246);
@@ -206,7 +230,7 @@ export function construirCatedral(cena,aoTexturizar) {
         muro(va[0],va[2],vb[0],vb[2],0,8);
         if(k%3===1){
             const x=(va[0]+vb[0])*.5,z=(va[2]+vb[2])*.5, ang=Math.atan2(vb[2]-va[2],vb[0]-va[0]);
-            painel(janelas[k%3],x*.986,2.1,z+.10,ang,1.25,4.8);
+            janela(k,x*.986,2.1,z+.10,ang,1.25,4.8);
         }
     }
     const linha=(ax,ay,bx,by,h=4.93)=>muro(mundoX(ax),mundoZ(ay),mundoX(bx),mundoZ(by),0,h);
@@ -226,13 +250,19 @@ export function construirCatedral(cena,aoTexturizar) {
         if(bays[i]===171)continue;
         for(const x of [x1,x2]){
             arco(x,za,x,zb,3.77,1.28,.18,pedra);
+            for(const ladoRib of [-.095,.095])arco(x+ladoRib,za,x+ladoRib,zb,3.72,1.29,.073,friso);
             espaldar(x,za,x,zb,3.88,1.28,5.16);
             muro(x,za,x,zb,5.16,6.75);
-            painel(janelas[i%3],x+(x===x1?.018:-.018),5.30,zc,Math.PI/2,larg*.42,1.35);
+            janela(i,x+(x===x1?.034:-.034),5.24,zc,Math.PI/2,larg*.48,1.44);
             const lado=x===x1?mundoX(140)+.026:mundoX(243)-.026;
-            painel(janelas[(i+1)%3],lado,1.08,zc,Math.PI/2,Math.min(1.48,larg*.63),3.42);
-            if(i%2===1){
-                const ladoX=x===x1?151:230; piso(ladoX-11,bays[i]-5,ladoX+11,bays[i]+24,luz,.012);
+            janela(i+1,lado,1.05,zc,Math.PI/2,Math.min(1.6,larg*.66),3.49);
+            if(x===x2 && bays[i]>222 && i%2===0){
+                const ponta=zc-2.30;
+                // A luz atravessa a janela lateral do poente e perde força no encontro com o piso.
+                quad(feixe,[lado-.05,3.94,zc-.64],[lado-.05,3.94,zc+.64],[-1.05,.055,ponta+1.10],[-1.05,.055,ponta-1.10],
+                    [0,1,1,1,1,0,0,0]);
+                const l=(i+1)%3;
+                quad(vidrosNoPiso[l],[3.9,.012,zc+.23],[4.83,.012,zc-1.10],[-1.50,.012,ponta-1.20],[-2.18,.012,ponta+.33]);
             }
         }
         abobada(x1,za,x2,za,0,larg,6.7,2.10,telha);
@@ -251,9 +281,10 @@ export function construirCatedral(cena,aoTexturizar) {
             }
             abobada(a,z1,a,z2,b-a,0,6.7,2.1,telha);
             arco(a,z1,a,z2,6.69,2.11);arco(a,z1,b,z2,6.68,2.09,.09,pedra);arco(a,z2,b,z1,6.68,2.09,.09,pedra);
-            if(i%2===0)for(const y of [147,246])painel(janelas[(i+1)%3],(a+b)/2,1,mundoZ(y)+(y===147?.03:-.03),0,1.4,3.35);
+            if(i%2===0)for(const y of [147,246])janela(i+1,(a+b)/2,1,mundoZ(y)+(y===147?.05:-.05),0,1.50,3.45);
         }
     }
+    for(const y of [285,396,470])candelabro(mundoZ(y));
     pilares.forEach(([px,pz])=>pilar(mundoX(px),mundoZ(pz)));
     const oeste=mundoZ(500);
     for(const [a,b] of [[x1,0],[0,x2]]){
@@ -309,5 +340,5 @@ export function construirCatedral(cena,aoTexturizar) {
         g.setAttribute("uv",new Float32BufferAttribute(lote.uv,2));g.computeVertexNormals();g.computeBoundingSphere();geometrias.push(g);
         raiz.add(new Mesh(g,mat));
     }
-    return ()=>{cantaria.onload=null;raiz.traverse(o=>{if(o.isInstancedMesh)o.dispose();});raiz.removeFromParent();geometrias.forEach(g=>g.dispose());materiais.forEach(m=>m.dispose());texturas.forEach(t=>t.dispose());};
+    return ()=>{cantaria.onload=null;arte.destruir();raiz.traverse(o=>{if(o.isInstancedMesh)o.dispose();});raiz.removeFromParent();geometrias.forEach(g=>g.dispose());materiais.forEach(m=>m.dispose());texturas.forEach(t=>t.dispose());};
 }

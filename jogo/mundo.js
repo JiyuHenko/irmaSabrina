@@ -1,10 +1,12 @@
-import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=79501fc024a2";
-import { etapas } from "./etapas.js?v=79501fc024a2";
-import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=79501fc024a2";
-import { bosque3D, vilas3D } from "./obstaculos.js?v=79501fc024a2";
-import { peregrino, liberarCena } from "./peregrino.js?v=79501fc024a2";
-import { criarPaisagem } from "./paisagem.js?v=79501fc024a2";
-import { revestirPovoado } from "./revestimentos.js?v=79501fc024a2";
+import {resolucaoDaCena} from "./resolucao.js?v=6a29d2ebbbc4";
+import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import { etapas } from "./etapas.js?v=6a29d2ebbbc4";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=6a29d2ebbbc4";
+import { bosque3D, vilas3D } from "./obstaculos.js?v=6a29d2ebbbc4";
+import { peregrino, liberarCena } from "./peregrino.js?v=6a29d2ebbbc4";
+import { criarPaisagem } from "./paisagem.js?v=6a29d2ebbbc4";
+import { revestirPovoado } from "./revestimentos.js?v=6a29d2ebbbc4";
+import { lerPiso } from "./chao.js?v=6a29d2ebbbc4";
 
 const modelos = new URL("./modelos/", import.meta.url);
 const porta = {x:7.65,y:-2.42};
@@ -18,18 +20,6 @@ function relevo(x,z){
     return .06+(base-.06)*t;
 }
 const pisoCatedral=relevo(7.65,-4.2)-.09;
-function alturaDoPiso(x,z){
-    const d=Math.abs(x-rio(z));
-    if(z>=1.53&&z<=2.30&&d<1.28)return .66+.14*(1-(d/1.28)**2);
-    const solo=relevo(x,z)+.06;
-    if(Math.abs(x-porta.x)<.79&&z<=-1.96&&z>=-2.48){
-        const degrau=Math.max(1,Math.min(6,Math.floor((-2.00-z)/.12)+1));
-        // O adro inclinado liga a cota do terreno à escadaria do modelo.
-        const t=Math.max(0,Math.min(1,(-1.96-z)/.31));
-        return solo+(Math.max(solo,pisoCatedral-.05+degrau*.06+.018)-solo)*t;
-    }
-    return solo;
-}
 function terrenoLivre(){
     const solidos=limitesSolidos(1);
     for(const [x,z] of bosque3D)solidos.retangulo(x,z,.16,.16);
@@ -51,7 +41,7 @@ function carregarEstilo() {
     if (document.querySelector("link[data-estilo-diorama]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL("mundo.css?v=79501fc024a2", modelos).href;
+    link.href = new URL("mundo.css?v=6a29d2ebbbc4", modelos).href;
     link.dataset.estiloDiorama = "";
     document.head.append(link);
 }
@@ -67,38 +57,42 @@ const habitantes = [
 const limitar=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()=>{},onChegar=()=>{},
-    onPerto=()=>{},onRumoPorta=()=>{},onSemRota,posicaoLivre}={}) {
+    onPerto=()=>{},onRumoPorta=()=>{},onSemRota,onConversar,posicaoLivre}={}) {
     const canvas=document.createElement("canvas");
     const renderer=new WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
     renderer.outputColorSpace=SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.35:1.65));
+
     let mapa,trilha;
     try {
-        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=79501fc024a2",modelos).href),
-            fetch(new URL("trilha.json?v=79501fc024a2",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
+        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=6a29d2ebbbc4",modelos).href),
+            fetch(new URL("trilha.json?v=6a29d2ebbbc4",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
     } catch(e){renderer.dispose();renderer.forceContextLoss();throw e;}
     carregarEstilo();
     const cena=new Scene(),camera=new PerspectiveCamera(56,1,.035,105);
-    cena.fog=new FogExp2(0x938396,.027);
+    cena.fog=new FogExp2(0x989098,.035);
     renderer.setClearColor(0x666c87);
-    const visitante=peregrino();visitante.personalizar(aparencia);visitante.grupo.scale.setScalar(.43);
+    const visitante=peregrino();visitante.personalizar(aparencia);visitante.grupo.scale.setScalar(.31);
     cena.add(mapa.scene,visitante.grupo);
-    const ceu=new HemisphereLight(0xdadfff,0x9a8797,.89);
-    const sol=new DirectionalLight(0xffd4aa,2.02);sol.position.set(-7.8,8,-3.5);sol.castShadow=true;
-    const resolucao=matchMedia("(pointer:coarse)").matches?1024:2048;
-    sol.shadow.mapSize.set(resolucao,resolucao);
+    const ceu=new HemisphereLight(0xe0e9fd,0x92866d,1.15);
+    const sol=new DirectionalLight(0xffdfb9,2.22);sol.position.set(-8.2,8.5,3.5);sol.castShadow=true;
+    const tamanhoSombra=matchMedia("(pointer:coarse)").matches?1024:2048;
+    sol.shadow.mapSize.set(tamanhoSombra,tamanhoSombra);
     Object.assign(sol.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:.15,far:32});sol.shadow.camera.updateProjectionMatrix();
     sol.shadow.normalBias=.010;sol.shadow.bias=-.00045;
     renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     const borda=new DirectionalLight(0xb6c9ff,.53);borda.position.set(7,6,4);cena.add(ceu,sol,borda);
     const pontos=trilha.pontos.map(p=>new Vector3(...p)),indices=trilha.paradas.slice();
     const marcos=indices.map(i=>pontos[i]);
-    const postes=marcos.map(p=>({x:p.x-.48,z:p.z+.38,y:relevo(p.x-.48,p.z+.38)}));
-    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=79501fc024a2",modelos).href,postes);
+    const piso=lerPiso(mapa.scene),alturaDoPiso=(x,z)=>piso(x,z)??relevo(x,z);
+    const ancoras=trilha.postes??marcos.map(p=>[p.x-.48,p.z+.38]);
+    const postes=ancoras.map(([x,z])=>({x,z,y:alturaDoPiso(x,z)}));
+    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=6a29d2ebbbc4",modelos).href);
     indices[5]-=7;
     const rota=pontos.map(p=>({x:p.x,y:p.z}));rota.push(porta);
     const livre=terrenoLivre(), paredes=limitesSolidos(1);
-    const ambientar=criarPaisagem(cena,marcos,alturaDoPiso,pontos,livre);
+    const ambientar=criarPaisagem(cena,postes,alturaDoPiso,pontos,livre,trilha.bosque??[],rio,pisoCatedral+.28,()=>{
+        renderer.shadowMap.needsUpdate=true;atualizar();
+    });
     for(const [x,z] of vilas3D)paredes.retangulo(x,z,.43,.44);
     paredes.retangulo(7.65,-4.42,2.14,2.0);paredes.retangulo(-8.09,1.15,.50,.52);
     const raiz=document.createElement("div");raiz.className="mundo-diorama mundo-terceira-pessoa";
@@ -110,7 +104,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     let ultimoFrame=0,tempo=0,fase=0,forcar=true,primeiroPasso=true;
     let pertoTrilha=null,ultimoPerto="",moradorAtual=null,conversaAberta=null,origem=null;
     const inicio=posicaoLivre&&livre(posicaoLivre.x,posicaoLivre.y)?posicaoLivre:rota[indices[etapa]];
-    let yaw=anguloCatedral(inicio.x,inicio.y),inclinacao=.18,distancia=2.37;
+    let yaw=anguloCatedral(inicio.x,inicio.y),inclinacao=.14,distancia=1.82;
     function anguloCatedral(x,z){return Math.hypot(porta.x-x,porta.y-z)<1.2?0:Math.atan2(x-porta.x,z-porta.y);}
     const criarBotao=(rotulo,classe)=>{
         const b=document.createElement("button");b.type="button";b.className=classe;
@@ -120,7 +114,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
         const b=criarBotao("Caminhar até "+etapas[i].nome,"mundo-parada"),s=document.createElement("span");
         s.textContent=i+1;b.append(s);cartelas.append(b);b.addEventListener("click",()=>onSelecionar(i));
         const p=postes[i];
-        return {botao:b,ponto:new Vector3(p.x,p.y+.73,p.z),alcance:6};
+        return {botao:b,ponto:new Vector3(p.x,p.y+.81,p.z),alcance:6};
     });
     const botaoPorta=criarBotao("Caminhar até a porta da catedral","mundo-porta");
     botaoPorta.append(document.createElement("span"));cartelas.append(botaoPorta);
@@ -129,12 +123,12 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const moradores=habitantes.map((h,i)=>{
         const p=pontos[indices[h.etapa]],candidatos=[[.65,-.91],[.94,.51],[-.9,.68],[-.75,-.84],[1.17,0],[0,1.08]];
         const [dx,dz]=candidatos.find(([x,z])=>livre(p.x+x,p.z+z)&&Math.hypot(p.x+x-porta.x,p.z+z-porta.y)>.65) || candidatos[0];
-        const ator=peregrino();ator.personalizar(h);ator.grupo.scale.setScalar(.425);
+        const ator=peregrino();ator.personalizar(h);ator.grupo.scale.setScalar(.307);
         ator.grupo.position.set(p.x+dx,alturaDoPiso(p.x+dx,p.z+dz),p.z+dz);ator.grupo.rotation.y=Math.atan2(-dx,-dz);
         cena.add(ator.grupo);
         const b=criarBotao("Conversar com "+h.nome,"mundo-morador");b.textContent=h.nome;cartelas.append(b);
         b.addEventListener("click",()=>conversar(i));
-        const alvo={botao:b,ponto:ator.grupo.position.clone().add(new Vector3(0,.78,0)),alcance:1.05};
+        const alvo={botao:b,ponto:ator.grupo.position.clone().add(new Vector3(0,.53,0)),alcance:1.05};
         alvos.push(alvo);return {...h,ator,botao:b,indice:i};
     });
     const controles=document.createElement("div");controles.className="mundo-camera";
@@ -145,15 +139,16 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     raiz.append(controles);
     const dialogo=document.createElement("dialog");dialogo.className="mundo-fala";
     const personagem=document.createElement("h2");personagem.id="mundo-nome-interlocutor";dialogo.setAttribute("aria-labelledby",personagem.id);
-    const mensagem=document.createElement("p"),voltar=criarBotao("Voltar à exploração","botao ouro");voltar.textContent="Continuar viagem";
-    dialogo.append(personagem,mensagem,voltar);raiz.append(dialogo);
-    function conversar(i=moradorAtual?.indice){
-        if(!Number.isInteger(i)||!moradores[i]||dialogo.open||pausa)return;
+    const mensagem=document.createElement("p"),painel=document.createElement("div"),voltar=criarBotao("Voltar à exploração","botao ouro");voltar.textContent="Continuar viagem";
+    dialogo.append(personagem,mensagem,painel,voltar);raiz.append(dialogo);
+    function conversar(i=moradorAtual?.indice,alcance=1.06){
+        if(!Number.isInteger(i)||!moradores[i]||dialogo.open||pausa)return false;
         const m=moradores[i],p=m.ator.grupo.position,hero=visitante.grupo.position;
-        if(Math.hypot(hero.x-p.x,hero.z-p.z)>1.06)return;
+        if(Math.hypot(hero.x-p.x,hero.z-p.z)>alcance)return false;
         guia.parar();guia.suspender();conversaAberta=m;
         m.ator.grupo.rotation.y=Math.atan2(hero.x-p.x,hero.z-p.z);
-        personagem.textContent=m.nome;mensagem.textContent=m.fala;dialogo.showModal();voltar.focus();atualizar();
+        personagem.textContent=m.nome;mensagem.textContent=m.fala;painel.replaceChildren();onConversar?.(i,painel);
+        dialogo.showModal();voltar.focus();atualizar();return true;
     }
     voltar.addEventListener("click",()=>dialogo.close());
     dialogo.addEventListener("close",()=>{
@@ -177,8 +172,8 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
             if(paredes.bloqueado(p.x+a*s,p.z+a*c)){recuo=Math.max(.36,a-.16);break;}
         }
         const x=p.x+s*recuo,z=p.z+c*recuo;
-        const y=Math.max(p.y+.45+recuo*Math.tan(inclinacao),alturaDoPiso(x,z)+.19);
-        camera.position.set(x,y,z);mirar.set(p.x-.67*s,p.y+.48,p.z-.67*c);camera.lookAt(mirar);camera.updateMatrixWorld();
+        const y=Math.max(p.y+.37+recuo*Math.tan(inclinacao),alturaDoPiso(x,z)+.14);
+        camera.position.set(x,y,z);mirar.set(p.x-.46*s,p.y+.36,p.z-.46*c);camera.lookAt(mirar);camera.updateMatrixWorld();
         for(const alvo of alvos){
             const d=Math.hypot(alvo.ponto.x-p.x,alvo.ponto.z-p.z);
             proj.copy(alvo.ponto).project(camera);
@@ -193,16 +188,18 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
         quadro=0;if(!disponivel())return;
         const ambiente=!pausa&&!conversaAberta&&!semMovimento.matches&&!document.querySelector("dialog[open]");
         if(forcar || (ambiente&&agora-ultimoFrame>=75)){
-            if(ambiente){tempo+=Math.min(.12,(agora-ultimoFrame)/1000);ambientar(tempo);}
+            if(ambiente){tempo+=Math.min(.12,(agora-ultimoFrame)/1000);ambientar(tempo);
+                for(const m of moradores)m.ator.repousar?.(tempo+m.indice*2);}
             ultimoFrame=agora;forcar=false;enquadrar();renderer.render(cena,camera);
         }
         if(ambiente)quadro=requestAnimationFrame(pintar);
     }
     function atualizar(){forcar=true;if(!quadro&&disponivel())quadro=requestAnimationFrame(pintar);}
+    const resolucao=resolucaoDaCena(renderer,atualizar);
     function redimensionar(){
         const r=container.getBoundingClientRect();if(r.width<2||r.height<2)return;
         largura=r.width;altura=r.height;camera.aspect=largura/altura;camera.updateProjectionMatrix();
-        renderer.setSize(Math.round(largura),Math.round(altura),false);atualizar();
+        resolucao.ajustar(largura,altura);atualizar();
     }
     function girar(a){if(!pausa&&!conversaAberta){yaw+=a;atualizar();}}
     canvas.addEventListener("pointerdown",e=>{
@@ -239,12 +236,13 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
             else if(andando)visitante.grupo.rotation.y=angulo;
             visitante.animar(fase,andando,salto);informarPerto();atualizar();
         }});
-    return {...guia,interagirMorador:()=>conversar(),personalizar(a){visitante.personalizar(a);atualizar();},
+    return {...guia,materialDoPiso:(x,z)=>piso(x,z,true)??"terra",
+        interagirMorador:()=>conversar(),conversarNaParada:i=>conversar(i,1.65),personalizar(a){visitante.personalizar(a);atualizar();},
         suspender(){pausa=true;guia.suspender();atualizar();},retomar(){pausa=false;if(!conversaAberta)guia.retomar();atualizar();},
         destruir(){
             if(destruido)return;destruido=true;guia.destruir();cancelAnimationFrame(quadro);
             window.removeEventListener("keydown",teclas);document.removeEventListener("visibilitychange",atualizar);
-            canvas.removeEventListener("webglcontextlost",contextoPerdido);observer.disconnect();visivel.disconnect();paineis.disconnect();
+            canvas.removeEventListener("webglcontextlost",contextoPerdido);observer.disconnect();resolucao.destruir();visivel.disconnect();paineis.disconnect();
             if(dialogo.open)dialogo.close();raiz.remove();sol.shadow.dispose();liberarCena(cena);renderer.dispose();renderer.forceContextLoss();
         }
     };

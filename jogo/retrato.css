@@ -1,0 +1,11 @@
+.retrato-em-3d { position:relative; }
+.retrato-modelado {
+    background:radial-gradient(ellipse at 34% 32%,#76675e 0%,#51464a 26%,#302d35 61%,#201d26 94%);
+}
+.retrato-em-3d canvas { position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab; }
+.retrato-em-3d canvas:active {cursor:grabbing;}
+.retrato-enquadrar {position:absolute;bottom:.25rem;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;border:1px solid #b49b7680;border-radius:3px;padding:.2rem .4rem;background:#221c25e6;color:#f2dfc5;font:550 .68rem/1.22 var(--prosa,system-ui);cursor:pointer;}
+.retrato-enquadrar:focus-visible {outline:2px solid #e7c47c;outline-offset:1px;}
+@media(max-width:350px) {
+    .retrato.retrato-modelado {width: min(100%,180px);height:170px;}
+}

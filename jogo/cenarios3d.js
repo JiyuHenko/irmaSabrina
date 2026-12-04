@@ -1,8 +1,10 @@
 import {
     BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
     Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
-    SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector3
-} from "./vendor/three-0.187.0.js?v=79501fc024a2";
+    SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, RepeatWrapping, TorusGeometry, Vector3
+} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+
+import {criarVitrais} from "./vitrais.js?v=6a29d2ebbbc4";
 
 const tons = [
     {alto:"#253959", fundo:"#a3abad", sol:"#ffe1ae", pedra:["#7b7980","#8a898a","#8b817a","#97908a"], luz:"#ffd184", casa:"#817779", floresta:"#365b53"},
@@ -31,7 +33,21 @@ function texturaCeu(paleta,rnd,interior) {
         halo.addColorStop(0,"rgba(255,230,181,.28)");halo.addColorStop(1,"rgba(255,223,167,0)");
         ctx.fillStyle=halo;ctx.fillRect(x-74,y-74,148,148);ctx.fillStyle=paleta.sol;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();
     }
-    const tex=new CanvasTexture(tela);tex.colorSpace=SRGBColorSpace;return tex;
+    const tex=new CanvasTexture(tela);tex.colorSpace=SRGBColorSpace;
+    if(!interior){
+        // A linha das serras permanece abaixo dos pináculos da Galícia.
+        const horizonte=new Image();
+        horizonte.onload=()=>{
+            ctx.save();ctx.globalAlpha=.84;ctx.drawImage(horizonte,0,0,1024,314);
+            const nevoa=ctx.createLinearGradient(0,229,0,314);
+            nevoa.addColorStop(0,paleta.fundo+"00");nevoa.addColorStop(1,paleta.fundo);
+            ctx.globalAlpha=1;ctx.fillStyle=nevoa;ctx.fillRect(0,229,1024,86);ctx.restore();
+            tex.needsUpdate=true;
+        };
+        horizonte.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=6a29d2ebbbc4",import.meta.url).href;
+        tex.addEventListener("dispose",()=>{horizonte.onload=null;});
+    }
+    return tex;
 }
 function texturaLuz() {
     const t=document.createElement("canvas");t.width=t.height=64;const c=t.getContext("2d"),g=c.createRadialGradient(32,32,1,32,32,32);
@@ -52,6 +68,36 @@ function superficieDePedra() {
     for(let i=0;i<14;i++){const x=rnd()*128,y=rnd()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+4+rnd()*17,y+1+rnd()*3);ctx.stroke();}
     const tex=new CanvasTexture(t);tex.colorSpace=SRGBColorSpace;return tex;
 }
+// Janelas e reflexos compartilham lotes por textura, mesmo quando há dezenas de vãos.
+function vidraria(cena){
+    const arte=criarVitrais(),lotes=new Map(),materiais=[];
+    function vidro(map,pontos,projetado=false){
+        if(!lotes.has(map)){
+            const material=new MeshBasicMaterial({map,side:DoubleSide,transparent:true,
+                alphaTest:projetado?0:.18,opacity:projetado?.48:1,depthWrite:!projetado});
+            lotes.set(map,{material,pos:[],uv:[]});materiais.push(material);
+        }
+        const {pos,uv}=lotes.get(map),uvs=[[0,0],[1,0],[1,1],[0,1]];
+        for(const i of [0,1,2,0,2,3]){pos.push(...pontos[i]);uv.push(...uvs[i]);}
+    }
+    function painel(map,x,y,z,l,h,lado){
+        const ponto=(a,b)=>lado?[x,y+b,z+a]:[x+a,y+b,z];
+        vidro(map,[ponto(-l/2,0),ponto(l/2,0),ponto(l/2,h),ponto(-l/2,h)]);
+    }
+    return {
+        janela(i,x,y,z,l,h,lado=false){painel(arte.lancetas[i%3],x,y,z,l,h,lado);},
+        rosa(x,y,z,r,lado=false){painel(arte.rosa,x,y-r,z,r*2,r*2,lado);},
+        projetar(i,pontos){vidro(arte.projecoes[i%3],pontos,true);},
+        revelar(forca){for(const mat of materiais)if(!mat.depthWrite)mat.opacity=.48+.40*forca;},
+        fechar(){
+            for(const {material,pos,uv} of lotes.values()){
+                const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(pos,3));
+                geo.setAttribute("uv",new Float32BufferAttribute(uv,2));geo.computeBoundingSphere();cena.add(new Mesh(geo,material));
+            }
+        },
+        destruir(){for(const mat of materiais)mat.map=null;arte.destruir();}
+    };
+}
 function oficina(cena) {
     const geos={
         caixa:new BoxGeometry(1,1,1), coluna:new CylinderGeometry(1,1,1,10),
@@ -60,20 +106,32 @@ function oficina(cena) {
     };
     const tinta=new MeshStandardMaterial({roughness:.83,metalness:.08,flatShading:true});
     const cantaria=new MeshStandardMaterial({map:superficieDePedra(),roughness:.96,metalness:.01});
+    const blocoTalhado=superficieDePedra();blocoTalhado.wrapS=blocoTalhado.wrapT=RepeatWrapping;
+    const argamassa=new MeshStandardMaterial({map:blocoTalhado,bumpMap:blocoTalhado,bumpScale:.047,vertexColors:true,roughness:.93,side:DoubleSide});
+    cantaria.bumpMap=cantaria.map;cantaria.bumpScale=.019;
     const amostra=new Image();
     function aplicarAmostra(){
         // A mesma textura serve a cada laje, cuja cor e tamanho variam pela instância.
         const t=cantaria.map.image,ctx=t.getContext("2d");
-        ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.fillRect(0,0,t.width,t.height);
-        ctx.globalAlpha=.48;ctx.drawImage(amostra,0,0,t.width,t.height);
-        cantaria.map.needsUpdate=true;
+        t.width=t.height=256;
+        ctx.drawImage(amostra,32,25,163,79,0,0,256,256);
+        const pixel=ctx.getImageData(0,0,256,256);
+        for(let j=0;j<pixel.data.length;j+=4){
+            const l=pixel.data[j]*.3+pixel.data[j+1]*.59+pixel.data[j+2]*.11;
+            const v=214+(l-161)*.95;
+            pixel.data[j]=v+4;pixel.data[j+1]=v+1;pixel.data[j+2]=v;
+        }
+        ctx.putImageData(pixel,0,0);cantaria.map.needsUpdate=true;
+        const tela=blocoTalhado.image;tela.width=tela.height=512;
+        const mural=tela.getContext("2d");mural.drawImage(amostra,0,0,512,512);
+        blocoTalhado.needsUpdate=true;
     }
     amostra.addEventListener("load",aplicarAmostra,{once:true});
-    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=79501fc024a2",import.meta.url).href;
-    cantaria.addEventListener("dispose",()=>amostra.removeEventListener("load",aplicarAmostra));
+    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    argamassa.addEventListener("dispose",()=>amostra.removeEventListener("load",aplicarAmostra));
     const brilho=new MeshBasicMaterial({toneMapped:false});
     const formas=new Map(), aux=new Object3D(), vetor=new Vector3(), cima=new Vector3(0,1,0);
-    const pos=[],cores=[];
+    const pos=[],cores=[],uvPedra=[];
     function anotar(tipo,cor,aceso){
         const chave=tipo+(aceso==="pedra"?"-pedra":aceso?"-luz":"");
         if(!formas.has(chave))formas.set(chave,{geo:geos[tipo],material:aceso==="pedra"?cantaria:aceso?brilho:tinta,itens:[]});
@@ -89,7 +147,13 @@ function oficina(cena) {
     }
     function face(a,b,c,d,cor) {
         const tom=new Color(cor);
-        for(const v of [a,b,c,a,c,d]){pos.push(...v);cores.push(tom.r,tom.g,tom.b);}
+        const ab=new Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),ad=new Vector3(d[0]-a[0],d[1]-a[1],d[2]-a[2]);
+        const normal=ab.cross(ad),horizontal=Math.abs(normal.y)>Math.max(Math.abs(normal.x),Math.abs(normal.z));
+        const lateral=Math.abs(normal.x)>Math.abs(normal.z);
+        for(const v of [a,b,c,a,c,d]){
+            pos.push(...v);cores.push(tom.r,tom.g,tom.b);
+            uvPedra.push((lateral&&!horizontal?v[2]:v[0])*.37,(horizontal?v[2]:v[1])*.37);
+        }
     }
     function fechar(){
         if(!formas.has("caixa-pedra")){cantaria.map.dispose();cantaria.dispose();}
@@ -99,14 +163,15 @@ function oficina(cena) {
             grupo.computeBoundingSphere();cena.add(grupo);
         }
         if(pos.length){
-            const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(pos,3));geo.setAttribute("color",new Float32BufferAttribute(cores,3));geo.computeVertexNormals();
-            cena.add(new Mesh(geo,new MeshStandardMaterial({vertexColors:true,roughness:.92,side:DoubleSide})));
+            const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(pos,3));geo.setAttribute("color",new Float32BufferAttribute(cores,3));
+            geo.setAttribute("uv",new Float32BufferAttribute(uvPedra,2));geo.computeVertexNormals();
+            cena.add(new Mesh(geo,argamassa));
         }
     }
     return {objeto,viga,face,fechar};
 }
 export function construirCenario(cena,indice,pisos,pontoFinal) {
-    const p=tons[indice],rnd=aleatorio(107+indice*37),of=oficina(cena),o=of.objeto,viga=of.viga;
+    const p=tons[indice],rnd=aleatorio(107+indice*37),of=oficina(cena),o=of.objeto,viga=of.viga,vidros=vidraria(cena);
     const ceu=texturaCeu(p,rnd,indice===3||indice===4);cena.background=ceu;
     const madeira=["#60402f","#78523b","#8d6140","#92694b"],ouro="#c59a55",ferro="#393d44",cal="#b3a69a";
     const pedra=()=>p.pedra[Math.floor(rnd()*p.pedra.length)];
@@ -158,6 +223,11 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
         caixa(x,y+h+1.62*t,z,1.09*w,.23*t,w*1.09,pedra());
         o("cone",x,y+h+3.05*t,z,w*.87,2.85*t,w*.87,"#494458",0,Math.PI/4,0);
         pin(x,y+h+4.63*t,z,.11*t,.55*t,ouro);
+        for(const dx of [-.47,.47])for(const dz of [-.47,.47]){
+            const bx=x+w*dx,bz=z+w*dz;
+            col(bx,y+h+1.91*t,bz,.095*t,.55*t,cal);
+            pin(bx,y+h+2.36*t,bz,.155*t,.55*t,pedra());
+        }
         for(const sy of [1.3,2.95]){
             caixa(x,y+sy*t,z+w*.504,.23*t,.72*t,.025,"#39333f");caixa(x+w*.505,y+sy*t,z,.026,.72*t,.23*t,"#39333f");
         }
@@ -168,23 +238,19 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
         caixa(x-.4*t,y+.8*t,z+1.21*t,.34*t,.42*t,.04*t,p.luz);caixa(x+.43*t,y+.46*t,z+1.21*t,.4*t,.92*t,.04*t,"#453b43");
     }
     function rosacea(x,y,z,t,lado=false){
-        const corVidro=["#c87987","#6b9ea6","#b397bf","#d8a96e"],loc=(u,v,d)=>lado?[x+d,y+v,z+u]:[x+u,y+v,z+d];
-        const rot=lado?Math.PI/2:0;
-        o("anel",x,y,z,t,t,t,cal,0,rot);
-        for(let j=0;j<12;j++){
-            const a=j*Math.PI/6, px=Math.cos(a),py=Math.sin(a);
-            const [bx,by,bz]=loc(px*t*.57,py*t*.57,0);
-            if(lado)o("bola",bx,by,bz,.035,t*.28,t*.23,corVidro[j%4],a,0,0,true);
-            else o("bola",bx,by,bz,t*.23,t*.28,.035,corVidro[j%4],0,0,a,true);
-            const A=loc(px*t*.14,py*t*.14,.025),B=loc(px*t*.9,py*t*.9,.025);viga(...A,...B,.042*t,"#807783");
-        }
-        const C=loc(0,0,.04);o("bola",...C,t*.14,t*.14,.1,"#f2c981",0,0,0,true);
+        vidros.rosa(x,y,z,t,lado);
+        o("anel",x,y,z,t*1.019,t*1.019,t*.27,cal,0,lado?Math.PI/2:0);
     }
     function estatua(x,y,z,t){
         caixa(x,y+.15*t,z,.9*t,.3*t,.85*t,cal);o("cone",x,y+.9*t,z,.43*t,1.4*t,.34*t,pedra());
         bola(x,y+1.73*t,z,.24*t,.30*t,.24*t,cal);bola(x,y+1.48*t,z,.46*t,.23*t,.29*t,pedra());
         caixa(x+.13*t,y+1.17*t,z+.28*t,.32*t,.38*t,.1*t,"#a09486",.12,-.12,-.18);
         viga(x-.36*t,y+1.40*t,z,x-.07*t,y+1.13*t,z+.2*t,.17*t,cal);
+        for(let k=-2;k<=2;k++){
+            viga(x+k*.07*t,y+.46*t,z+.25*t,x+k*.043*t,y+1.24*t,z+.23*t,.042*t,cal,true);
+        }
+        bola(x,y+1.83*t,z-.04*t,.256*t,.23*t,.225*t,pedra());
+        bola(x,y+1.715*t,z+.215*t,.052*t,.069*t,.068*t,cal);
     }
     function horizonte(){
         for(let j=0;j<19;j++){
@@ -195,6 +261,11 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
         torre(-2.8,-.7,final-17,1.18,true);torre(2.8,-.7,final-17,1.18,true);
         caixa(0,2.03,final-17,4.4,5.42,3.9,p.casa);rosacea(0,3.3,final-14.99,.85);
         o("cone",0,5.75,final-17,3.35,2.35,3.4,"#625a6a",0,Math.PI/4);
+        for(let i=-1;i<=1;i++)vidros.janela(i+1,i*.83,.54,final-14.97,.49,1.56);
+        for(const dx of [-1.82,1.82]){
+            caixa(dx,2.9,final-14.94,.27,5.1,.59,cal);
+            pin(dx,5.75,final-14.94,.24,1.0,"#6e6271");
+        }
     }
     horizonte();
     const ultimo=pisos.at(-1),meio=Math.floor(pisos.length/2);
@@ -276,20 +347,54 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
     if(indice===3||indice===4){
         for(const s of [-1,1]){
             const x=s*5.90;
-            caixa(x+s*.65,2.8,final*.5,1.1,10,Math.abs(final)+16,p.pedra[0]);
+            const fundo=final-8,frente=8,xx=x+s*.10;
+            of.face([xx,-3.2,frente],[xx,-3.2,fundo],[xx,8.3,fundo],[xx,8.3,frente],"#d4c6c0");
+            caixa(x+s*.67,2.8,final*.5,1.1,10,Math.abs(final)+16,p.pedra[0]);
             for(let j=0;j<8;j++){
                 const z=3-j*4.5;pilar(x,-1.9,z,4.5,.4);arco(x,2.52,z-2.25,2.14,3.0,true,.32,.72);
                 if(indice===3){
-                    rosacea(x-s*.16,3.70,z-2.25,1.02,true);
-                    for(let k=-1;k<=1;k++){o("caixa",x-s*.08,1.62,z-2.25+k*.48,.04,2.65,.34,["#638396","#a96d83","#af9869"][k+1],0,0,0,true);}
-                }else{estatua(x-s*.37,-.35,z-2.25,1.18);lanterna(x-s*.61,-.48,z-.57);}
+                    rosacea(x-s*.24,4.34,z-2.25,.83,true);
+                    for(let k=-1;k<=1;k++){
+                        const centro=z-2.25+k*.74;
+                        vidros.janela(j+k+1,x-s*.20,.25,centro,.67,3.08,true);
+                        arco(x-s*.17,2.21,centro,.36,1.13,true,.085,.15);
+                        col(x-s*.17,1.45,centro+.35,.069,2.47,cal);
+                    }
+                }else{
+                    const centro=z-2.25;
+                    estatua(x-s*.37,-.35,centro,1.18);lanterna(x-s*.61,-.48,z-.57);
+                    arco(x-s*.57,1.97,centro,.70,1.05,true,.12,.53);
+                    for(const d of [-.69,.69]){
+                        col(x-s*.53,.90,centro+d,.085,2.24,cal);pin(x-s*.53,2.51,centro+d,.13,.55,cal);
+                    }
+                }
             }
         }
         for(let j=0;j<5;j++){
             const z=3-j*7.5;arco(0,2.5,z,5.66,5.35,false,.3,.50);
             if(indice===4 && j%2===0)arco(0,2.52,z-.36,5.18,5.25,false,.22,.5);
         }
+        // Os vãos revelam o pavimento da cripta e os pilares sob as passarelas.
+        caixa(0,-3.3,final*.5,13,.37,Math.abs(final)+17,"#4e4852");
+        for(const piso of pisos){
+            for(const s of [-1,1]){
+                const x=piso.x+s*(piso.largura*.48-.2),z=-(piso.fim+piso.inicio)/2;
+                pilar(x,-3.15,z,2.21+piso.y,.28);
+                if(indice===3)col(x,-2.96,z,.54,.20,cal);
+            }
+        }
+        for(let j=0;j<6;j++){
+            const z=5-j*5.7;
+            for(const s of [-1,1]){
+                viga(s*5.92,2.75,z-1.95,s*3.40,6.21,z-.79,.19,p.pedra[1],true);
+                viga(s*3.40,6.21,z-.79,0,7.69,z+.72,.14,cal,true);
+                viga(s*5.92,2.75,z+2.3,s*3.40,6.21,z+1.59,.19,p.pedra[1],true);
+                viga(s*3.40,6.21,z+1.59,0,7.69,z+.72,.14,cal,true);
+            }
+            col(0,7.67,z+.72,.25,.20,ouro);
+        }
         caixa(0,8.3,final*.5,14,.4,Math.abs(final)+16,"#413c4b");
+        of.face([-6.5,-2.8,final-2.38],[6.5,-2.8,final-2.38],[6.5,8.3,final-2.38],[-6.5,8.3,final-2.38],"#cbbeba");
         caixa(0,3.0,final-2.8,13,10,.8,p.pedra[1]);rosacea(0,5.30,final-2.34,1.63);
     }
     if(indice===5){
@@ -321,7 +426,7 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
     }else{dinam(baseInterativa,new IcosahedronGeometry(.23,0),p.luz,0,0,0,true);}
     const sinal=halo(at.x,at.y+.92,at.z,.8);
     let rodaGrua,corda,carga,sino;
-    const agua=[],fachos=[],reflexos=[];
+    const agua=[],fachos=[];
     if(indice===1){
         rodaGrua=new Group();rodaGrua.position.set(4.1,3,-6.74);cena.add(rodaGrua);
         dinam(rodaGrua,new TorusGeometry(.88,.10,6,28),madeira[1],0,0,0);
@@ -336,14 +441,9 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
         }
     }
     if(indice===3){
-        const cores=["#cf7994","#7eb4cc","#ad91cb","#cdb06e"];
-        for(const piso of pisos){
-            for(let j=0;j<4;j++){
-                const mat=new MeshBasicMaterial({color:cores[j],transparent:true,opacity:.38,depthWrite:false});
-                const mancha=new Mesh(cubo,mat);mancha.scale.set(.22,.01,1.18);mancha.rotation.y=-.56;
-                mancha.position.set(piso.x-.55+j*.32,piso.y+.016,-(piso.inicio+piso.fim)/2);
-                mancha.visible=false;cena.add(mancha);reflexos.push(mancha);
-            }
+        for(const [i,piso] of pisos.entries()){
+            const x=piso.x,z=-(piso.inicio+piso.fim)/2,y=piso.y+.022;
+            vidros.projetar(i,[[x+1.69,y,z-.68],[x+1.78,y,z+.52],[x-1.30,y,z+1.42],[x-1.62,y,z+.16]]);
         }
     }
     if(indice===4){
@@ -378,14 +478,15 @@ export function construirCenario(cena,indice,pisos,pontoFinal) {
     else if(indice===4){for(let j=0;j<7;j++){const ang=j*Math.PI*2/7,m=dinam(rel,new SphereGeometry(.118,8,6),p.luz,Math.sin(ang)*.14,Math.cos(ang)*.14,0);m.scale.set(.8,1.18,.5);}}
     else {for(let j=0;j<8;j++){const a=j*Math.PI/4;haste(0,0,Math.sin(a)*(j%2?.17:.32),Math.cos(a)*(j%2?.17:.32),p.luz,.043);}}
     halo(r.x,r.y+1.14,r.z,.9);
-    of.fechar();
+    of.fechar();vidros.fechar();
     let ativado=false,tempoAtivacao=0;
-    return {paleta:p,interacao,acao:respostas[indice][0],resposta:respostas[indice][1],
-        ativar(){ativado=true;matHalo.opacity=.85;for(const m of [...agua,...fachos,...reflexos])m.visible=true;},
+    return {destruir:vidros.destruir,paleta:p,interacao,acao:respostas[indice][0],resposta:respostas[indice][1],
+        ativar(){ativado=true;matHalo.opacity=.85;for(const m of [...agua,...fachos])m.visible=true;},
         animar(t,reduz){
             if(!ativado)tempoAtivacao=t;
             const decorrido=ativado?Math.max(0,t-tempoAtivacao):0;
             const acao=ativado?(reduz?1:Math.min(1,decorrido/2.1)):0;
+            if(indice===3 && ativado)vidros.revelar(acao);
             if(rodaGrua){
                 rodaGrua.rotation.z=-acao*3.4;carga.position.y=-.9+acao*2.25;
                 corda.scale.y=4.94-acao*2.25;corda.position.y=4.2-corda.scale.y/2;

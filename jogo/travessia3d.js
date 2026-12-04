@@ -1,7 +1,8 @@
-import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=79501fc024a2";
-import { peregrino } from "./peregrino.js?v=79501fc024a2";
-import { travessias } from "./travessia.js?v=79501fc024a2";
-import { construirCenario } from "./cenarios3d.js?v=79501fc024a2";
+import {resolucaoDaCena} from "./resolucao.js?v=6a29d2ebbbc4";
+import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import { peregrino } from "./peregrino.js?v=6a29d2ebbbc4";
+import { travessias } from "./travessia.js?v=6a29d2ebbbc4";
+import { construirCenario } from "./cenarios3d.js?v=6a29d2ebbbc4";
 
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const velocidade=4.25, impulso=5.85, gravidade=13.4, margemPes=.12;
@@ -38,9 +39,10 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
     const cena=new Scene(),camera=new PerspectiveCamera(56,1,.075,125);
     const cenario=construirCenario(cena,indice,pisos,pontoFinal);
     cena.fog=new Fog(cenario.paleta.fundo,Math.abs(pontoFinal.z)*.72,Math.abs(pontoFinal.z)+39);
-    const luz=new HemisphereLight("#f4e4db",indice===3||indice===4?"#7e677b":"#687175",1.65);
-    const sol=new DirectionalLight(cenario.paleta.sol,2.24);sol.position.set(-9,15,8);
-    const recorte=new DirectionalLight(indice===3?"#b49bcf":"#accbe0",.85);recorte.position.set(6,6,-10);
+    const interno=indice===3||indice===4;
+    const luz=new HemisphereLight(interno?"#c8c7df":"#e6e7ec",interno?"#7b6578":"#657173",interno?.95:1.20);
+    const sol=new DirectionalLight(cenario.paleta.sol,interno?1.42:1.84);sol.position.set(-9,15,8);
+    const recorte=new DirectionalLight(indice===3?"#947ac1":"#a9bed8",interno?.69:.77);recorte.position.set(6,6,-10);
     cena.add(luz,sol,recorte);
     const viajante=peregrino();viajante.personalizar(aparencia);cena.add(viajante.grupo);
     const dica=document.createElement("p");dica.className="tr-aviso";dica.setAttribute("role","status");
@@ -66,18 +68,17 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
     }
     function renderizar(dt,imediato=false){
         viajante.grupo.position.set(x,y,z);viajante.grupo.rotation.y=angulo;
-        viajante.animar(passada,Boolean((dx||dz)&&piso!==null)&&!reduz.matches,0);
+        viajante.animar(passada,Boolean((dx||dz)&&piso!==null)&&!reduz.matches,0,piso===null&&!reduz.matches);
         cenario.animar(tempo,reduz.matches);ajustarCamera(dt,imediato);renderer.render(cena,camera);
     }
+    const resolucao=resolucaoDaCena(renderer,()=>{if(!encerrada&&!perdeu)renderizar(0,true);});
     function tamanho(){
         if(encerrada||perdeu)return;
         const r=host.getBoundingClientRect();
         if(r.width<1||r.height<1)return;
         const w=Math.round(r.width),h=Math.round(r.height);if(w===largura&&h===altura)return;
         largura=w;altura=h;camera.aspect=w/h;camera.fov=w/h<.79?63:56;camera.updateProjectionMatrix();
-        // Limitado por pixels de fato; telas grandes e aparelhos de alta densidade não multiplicam a carga.
-        const dpr=Math.min(devicePixelRatio||1,1.6,Math.sqrt(1250000/(w*h)));
-        renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);renderizar(0,true);
+        resolucao.ajustar(w,h);renderizar(0,true);
     }
     function checarObjetos(){
         let novo="";
@@ -154,10 +155,10 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
     canvas.addEventListener("webglcontextlost",perda);document.addEventListener("visibilitychange",visibilidade);
     tamanho();checarObjetos();agendar();
     function destruir(){
-        if(encerrada)return;encerrada=true;suspender();observador.disconnect();
+        if(encerrada)return;encerrada=true;suspender();observador.disconnect();resolucao.destruir();
         canvas.removeEventListener("webglcontextlost",perda);document.removeEventListener("visibilitychange",visibilidade);
-        liberar(cena);renderer.dispose();renderer.forceContextLoss();canvas.remove();dica.remove();
+        cenario.destruir();liberar(cena);renderer.dispose();renderer.forceContextLoss();canvas.remove();dica.remove();
     }
-    return {direcao,pular,interagir,suspender,retomar,destruir,obterPosicao:()=>({x,y,z}),
+    return {direcao,pular,interagir,suspender,retomar,destruir,get noChao(){return piso!==null;},obterPosicao:()=>({x,y,z}),
         personalizar(a){viajante.personalizar(a);if(!encerrada&&!perdeu)renderizar(0);}};
 }

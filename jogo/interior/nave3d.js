@@ -1,8 +1,9 @@
-import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=79501fc024a2";
-import {peregrino,liberarCena} from "../peregrino.js?v=79501fc024a2";
-import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=79501fc024a2";
-import {construirGaleria} from "./galeria.js?v=79501fc024a2";
-import {expositores,locais,porta,transitavel} from "./geometria.js?v=79501fc024a2";
+import {resolucaoDaCena} from "../resolucao.js?v=6a29d2ebbbc4";
+import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import {peregrino,liberarCena} from "../peregrino.js?v=6a29d2ebbbc4";
+import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=6a29d2ebbbc4";
+import {construirGaleria} from "./galeria.js?v=6a29d2ebbbc4";
+import {expositores,locais,porta,transitavel} from "./geometria.js?v=6a29d2ebbbc4";
 
 function dentroDoQuadro(pontos,x,y){
     let sinal=0;
@@ -20,13 +21,13 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
     canvas.className="ci-canvas";canvas.setAttribute("role","img");
     canvas.setAttribute("aria-label","Nave tridimensional da catedral com uma galeria de fotografias. Arraste para olhar ao redor.");
     const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.outputColorSpace=SRGBColorSpace;
-    const cena=new Scene();cena.background=new Color("#49475e");cena.fog=new Fog("#776d80",16,81);
+    renderer.outputColorSpace=SRGBColorSpace;
+    const cena=new Scene();cena.background=new Color("#343241");cena.fog=new Fog("#686070",22,87);
     const camera=new PerspectiveCamera(67,1,.065,105);
-    cena.add(new HemisphereLight("#e7ebfc","#8b7990",1.31));
-    const poente=new DirectionalLight("#ffe4c6",1.57);poente.position.set(-9,14,12);cena.add(poente);
-    const luar=new DirectionalLight("#acc9ff",1.39);luar.position.set(13,8,-19);cena.add(luar);
-    const candeia=new PointLight("#ffdaac",8,9,1.8);cena.add(candeia);
+    cena.add(new HemisphereLight("#c5cee5","#817884",.81));
+    const poente=new DirectionalLight("#f3ca9f",1.22);poente.position.set(12,9,7);cena.add(poente);
+    const luar=new DirectionalLight("#a5afd3",.60);luar.position.set(13,8,-19);cena.add(luar);
+    const candeia=new PointLight("#ffdab8",6.3,8,1.9);cena.add(candeia);
     const avatar=peregrino();avatar.personalizar(aparencia);cena.add(avatar.grupo);
     let removida=false,ativa=true,suspensa=false,largura=1,altura=1,yaw=0,inclinacao=.06;
     let ultimoP=null,ultimoRumo=Math.PI,ultimaFase=0,ultimoPulo=0,andando=false;
@@ -35,6 +36,7 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
     const galeria=construirGaleria(cena,carregarFichas,renderizar);
     vista.prepend(canvas);
 
+    const resolucao=resolucaoDaCena(renderer,renderizar);
     function renderizar(){
         if(!removida&&ativa&&ultimoP&&largura>1&&altura>1)renderer.render(cena,camera);
     }
@@ -65,7 +67,7 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
         atualizarCamera();renderizar();
     }
     function redimensionar(w,h){
-        largura=w;altura=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+        largura=w;altura=h;resolucao.ajustar(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
         atualizarCamera();renderizar();
     }
     function girar(delta,vertical=0){
@@ -143,7 +145,7 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
             removida=true;gesto=null;window.removeEventListener("keydown",teclado);
             canvas.removeEventListener("webglcontextlost",perdeuContexto);
             galeria.destruir();limparEstrutura();liberarCena(avatar.grupo);cena.clear();
-            renderer.dispose();renderer.forceContextLoss();canvas.remove();
+            resolucao.destruir();renderer.dispose();renderer.forceContextLoss();canvas.remove();
         }
     };
 }

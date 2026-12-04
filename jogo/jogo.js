@@ -1,13 +1,16 @@
-import { etapas, mantos, peles, chapeus } from "./etapas.js?v=79501fc024a2";
-import { missoes, paginas } from "./missoes.js?v=79501fc024a2";
-import { criarExploracao } from "./exploracao.js?v=79501fc024a2";
-import { criarCaderno } from "./caderno.js?v=79501fc024a2";
-import { criarNarrativa } from "./narrativa.js?v=79501fc024a2";
-import { criarTrilha } from "./trilha.js?v=79501fc024a2";
-import { travessias } from "./travessia.js?v=79501fc024a2";
-import { abrirPartida } from "./partida.js?v=79501fc024a2";
-import { ligarInterface } from "./interface.js?v=79501fc024a2";
+import {definirResolucao} from "./resolucao.js?v=6a29d2ebbbc4";
+import { etapas, mantos, peles, chapeus } from "./etapas.js?v=6a29d2ebbbc4";
+import { missoes, paginas } from "./missoes.js?v=6a29d2ebbbc4";
+import { criarExploracao } from "./exploracao.js?v=6a29d2ebbbc4";
+import { criarCaderno } from "./caderno.js?v=6a29d2ebbbc4";
+import { criarNarrativa } from "./narrativa.js?v=6a29d2ebbbc4";
+import { criarTrilha } from "./trilha.js?v=6a29d2ebbbc4";
+import { travessias } from "./travessia.js?v=6a29d2ebbbc4";
+import { abrirPartida } from "./partida.js?v=6a29d2ebbbc4";
+import { ligarInterface } from "./interface.js?v=6a29d2ebbbc4";
 
+import {criarPedidos,pedidos} from "./pedidos.js?v=6a29d2ebbbc4";
+import {criarSomDoCaminho} from "./som-do-caminho.js?v=6a29d2ebbbc4";
 const el = id => document.getElementById(id);
 const aparenciaInicial = {nome:"", capa:mantos[0][1], pele:peles[1][1], chapeu:"viajante"};
 const memoriaInicial = {iniciou:false, etapa:0, selos:[], aparencia:aparenciaInicial, som:true, modo:"3D"};
@@ -17,6 +20,9 @@ function normalizar(v) {
     const opcao = (valor, lista, padrao) => lista.some(([, id]) => id === valor) ? valor : padrao;
     const indices = lista => Array.isArray(lista) ? [...new Set(lista.filter(etapaValida))] : [];
     const selos = indices(v?.selos);
+    const pedidosValidos=lista=>indices(lista).filter(i=>i<pedidos.length);
+    const folios=pedidosValidos(v?.folios);
+    const anotacoes=pedidosValidos([...folios,...pedidosValidos(v?.anotacoes)]);
     const posicoes = {};
     for (const modo of ["2D","3D","interior"]) {
         const p = v?.posicoes?.[modo];
@@ -26,10 +32,12 @@ function normalizar(v) {
     return {
         iniciou:v?.iniciou === true, etapa:etapaValida(v?.etapa) ? v.etapa : 0,
         selos, missoes:indices([...selos,...indices(v?.missoes)]), visitas:indices(v?.visitas), posicoes,
+        folios,anotacoes,pedidos:pedidosValidos([...anotacoes,...pedidosValidos(v?.pedidos)]),
         travessias:indices([...selos,...indices(v?.travessias ?? v?.missoes)]), marcos:indices(v?.marcos),
         faseEmCurso:etapaValida(v?.faseEmCurso) ? v.faseEmCurso : null,bandeiraAtual:v?.bandeiraAtual===true,
         paginaSalva:paginas.some(lista=>lista.some(([slug])=>slug===v?.paginaSalva)) ? v.paginaSalva : null,
         prologo:v?.prologo === true || v?.iniciou === true, saltoAssistido:v?.saltoAssistido === true,
+        resolucao:["alta","leve"].includes(v?.resolucao)?v.resolucao:"auto",
         som:v?.som !== false, volume:Number.isFinite(v?.volume) ? Math.min(1,Math.max(0,v.volume)) : .55,
         modo:v?.modo === "2D" ? "2D" : "3D", local:v?.local === "interior" ? "interior" : "exterior",
         aparencia:{nome:typeof a.nome === "string" ? a.nome.slice(0,22).trim() : "",
@@ -41,13 +49,15 @@ const partida=abrirPartida(normalizar,memoriaInicial);
 let estado=partida.estado;
 function gravar(mudanca){estado=partida.gravar(mudanca);}
 const trilha=criarTrilha();
+const somDoCaminho=criarSomDoCaminho(()=>exploracao.amostrarSom());
 function atualizarSom() {
+    somDoCaminho.definir(estado.som?estado.volume:0);
     trilha.definir({ativa:estado.som,pausada:el("pausa").open,volume:estado.volume});
     el("pausa-som").checked=estado.som; el("ajuda-salto").checked=estado.saltoAssistido;
     el("pausa-volume").value=Math.round(estado.volume*100);el("volume-atual").value=el("pausa-volume").value+"%";
 }
 // O navegador autoriza a trilha quando o jogador dá o primeiro comando.
-for(const evento of ["click","keydown"]) document.addEventListener(evento,()=>trilha.despertar(),{once:true,capture:true});
+for(const evento of ["click","keydown"]) document.addEventListener(evento,()=>{trilha.despertar();somDoCaminho.despertar();},{once:true,capture:true});
 let audio;
 function tocar(notas) {
     if (!estado.som || !estado.volume || el("pausa").open) return;
@@ -75,6 +85,8 @@ function svgViajante(a) {
     return svg;
 }
 function atualizarPassaporte() {
+    definirResolucao(estado.resolucao);el("resolucao-3d").value=estado.resolucao;
+    encontros.atualizar();
     const n = estado.selos.length;
     el("saldo").textContent = n === 1 ? "1 selo conquistado de 6" : `${n} de 6 selos conquistados`;
     el("selos-mapa").textContent = `${n} / 6 selos`;
@@ -141,7 +153,7 @@ async function personalizar(iniciar=false) {
     el("avatar-preview").replaceChildren(svgViajante(rascunho));
     abrir(el("alfaiate"));
     try {
-        const {criarRetrato}=await import("./retrato3d.js?v=79501fc024a2");
+        const {criarRetrato}=await import("./retrato3d.js?v=6a29d2ebbbc4");
         if(pedido===pedidoRetrato && el("alfaiate").open)retrato=criarRetrato(el("avatar-preview"),rascunho);
     } catch { /* O mesmo viajante pode ser personalizado com o retrato ilustrado. */ }
 }
@@ -206,10 +218,12 @@ function concluirMissao(i) {
     gravar({missoes:[i]}); ficha(atual); tocar([293.66,369.99]);
 }
 function visita(i) {
-    if (!etapaValida(i) || estado.visitas.includes(i)) return;
+    if (!etapaValida(i))return "";
+    const nota=encontros.observar(i);
+    if(estado.visitas.includes(i))return nota;
     gravar({visitas:[i]});
     if (estado.visitas.length === 6) concluirMissao(2);
-    ficha(atual); caderno.atualizar();
+    ficha(atual); caderno.atualizar();return nota;
 }
 function aoAchado(i){
     gravar({travessias:[i]}); ficha(i);exploracao.atualizar();tocar([293.66,392,493.88]);
@@ -234,7 +248,18 @@ function sairDaCatedral() {
         aplicarRota(true);
     }
 }
-const exploracao = criarExploracao({memoria:() => estado, gravar:m=>{if(!visitandoGaleria)gravar(m);}, criarAvatar:svgViajante, aoSelecionar:selecionar, aoVisitar:i=>{if(!visitandoGaleria)visita(i);},
+const encontros=criarPedidos({memoria:()=>estado,gravar,premiar:()=>tocar([293.66,440,587.33]),
+    local:()=>exploracao.fase!==null?"travessia":exploracao.dentro?"interior":"exterior",
+    viajar(i,destino){
+        el("diario-campo").close();
+        if(destino==="foto" && exploracao.dentro)exploracao.examinar(pedidos[i].zona);
+        else if(destino==="foto" || exploracao.dentro)exploracao.rumoPorta();
+        else exploracao.irPara(pedidos[i].parada,"morador");
+    }});
+const exploracao = criarExploracao({memoria:() => estado, gravar:m=>{if(!visitandoGaleria)gravar(m);}, criarAvatar:svgViajante, aoSelecionar:selecionar, aoVisitar:i=>visitandoGaleria?"":visita(i),
+    aoConversar:encontros.conversa, moradores:pedidos.map(p=>p.parada),aoEncontroNaCarta(i){
+        el("morador-carta").textContent=pedidos[i].morador;encontros.conversa(i,el("conversa-carta"));abrir(el("encontro-carta"));
+    },
     podeResponder:i=>!visitandoGaleria && liberada(i),
     aoResponder:abrirDesafio, aoAchado, podeJogar:faseAcessivel,
     abrirPagina:slug => caderno.abrir(slug), entrar:entrarNaCatedral, sair:sairDaCatedral, aoChegar:() => tocar([293.66,392])});
@@ -329,7 +354,7 @@ const narrativa=criarNarrativa({
 el("rever-prologo").addEventListener("click",()=>{el("opcoes-menu").close();narrativa.prologo();});
 el("extras-menu").addEventListener("click",()=>abrir(el("opcoes-menu")));
 el("abrir-ajuda-menu").addEventListener("click",()=>{el("opcoes-menu").close();abrir(el("ajuda"));});
-el("abrir-diario").addEventListener("click",()=>abrir(el("diario-campo")));
+el("abrir-diario").addEventListener("click",()=>{encontros.atualizar();abrir(el("diario-campo"));});
 for(const id of ["diario-campo","opcoes-menu"]){
     el(id).addEventListener("click",event=>{
         if(event.target.closest("[data-rota],[data-etapa],[data-personalizar],#iniciar-fase,#etapa-extra,#entrar-etapa,#desafio,#rumo-porta,#modo-3d,#modo-2d"))el(id).close();
@@ -340,7 +365,7 @@ el("confirmar-reinicio").addEventListener("click",()=>{
     if(naJornada){exploracao.terminar();naJornada=false;}
     caderno.reiniciar();narrativa.fechar();
     for(const d of document.querySelectorAll("dialog[open]"))d.close();
-    estado=partida.nova({som:estado.som,volume:estado.volume,saltoAssistido:estado.saltoAssistido});
+    estado=partida.nova({som:estado.som,volume:estado.volume,saltoAssistido:estado.saltoAssistido,resolucao:estado.resolucao});
     atual=0;history.replaceState(null,"","#inicio");aplicarRota();atualizarPassaporte();ficha(0);personalizar(true);
 });
 function abrirPausa(){
@@ -360,6 +385,7 @@ el("abrir-pausa").addEventListener("click",abrirPausa);el("caderno-pausa").addEv
 el("retomar-partida").addEventListener("click",()=>fecharPausa());
 el("pausa").addEventListener("cancel",e=>{e.preventDefault();fecharPausa();});
 el("pausa-som").addEventListener("change",e=>{gravar({som:e.target.checked});atualizarPassaporte();});
+el("resolucao-3d").addEventListener("change",e=>{gravar({resolucao:e.target.value});definirResolucao(estado.resolucao);});
 el("ajuda-salto").addEventListener("change",e=>gravar({saltoAssistido:e.target.checked}));
 el("pausa-volume").addEventListener("input",e=>{gravar({volume:Number(e.target.value)/100});atualizarSom();});
 el("menu-partida").addEventListener("click",()=>{
@@ -395,6 +421,7 @@ function aplicarRota(focar = false) {
     if(focar)narrativa.fechar();
     el("tela-inicio").hidden = !!jogo; el("tela-mapa").hidden = !jogo;
     document.body.classList.toggle("em-jogo",!!jogo);
+    somDoCaminho.atualizar();
     document.body.classList.toggle("em-passaporte",passaporte);
     for (const a of document.querySelectorAll(".topo [data-rota]")) {
         if (a.dataset.rota === (jogo ? "jogar" : passaporte ? "passaporte" : "inicio")) a.setAttribute("aria-current","page");

@@ -10,7 +10,11 @@ A jornada usa um cenário da Galícia modelado no Blender e explorado em terceir
 
 Na porta da catedral, escolha **Entrar na catedral** e percorra as naves, o cruzeiro, o transepto, a girola e a ábside. As seis molduras expõem fotografias do próprio curso. Examine cada espaço para ampliar a foto e ler sua explicação e crédito. A visita livre em **Extras e opções → Visitar a galeria da catedral** permite percorrer a exposição mantendo a campanha na fase em que estava. A porta oeste leva de volta.
 
-**Continuar jogo** recupera a partida deste navegador. **Novo jogo** pede confirmação e abre a criação de um viajante com os selos, as visitas e os marcos zerados. As preferências de áudio e de assistência de salto acompanham o dispositivo. **Atualizar interface**, no menu ou na pausa, consulta a versão publicada e recarrega o motor preservando a partida. No menu **Extras e opções** também é possível adicionar o jogo à tela inicial em navegadores compatíveis.
+**Continuar jogo** recupera a partida deste navegador. **Novo jogo** pede confirmação e abre a criação de um viajante com os selos, as visitas e os marcos zerados. As preferências de áudio, resolução e assistência de salto acompanham o dispositivo. **Atualizar interface**, no menu ou na pausa, consulta a versão publicada e recarrega o motor preservando a partida. No menu **Extras e opções** também é possível adicionar o jogo à tela inicial em navegadores compatíveis.
+
+A Peregrina, o Mestre canteiro e a Guardiã do adro oferecem três pedidos opcionais na estrada. O diário orienta a caminhada até o morador ou o quadro que ele quer investigar. Examine a fotografia durante a campanha, volte para contar o que observou e receba uma página ilustrada no álbum do passaporte. Os três fólios e as anotações são salvos com a partida.
+
+O som dos passos acompanha a distância percorrida e muda entre a terra, a madeira e a pedra. O rio se ouve junto à margem, e os passos reverberam na catedral. Em **Pausa → Resolução do cenário 3D**, escolha Automática, Alta ou Econômica. A escolha também vale para as travessias e a galeria.
 
 Cada missão libera a pergunta do selo correspondente. Descubra três pontos nos mapas do Caminho, acerte as cinco afirmações de verdadeiro ou falso, visite os seis espaços da catedral, monte o quebra-cabeça de 16 peças, acerte pelo menos quatro das seis rodadas do quiz do Pórtico e complete a cruzadinha sem revelar a solução. A resposta certa à pergunta final de cada etapa carimba o passaporte.
 
@@ -32,8 +36,10 @@ O projeto criado no eXeLearning 4.0.6 declara a licença [Creative Commons Atrib
 
 A versão web preserva o conteúdo didático e os arquivos de origem do eXeLearning. O jogo abre em `index.html`. A primeira lição está em `html/conhecendo-a-catedral.html`. O site serve suas próprias fontes, imagens, modelos e biblioteca gráfica. A carta 2D acompanha o mesmo progresso do diorama e funciona em navegadores sem WebGL 2.
 
-A pintura da tela de início foi criada com ImageGen para esta edição. A direção de arte pediu uma paisagem galega noturna, com peregrino de manto vinho, névoa índigo e as duas torres da catedral à luz da lua. O diorama e a carta são interpretações lúdicas do percurso. A planta vetorial segue o desenho do acervo e identifica a fonte na própria atividade. Veja os [créditos das imagens históricas](theme/atlas/creditos.md).
+A pintura da encosta que abre o prólogo foi criada com ImageGen para o jogo. A direção de arte pediu uma paisagem galega noturna, com peregrino de manto vinho, névoa índigo e as duas torres da catedral à luz da lua. O diorama e a carta são interpretações lúdicas do percurso. A planta vetorial segue o desenho do acervo e identifica a fonte na própria atividade. Veja os [créditos das imagens históricas](theme/atlas/creditos.md).
 
 A imagem da concha sobre o caderno e a textura de cantaria usada na arquitetura foram criadas com ImageGen. As seis travessias e o interior tridimensional são interpretações artísticas inspiradas nos temas e na planta do curso. A trilha instrumental original [Vigília das Estrelas](jogo/audio/vigilia-das-estrelas.mp3) foi composta com ElevenLabs Music para o jogo. Ela começa após o primeiro comando, baixa de volume durante a leitura e acompanha a pausa e a retomada da partida.
+
+A arte do adro ao anoitecer no menu, o panorama que circunda o povoado, as texturas do calçamento e dos ramos de carvalho e o tríptico de vitrais foram criados com ImageGen. Os vitrais, a rosácea e as projeções coloridas compõem a interpretação gótica do jogo. As fotografias do acervo e do álbum trazem a atribuição indicada no curso.
 
 O [script de modelagem](jogo/modelos/fontes/modelar.py) produz o [modelo GLB](jogo/modelos/compostela.glb) e as coordenadas da trilha no Blender. As licenças do Three.js e das fontes acompanham os arquivos em `jogo/vendor` e `jogo/fontes`. A jornada, a galeria e as capas dos capítulos respeitam a preferência por movimento reduzido.

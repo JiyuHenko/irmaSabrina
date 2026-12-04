@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8">
-<meta name="versao-interface" content="79501fc024a2">
+<meta name="versao-interface" content="6a29d2ebbbc4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="jogo.webmanifest?v=79501fc024a2"><link rel="apple-touch-icon" href="jogo/arte/icone-192.png">
+<link rel="manifest" href="jogo.webmanifest?v=6a29d2ebbbc4"><link rel="apple-touch-icon" href="jogo/arte/icone-192.png">
 <meta name="theme-color" content="#15131c">
 <meta name="author" content="Gabriela Araújo de Ávila">
 <meta name="description" content="Crie seu viajante, percorra seis etapas por um mapa interativo e descubra a Catedral de Santiago de Compostela.">
 <title>Expedição Compostela — O mundo secreto da Catedral</title>
 <link rel="icon" href="jogo/arte/selo-1.svg" type="image/svg+xml">
 <link rel="preload" as="font" href="jogo/fontes/unifrakturmaguntia.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="theme/atlas/fontes.css?v=79501fc024a2"><link rel="stylesheet" href="jogo/identidade.css?v=79501fc024a2"><link rel="stylesheet" href="jogo/jogo.css?v=79501fc024a2">
-<link rel="stylesheet" href="jogo/exploracao.css?v=79501fc024a2"><link rel="stylesheet" href="jogo/titulo.css?v=79501fc024a2"><link rel="stylesheet" href="jogo/campanha.css?v=79501fc024a2"><link rel="stylesheet" href="jogo/analogico.css?v=79501fc024a2">
-<link rel="stylesheet" href="jogo/imersao.css?v=79501fc024a2">
-<script type="module" src="jogo/jogo.js?v=79501fc024a2"></script>
+<link rel="stylesheet" href="theme/atlas/fontes.css?v=6a29d2ebbbc4"><link rel="stylesheet" href="jogo/identidade.css?v=6a29d2ebbbc4"><link rel="stylesheet" href="jogo/jogo.css?v=6a29d2ebbbc4">
+<link rel="stylesheet" href="jogo/exploracao.css?v=6a29d2ebbbc4"><link rel="stylesheet" href="jogo/titulo.css?v=6a29d2ebbbc4"><link rel="stylesheet" href="jogo/campanha.css?v=6a29d2ebbbc4"><link rel="stylesheet" href="jogo/analogico.css?v=6a29d2ebbbc4">
+<link rel="stylesheet" href="jogo/imersao.css?v=6a29d2ebbbc4">
+<script type="module" src="jogo/jogo.js?v=6a29d2ebbbc4"></script>
 </head><body>
 <a class="skip-game" href="#principal">Pular para o conteúdo</a>
 <header class="barra" id="inicio"><div class="container topo">
@@ -25,7 +25,7 @@
 <main id="principal" tabindex="-1">
 <div id="tela-inicio">
  <section class="palco container tela-titulo" aria-labelledby="titulo-inicio">
-  <picture><source media="(max-width: 700px)" srcset="jogo/arte/compostela-menor.webp"><img class="arte-capa" src="jogo/arte/compostela.webp" width="1672" height="941" alt="" fetchpriority="high"></picture>
+  <picture><source media="(max-width: 700px) and (orientation: portrait)" srcset="jogo/arte/adro-vertical.webp"><img class="arte-capa" src="jogo/arte/adro-ao-anoitecer.webp" width="1672" height="941" alt="" fetchpriority="high"></picture>
   <div class="sombra-capa"></div><i class="canto c0" aria-hidden="true"></i><i class="canto c1" aria-hidden="true"></i><i class="canto c2" aria-hidden="true"></i><i class="canto c3" aria-hidden="true"></i>
   <div class="texto-inicio"><p class="rubrica"><span class="ornamento" aria-hidden="true"></span>Galícia, Espanha</p>
    <h1 id="titulo-inicio"><span>Expedição</span><em>Compostela</em></h1>
@@ -43,6 +43,7 @@
  <section class="container passaporte" id="passaporte" tabindex="-1" aria-labelledby="titulo-passaporte">
   <a class="voltar-menu" href="#inicio" data-rota="inicio">‹ Menu inicial</a><div class="pass-intro"><div class="rubro"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#livro"></use></svg> Coleção de selos</div><h2 id="titulo-passaporte">Seu passaporte</h2><p id="saldo">0 de 6 selos conquistados</p><div class="regua"><span id="barra-selos"></span></div></div>
   <ol class="selos"><li><button class="selo" data-selo="0" aria-label="Ver selo Concha"><img width="69" height="69" src="jogo/arte/selo-1.svg" alt=""><span>Concha</span></button></li><li><button class="selo" data-selo="1" aria-label="Ver selo Arco"><img width="69" height="69" src="jogo/arte/selo-2.svg" alt=""><span>Arco</span></button></li><li><button class="selo" data-selo="2" aria-label="Ver selo Planta"><img width="69" height="69" src="jogo/arte/selo-3.svg" alt=""><span>Planta</span></button></li><li><button class="selo" data-selo="3" aria-label="Ver selo Pergaminho"><img width="69" height="69" src="jogo/arte/selo-4.svg" alt=""><span>Pergaminho</span></button></li><li><button class="selo" data-selo="4" aria-label="Ver selo Escultura"><img width="69" height="69" src="jogo/arte/selo-5.svg" alt=""><span>Escultura</span></button></li><li><button class="selo" data-selo="5" aria-label="Ver selo Rosácea"><img width="69" height="69" src="jogo/arte/selo-6.svg" alt=""><span>Rosácea</span></button></li></ol>
+  <section id="album" hidden><h2 id="album-titulo">Álbum do viajante</h2><div id="album-folios"></div></section>
   <a id="fim" class="botao ouro" href="html/expedicao-concluida.html" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#estrela"></use></svg>Celebrar a expedição</a>
  </section>
  <section class="container portas" aria-label="Outras formas de explorar">
@@ -67,7 +68,8 @@
 <footer class="rodape container"><span>Um curso de <strong>Gabriela Araújo de Ávila</strong></span><nav aria-label="Créditos e fontes"><a href="atlas.html">Acervo</a><a href="html/referencias.html">Referências</a><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a></nav></footer>
 
 <dialog class="modal diario-campo" id="diario-campo" aria-labelledby="titulo-diario"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar diário">×</button>
- <p class="rubrica">Caderno do peregrino</p><h2 id="titulo-diario">Diário de viagem</h2>  <aside class="ficha-etapa" aria-labelledby="etapa-nome"><div class="ficha-emblema"><img id="etapa-selo" src="jogo/arte/selo-1.svg" width="74" height="74" alt=""></div><p class="rubrica" id="etapa-numero">Etapa 1 de 6</p><h2 id="etapa-nome">O chamado do caminho</h2><p id="etapa-resumo"></p>
+ <p class="rubrica">Caderno do peregrino</p><h2 id="titulo-diario">Diário de viagem</h2>
+ <details class="pedidos-campo" id="pedidos-campo"><summary>Pedidos dos moradores <small id="conta-folios">0/3 fólios</small></summary><ol id="pedidos-lista"></ol></details>  <aside class="ficha-etapa" aria-labelledby="etapa-nome"><div class="ficha-emblema"><img id="etapa-selo" src="jogo/arte/selo-1.svg" width="74" height="74" alt=""></div><p class="rubrica" id="etapa-numero">Etapa 1 de 6</p><h2 id="etapa-nome">O chamado do caminho</h2><p id="etapa-resumo"></p>
     <figure class="vestigio"><img id="documento-etapa" src="theme/atlas/etapa-1.webp" loading="lazy" alt="Carlos Magno e seus cavaleiros no Codex Calixtinus."><figcaption>Do acervo</figcaption></figure>
     <ol class="passos-fase" aria-label="Progresso da fase"><li>Travessia</li><li>Missão</li><li>Selo</li></ol>
     <div class="objetivo"><strong>Objetivo da fase</strong><span id="objetivo-missao"></span></div>
@@ -77,10 +79,11 @@
  <div class="modos" role="group" aria-label="Vista do mapa"><button type="button" id="modo-3d" aria-pressed="true">Mundo 3D</button><button type="button" id="modo-2d" aria-pressed="false">Carta 2D</button></div>
 
 </dialog>
+<dialog id="encontro-carta" class="modal modal-curto" aria-labelledby="morador-carta"><button class="modal-x iconbtn" data-fechar aria-label="Fechar conversa">×</button><h2 id="morador-carta"></h2><div id="conversa-carta"></div><button class="botao ouro" type="button" data-fechar>Continuar viagem</button></dialog>
 <dialog id="opcoes-menu" class="modal modal-curto" aria-labelledby="tit-opcoes"><button class="modal-x iconbtn" data-fechar aria-label="Fechar opções">×</button><p class="rubrica">Expedição Compostela</p><h2 id="tit-opcoes">Extras e opções</h2>
  <div class="opcoes-grade"><a class="botao vidro" href="html/planta.html" data-rota="galeria">Visitar a galeria da catedral</a><a class="botao vidro" href="#passaporte" data-rota="passaporte">Meu passaporte</a><button type="button" class="botao vidro" id="rever-prologo">Rever prólogo</button><button type="button" class="botao vidro" id="abrir-ajuda-menu">Como jogar</button><button type="button" class="botao vidro" data-instalar>Instalar jogo</button></div></dialog>
 <dialog class="modal modal-curto" id="instalacao" aria-labelledby="tit-instalar"><button class="modal-x iconbtn" data-fechar aria-label="Fechar">×</button><h2 id="tit-instalar">Instalar jogo</h2><p id="instalar-texto"></p><button type="button" class="botao ouro" data-fechar>Voltar</button></dialog>
-<dialog class="modal modal-curto" id="confirmar-novo" aria-labelledby="titulo-novo"><p class="rubrica">Nova expedição</p><h2 id="titulo-novo">Começar do zero?</h2><p>O novo viajante começa na primeira fase. Os selos, as visitas e as bandeiras da partida atual serão apagados neste dispositivo.</p>
+<dialog class="modal modal-curto" id="confirmar-novo" aria-labelledby="titulo-novo"><p class="rubrica">Nova expedição</p><h2 id="titulo-novo">Começar do zero?</h2><p>O novo viajante começa na primeira fase. Os selos, as visitas, as bandeiras e os fólios do álbum da partida atual serão apagados neste dispositivo.</p>
  <div class="opcoes-grade"><button class="botao vidro" type="button" data-fechar autofocus>Manter minha partida</button><button class="botao ouro" type="button" id="confirmar-reinicio">Começar do zero</button></div></dialog>
 <dialog id="alfaiate" class="modal" aria-labelledby="titulo-viajante"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#fechar"></use></svg></button><p class="rubrica"><span class="ornamento"></span>Acampamento</p><h2 id="titulo-viajante">Seu viajante</h2>
  <form id="form-viajante"><div class="oficina"><div class="retrato"><div id="avatar-preview"></div></div><div class="escolhas"><label for="apelido">Nome do viajante</label><input id="apelido" maxlength="22" autocomplete="off" placeholder="Peregrino">
@@ -88,7 +91,7 @@
  </div></div><button class="botao ouro" type="submit"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#confere"></use></svg>Salvar viajante</button></form></dialog>
 <dialog id="prova" class="modal modal-curto" aria-labelledby="titulo-prova"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#fechar"></use></svg></button><img class="insignia" id="prova-selo" alt="" width="78" height="78"><p class="rubrica" id="prova-rubrica">Desafio do selo</p><h2 id="titulo-prova"></h2><p id="pergunta"></p><div id="respostas" class="respostas"></div><p class="retorno" id="resposta-info" role="status"></p><button class="botao ouro" type="button" id="prova-avancar" hidden>Continuar</button></dialog>
 <dialog id="selo-info" class="modal modal-curto" aria-labelledby="titulo-selo"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#fechar"></use></svg></button><img class="insignia" id="selo-detalhe" alt="" width="86" height="86"><p class="rubrica" id="selo-estado"></p><h2 id="titulo-selo"></h2><p id="selo-origem"></p><button type="button" id="selo-ir" class="botao ouro"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#mapa"></use></svg>Ir para a etapa</button></dialog>
-<dialog id="ajuda" class="modal modal-curto" aria-labelledby="titulo-ajuda"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#fechar"></use></svg></button><p class="rubrica"><span class="ornamento"></span>Guia do viajante</p><h2 id="titulo-ajuda">Como jogar</h2><ol class="instrucoes"><li>Ande com WASD ou as setas. No celular, mova o polegar à esquerda do cenário. No mundo exterior, arraste à direita para olhar em volta.</li><li>Nas travessias em 3D, siga as lanternas, use Espaço para saltar e E para interagir. No celular, use Pular e Interagir.</li><li>Visite as exposições da catedral e examine as fotografias. O diário reúne as missões e as atividades que liberam os selos.</li><li>Use P para pausar. Em Extras e opções você encontra o passaporte, a galeria e a instalação na tela inicial.</li></ol><p>Sua posição, aparência e conquistas ficam salvas neste navegador.</p><button class="botao ouro" type="button" data-fechar>Entendi</button></dialog>
+<dialog id="ajuda" class="modal modal-curto" aria-labelledby="titulo-ajuda"><button type="button" class="modal-x iconbtn" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#fechar"></use></svg></button><p class="rubrica"><span class="ornamento"></span>Guia do viajante</p><h2 id="titulo-ajuda">Como jogar</h2><ol class="instrucoes"><li>Ande com WASD ou as setas. No celular, mova o polegar à esquerda do cenário. No mundo exterior, arraste à direita para olhar em volta.</li><li>Nas travessias em 3D, siga as lanternas, use Espaço para saltar e E para interagir. No celular, use Pular e Interagir.</li><li>Converse com os moradores para aceitar pedidos. O diário indica qual fotografia examinar e guarda as pistas para a volta. O diário reúne as missões e as atividades que liberam os selos.</li><li>Use P para pausar. Em Extras e opções você encontra o passaporte, a galeria e a instalação na tela inicial.</li></ol><p>Sua posição, aparência e conquistas ficam salvas neste navegador.</p><button class="botao ouro" type="button" data-fechar>Entendi</button></dialog>
 <dialog id="caderno" class="caderno" aria-labelledby="caderno-titulo"><header class="caderno-topo"><div><p id="caderno-capitulo" class="rubrica">Caderno da expedição</p><h2 id="caderno-titulo">Caderno do viajante</h2></div><div class="caderno-acoes"><button class="botao escuro" type="button" id="caderno-pausa" aria-label="Pausar jogo" title="Pausar jogo">Ⅱ</button><button class="botao escuro" type="button" data-fechar-caderno><svg class="ico" aria-hidden="true"><use href="jogo/sigilos.svg#voltar"></use></svg>Voltar ao jogo</button></div></header><nav id="caderno-abas" class="caderno-abas" aria-label="Páginas da etapa"></nav><div id="caderno-paginas"></div><footer id="caderno-rodape"><span id="caderno-missao" role="status"></span><button type="button" id="caderno-selo" class="botao ouro" hidden>Responder ao selo</button><button type="button" id="caderno-porta" class="botao ouro" hidden>Ir à catedral</button></footer></dialog>
 <dialog id="pausa" class="modal pausa" aria-labelledby="pausa-titulo">
  <img src="jogo/arte/selo-1.svg" alt="" width="56" height="56" id="pausa-selo">
@@ -96,6 +99,7 @@
  <button type="button" class="botao ouro" id="retomar-partida">Continuar jogando</button>
  <label class="opcao-pausa"><input type="checkbox" id="pausa-som"> Música e efeitos</label>
  <label class="volume-pausa" for="pausa-volume">Volume <output id="volume-atual" for="pausa-volume"></output></label><input id="pausa-volume" type="range" min="0" max="100" step="1">
+ <label class="opcao-pausa opcao-resolucao">Resolução do cenário 3D <select id="resolucao-3d"><option value="auto">Automática</option><option value="alta">Alta</option><option value="leve">Econômica</option></select></label>
  <label class="opcao-pausa"><input type="checkbox" id="ajuda-salto"> Salto automático nas bordas</label>
  <button type="button" class="botao vidro" data-atualizar>Atualizar interface</button><small class="estado-interface" role="status"></small>
  <button type="button" id="menu-partida" class="botao vidro">Salvar e voltar ao menu</button>

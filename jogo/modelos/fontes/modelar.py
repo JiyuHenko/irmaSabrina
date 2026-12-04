@@ -14,6 +14,8 @@ from mathutils import Vector
 OUT = Path(__file__).resolve().parent.parent
 rng = random.Random(5419)
 vertices, faces, colors = [], [], []
+bosque, faces_bosque = [], []
+terreno, piso_caminhavel = [], []
 TAU = math.tau
 
 
@@ -67,7 +69,7 @@ def arch(x,z,y,w,h,color,side=False):
     r=w/2
     shape=[(-r,0),(r,0),(r,h-r)]+[(r*math.cos(math.pi*i/8),h-r+r*math.sin(math.pi*i/8)) for i in range(1,9)]
     pts=[(x,y+dy,z+dx) if side else (x+dx,y+dy,z) for dx,dy in shape]
-    face(pts,color,(1,0,0) if side else (0,0,1))
+    face(pts,color,(1 if side>0 else -1,0,0) if side else (0,0,1))
 
 
 def river(z):
@@ -89,7 +91,7 @@ def sides(z):
 
 
 def make_land():
-    rows=[]
+    rows=terreno
     for j in range(29):
         z=-7.5+j*15/28
         left,right=sides(z)
@@ -98,6 +100,7 @@ def make_land():
         xs += [c-.77,c-.53,c+.53,c+.77,c+1.14]
         xs += [c+1.14+(right-c-1.14)*i/15 for i in range(1,16)]
         rows.append([(x,elevation(x,z),z) for x in xs])
+    inicio=len(faces)
     for j in range(len(rows)-1):
         for i in range(len(rows[j])-1):
             a,b,c,d=rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]
@@ -109,6 +112,7 @@ def make_land():
                 palette= '6c8784' if val>.68 else ('74898c' if val>-.9 else '819493')
             for tri in [(a,b,c),(a,c,d)]:
                 face(tri,tint(palette,rng.uniform(.984,1.014)))
+    piso_caminhavel.extend(range(inicio,len(faces)))
     rim=rows[0]+[r[-1] for r in rows[1:]]+rows[-1][-2::-1]+[r[0] for r in rows[-2:0:-1]]
     for i,a in enumerate(rim):
         b=rim[(i+1)%len(rim)]
@@ -118,10 +122,9 @@ def make_land():
             return (p[0]*k,p[1] if y is None else y,p[2]*k)
         for n,col in enumerate(['626e77','8f8394','736b84','5c576d']):
             face([level(a,levels[n]),level(b,levels[n]),level(b,levels[n+1]),level(a,levels[n+1])],tint(col,rng.uniform(.94,1.03)),(a[0],0,a[2]))
-    for j in range(57):
-        z=rng.uniform(-7,7)
-        x=river(z)+rng.uniform(-.35,.35)
-        box(x,z,.095,rng.uniform(.12,.35),.025,.006,'a3bbc6',rng.uniform(-.2,.2))
+    # Preserve the settlement's seeded layout. The water surface is animated at runtime.
+    for _ in range(57*4):
+        rng.random()
 
 
 STAGES=[(-8.55,3.25),(-7.05,-1.75),(-3.95,.72),(.88,3.47),(3.54,-.2),(7.5,-2.17)]
@@ -143,10 +146,30 @@ def path_samples():
     return result,stops
 
 
+def chao(x,z):
+    # Interpolate the two real triangles of the exported land panel.
+    faixa=max(0,min(27,math.floor((z+7.5)*28/15)))
+    t=max(0,min(1,(z-terreno[faixa][0][2])*28/15))
+    def mix(p,q):return p+(q-p)*t
+    for i in range(len(terreno[faixa])-1):
+        a,b=terreno[faixa][i:i+2]
+        d,c=terreno[faixa+1][i:i+2]
+        xe,xd=mix(a[0],d[0]),mix(b[0],c[0])
+        if xe-.000001<=x<=xd+.000001:
+            xm,ym=mix(a[0],c[0]),mix(a[1],c[1])
+            if x<=xm: u,v,hu,hv=xe,xm,mix(a[1],d[1]),ym
+            else: u,v,hu,hv=xm,xd,ym,mix(b[1],c[1])
+            return hu if v-u<.000001 else hu+(hv-hu)*(x-u)/(v-u)
+    return elevation(x,z)
+
+
 def road_height(x,z):
-    dist=abs(x-river(z))
-    if 1.1<z<2.45 and dist<1.28: return .59+.14*(1-(dist/1.28)**2)
-    return elevation(x,z)+.043
+    dx=abs(x-river(1.92))
+    if abs(z-1.92)<.43 and dx<1.32: return .66+.14*(1-(dx/1.28)**2)-.012
+    if abs(z-1.92)<.43 and dx<1.75:
+        t=(dx-1.32)/.43
+        return (.66+.14*(1-(1.32/1.28)**2))*(1-t)+(chao(x,z)+.006)*t
+    return chao(x,z)+.006
 
 
 def trail():
@@ -156,27 +179,78 @@ def trail():
         before=Vector(route[max(0,i-1)]);after=Vector(route[min(len(route)-1,i+1)])
         diff=(after-before).normalized(); w=.26
         side=Vector((-diff.y,diff.x))*w
-        pair=[(x+q*side.x,road_height(x+q*side.x,z+q*side.y),z+q*side.y) for q in (-1,1)]
+        pair=[(x+q*side.x,road_height(x+q*side.x,z+q*side.y),z+q*side.y) for q in [-1,-.67,-.33,0,.33,.67,1]]
         points.append([round(v,4) for v in (x,road_height(x,z)+.022,z)])
         if strip:
             col='c7b89c' if abs(x-river(z))>=1.26 else '9e8476'
-            face([strip[0],strip[1],pair[1],pair[0]],col)
+            for k in range(len(pair)-1):
+                for tri in [(strip[k],strip[k+1],pair[k+1]),(strip[k],pair[k+1],pair[k])]:
+                    piso_caminhavel.append(len(faces));face(tri,col)
         strip=pair
-    # Stone seats, posts, deck slats and parapets span the river.
-    cx=river(1.92)
-    for n in range(15):
-        x=cx-1.25+n*(2.5/14)
-        box(x,1.92,road_height(x,1.92)+.016,.15,.66,.038, ['ad9585','bba497','a58d82'][n%3])
-    for z in (1.54,2.30):
-        box(cx,z,.955,2.64,.08,.1,'886844')
-        for dx in [-1.22,-.42,.4,1.22]:box(cx+dx,z,.46,.12,.12,.62,'796042')
+    # A pilgrim starts on an irregular, paved wayside court instead of at a cut ribbon.
+    x,z=STAGES[0]
+    def ponto_adro(i,r):
+        theta=i*TAU/48
+        f=1+.045*math.sin(7*theta)+.035*math.sin(11*theta)
+        xx,zz=x+r*.69*math.cos(theta)*f,z+r*.49*math.sin(theta)*f
+        return xx,chao(xx,zz)+.009,zz
+    for n in range(7):
+        for i in range(48):
+            a,b=ponto_adro(i,n/7),ponto_adro(i+1,n/7)
+            c,d=ponto_adro(i+1,(n+1)/7),ponto_adro(i,(n+1)/7)
+            for tri in ([(a,c,d)] if n==0 else [(a,b,c),(a,c,d)]):
+                piso_caminhavel.append(len(faces));face(tri,'c7b89c')
+    ponte_de_pedra()
     (OUT/'trilha.json').write_text(json.dumps({'pontos':points,'paradas':stops},separators=(',',':')),encoding='utf-8')
     return route
 
 
+def ponte_de_pedra():
+    z=1.92
+    cx=river(z)
+    def tabuleiro(dx):
+        return .66+.14*(1-(dx/1.28)**2)
+    def tramo(d,e,baixo_d,baixo_e,alto_d,alto_e,largura,cor):
+        pontos=[(cx+xx,yy,z+lado*largura/2) for lado in (-1,1)
+                for xx,yy in [(d,baixo_d),(e,baixo_e),(e,alto_e),(d,alto_d)]]
+        solid(pontos,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],cor)
+    for i in range(15):
+        a,b=math.pi*i/15,math.pi*(i+1)/15
+        anel=[(.9*math.cos(t),.12+.40*math.sin(t)) for t in (a,b)]
+        extradorso=[(1.035*math.cos(t),.12+.54*math.sin(t)) for t in (b,a)]
+        perfil=anel+extradorso
+        pts=[(cx+dx,y,z+lado*.403) for lado in (-1,1) for dx,y in perfil]
+        cor=['b1a5a7','a3949a','c7b79b','baae9e'][i%4]
+        solid(pts,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],cor)
+        (d,yd),(e,ye)=extradorso
+        tramo(d,e,yd,ye,tabuleiro(d)-.036,tabuleiro(e)-.036,.75,'a3949a')
+    for lado in (-1,1):
+        tramo(lado*1.035,lado*1.31,-.10,-.05,tabuleiro(1.035)-.036,tabuleiro(1.31)-.036,.78,'82798a')
+    for i in range(18):
+        d,e=-1.31+i*2.62/18,-1.31+(i+1)*2.62/18
+        tramo(d,e,tabuleiro(d)-.043,tabuleiro(e)-.043,tabuleiro(d),tabuleiro(e),.805,'c7b89c')
+        piso_caminhavel.append(len(faces)-2)
+        for lado in (-1,1):
+            x=cx+(d+e)/2
+            y=tabuleiro((d+e)/2)-.018
+            box(x,z+lado*.369,y,.147,.092,.151,'a3949a' if i%3 else '82798a')
+            box(x,z+lado*.369,y+.145,.144,.113,.045,'d0c1b2')
+
+
 def staircase(x,z,y,w,steps):
     for i in range(steps):
+        piso_caminhavel.append(len(faces)+1)
         box(x,z-i*.12,y,w-i*.015,.15,.06*(i+1),'c4b191')
+
+
+def arquivolta(x,z,y,raio,largura):
+    for i in range(15):
+        a,b=math.pi*i/15+.008,math.pi*(i+1)/15-.008
+        perfil=[(x+r*math.cos(t),y+r*math.sin(t)) for r,t in
+                [(raio,a),(raio,b),(raio+largura,b),(raio+largura,a)]]
+        pts=[(xx,yy,zz) for zz in [z-.035,z] for xx,yy in perfil]
+        solid(pts,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],
+              ['d0c1b2','c7b79b','b1a5a7'][i%3])
 
 
 def cathedral(x,z):
@@ -193,6 +267,19 @@ def cathedral(x,z):
         roof(x+s*.93,z-.44,floor+.83,.72,3.05,.25,'827081')
         for j in range(4):
             box(x+s*1.19,z-1.60+j*.73,floor,.13,.15,.82,light)
+        for j in range(4):
+            zz=z-1.49+j*.70
+            arch(x+s*1.222,zz,floor+.26,.22,.41,shade,s)
+            arch(x+s*1.226,zz,floor+.30,.148,.328,'bc6c79',s)
+            box(x+s*1.229,zz,floor+.30,.012,.014,.28,mid)
+            arch(x+s*.835,zz,floor+1.09,.20,.28,shade,s)
+            arch(x+s*.839,zz,floor+1.115,.125,.214,'db975f',s)
+        for j in range(5):
+            zz=z-1.81+j*.70
+            box(x+s*1.235,zz,floor,.16,.15,.63,mid)
+            box(x+s*1.209,zz,floor+.63,.137,.126,.21,light)
+            taper(x+s*1.208,zz,floor+.84,.093,.018,.15,light,4,angle=math.pi/4)
+        box(x+s*.84,z-.32,floor+1.386,.095,3.72,.07,light)
     box(x,z-.97,floor,2.75,.86,1.10,ash)
     taper(x,z-.97,floor+1.53,.60,.53,.55,light,8)
     taper(x,z-.97,floor+2.08,.59,.19,.47,slate,8)
@@ -208,6 +295,8 @@ def cathedral(x,z):
             arch(tx+dx,tz+.359,floor+1.83,.116,.37,'f4bf77')
             arch(tx+.355,tz+dx,floor+1.78,.20,.48,shade,True)
             arch(tx+.359,tz+dx,floor+1.83,.116,.37,'f4bf77',True)
+            arch(tx-.355,tz+dx,floor+1.78,.20,.48,shade,-1)
+            arch(tx-.359,tz+dx,floor+1.81,.133,.38,'675f50',-1)
         box(tx,tz,floor+2.52,.51,.51,.47,mid)
         arch(tx,tz+.26,floor+2.57,.20,.31,shade)
         arch(tx+.26,tz,floor+2.57,.20,.31,shade,True)
@@ -218,6 +307,14 @@ def cathedral(x,z):
         for fx in (-.36,.36):
             for fz in (-.36,.36):
                 taper(tx+fx,tz+fz,floor+1.70,.09,.015,.28,light,5)
+                taper(tx+fx*.86,tz+fz*.86,floor+2.54,.051,.045,.14,light,6)
+                taper(tx+fx*.86,tz+fz*.86,floor+2.68,.062,.008,.19,mid,6)
+        for dx in (-.30,.30):
+            taper(tx+dx,tz+.355,floor+1.73,.048,.041,.58,light,8)
+            taper(tx+dx,tz+.36,floor+2.30,.057,.065,.085,light,8)
+            taper(tx-.357,tz+dx,floor+1.73,.048,.041,.58,light,8)
+        box(tx,tz,floor+3.89,.021,.021,.208,'64565d')
+        box(tx,tz,floor+4.01,.14,.022,.023,'64565d')
         arch(tx,tz+.44,floor+.80,.25,.57,shade)
         arch(tx,tz+.445,floor+.85,.15,.45,'bc6c79')
     # Obradoiro central front, portico, splayed pediment and sculptural pinnacles.
@@ -229,6 +326,13 @@ def cathedral(x,z):
         taper(x+dx,fz+.21,floor+.16,.067,.053,1.64,light,7)
     arch(x,fz+.17,floor+.13,.49,.68,shade)
     arch(x,fz+.175,floor+.14,.36,.57,'b7784e')
+    for n,(raio,largura) in enumerate([(.182,.035),(.224,.040),(.27,.035)]):
+        prof=fz+.208+n*.013
+        arquivolta(x,prof,floor+.53,raio,largura)
+        for lado in (-1,1):
+            xx=x+lado*(raio+largura*.5)
+            taper(xx,prof-.01,floor+.14,.021,.018,.34,light,8)
+            box(xx,prof-.01,floor+.48,.054,.064,.05,light)
     box(x,fz+.183,floor+.14,.025,.014,.53,shade)
     arch(x,fz+.18,floor+.99,.37,.54,shade)
     arch(x,fz+.185,floor+1.015,.29,.49,'db975f')
@@ -254,9 +358,23 @@ def house(x,z,yaw=0,scale=1):
     for dx in (-.24,.19):
         box(x+dx*s,z+.395*s,y+.32*s,.105*s,.025*s,.13*s,'f4bf77')
     box(x+.37*s,z+.04*s,y+.26*s,.017*s,.15*s,.195*s,'db975f')
+    # Recessed shutters, sills and eaves give the stone houses depth at eye level.
+    for dx in (-.24,.19):
+        for lado in (-1,1):
+            box(x+(dx+lado*.076)*s,z+.405*s,y+.308*s,.036*s,.017*s,.151*s,'695543')
+        box(x+dx*s,z+.411*s,y+.302*s,.153*s,.041*s,.018*s,'d0c1b2')
+        box(x+dx*s,z+.410*s,y+.315*s,.013*s,.011*s,.133*s,'584a3f')
+        box(x+dx*s,z+.410*s,y+.375*s,.107*s,.011*s,.012*s,'584a3f')
+    for lado in (-1,1):
+        box(x-.11*s+lado*.096*s,z+.405*s,y,.026*s,.055*s,.345*s,'d0c1b2')
+    box(x-.11*s,z+.409*s,y+.331*s,.226*s,.063*s,.039*s,'d0c1b2')
+    box(x-.11*s,z+.427*s,y,.232*s,.095*s,.021*s,'a3949a')
+    box(x+.18*s,z-.13*s,y+.99*s,.171*s,.171*s,.055*s,'a3949a')
+    box(x,z+.439*s,y+.555*s,.79*s,.024*s,.031*s,'645447')
 
 
 def tree(x,z,h,pine=True):
+    inicio=len(faces)
     y=elevation(x,z)-.025
     taper(x,z,y,.087*h,.048*h,.48*h,'786647',6)
     if pine:
@@ -267,6 +385,8 @@ def tree(x,z,h,pine=True):
         co=rng.choice(['6a8177','817b84','657f79','886f7f','78827a'])
         taper(x,z,y+h*.37,.16*h,.34*h,.21*h,co,7);taper(x,z,y+h*.58,.34*h,.25*h,.25*h,tint(co,1.04),7)
         taper(x,z,y+h*.83,.25*h,.055*h,.15*h,tint(co,1.07),7)
+    bosque.append([round(x,4),round(z,4),round(y,4),round(h,4)])
+    faces_bosque.extend(range(inicio,len(faces)))
 
 
 def dress(route):
@@ -274,17 +394,26 @@ def dress(route):
             (-5.65,-3.43,.76),(1.1,1.51,.83),(2.12,1.36,.68),(8.1,1.1,.83),(8.85,.19,.70)]
     for x,z,s in houses:house(x,z,scale=s)
     for px,pz in STAGES:
-        x,z=px-.48,pz+.38;y=elevation(x,z)
-        taper(x,z,y,.13,.105,.12,'8f8792',6)
-        taper(x,z,y+.12,.035,.028,.51,'5a5361',6)
-        taper(x,z,y+.62,.13,.075,.10,'6e6268',4,angle=math.pi/4)
-        taper(x,z,y+.72,.077,.125,.16,'f4bf77',4,angle=math.pi/4)
-        taper(x,z,y+.88,.16,.018,.135,'665569',4,angle=math.pi/4)
+        x,z=(px+.63,pz+.41) if (px,pz)==STAGES[0] else (px-.48,pz+.38)
+        y=chao(x,z)-.012
+        taper(x,z,y,.088,.072,.071,'8f8792',8)
+        taper(x,z,y+.071,.026,.018,.428,'5a5361',8)
+        taper(x,z,y+.499,.050,.072,.026,'6e6268',4,angle=math.pi/4)
+        taper(x,z,y+.525,.061,.072,.112,'f4bf77',4,angle=math.pi/4)
+        for a in [math.pi/4+j*math.pi/2 for j in range(4)]:
+            taper(x+.049*math.cos(a),z+.049*math.sin(a),y+.521,.005,.005,.122,'584a3f',5)
+        taper(x,z,y+.637,.09,.018,.065,'64565d',4,angle=math.pi/4)
+        taper(x,z,y+.700,.013,0,.04,'64565d',6)
     # Pilgrimage chapel with campanile beside the first bend.
     x,z=-8.09,1.15;y=elevation(x,z)
     box(x,z,y,.70,.92,.56,'d9c6a4');roof(x,z,y+.56,.83,1.04,.4,'b97755')
     box(x-.27,z+.39,y+.5,.30,.30,.6,'d8c3a3');arch(x-.27,z+.55,y+.8,.14,.23,'675f50')
     taper(x-.27,z+.39,y+1.08,.24,.025,.27,'8b8674',4,angle=math.pi/4)
+    arch(x-.352,z+.015,y+.02,.215,.385,'504758',-1)
+    arch(x-.356,z+.015,y+.033,.165,.325,'72664e',-1)
+    arch(x-.425,z+.375,y+.80,.145,.231,'504758',-1)
+    for lado in (-1,1):
+        box(x-.361,z+.015+lado*.118,y+.015,.041,.035,.27,'d0c1b2')
     # Stone cruceiro and a half-ruined arch (the sculpture stage).
     x,z=4.57,.3;y=elevation(x,z)
     for i in range(3):box(x,z,y+i*.10,.71-i*.14,.71-i*.14,.105,'aa9f82')
@@ -329,6 +458,10 @@ def dress(route):
 def export():
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     make_land();route=trail();cathedral(7.65,-4.2);dress(route)
+    dados=json.loads((OUT/'trilha.json').read_text(encoding='utf-8'))
+    dados['bosque']=bosque
+    dados['postes']=[[round((px+.63) if i==0 else (px-.48),4),round((pz+.41) if i==0 else (pz+.38),4)] for i,(px,pz) in enumerate(STAGES)]
+    (OUT/'trilha.json').write_text(json.dumps(dados,separators=(',',':')),encoding='utf-8')
     mesh=bpy.data.meshes.new('Terreno, povoado e catedral');mesh.from_pydata(vertices,[],faces);mesh.update()
     attr=mesh.color_attributes.new(name='Cores',type='BYTE_COLOR',domain='CORNER')
     for poly,col in zip(mesh.polygons,colors):
@@ -351,6 +484,12 @@ def export():
         glass_indices[pigment]=len(mesh.materials);mesh.materials.append(glass)
     for poly,col in zip(mesh.polygons,colors):
         if col in glass_indices:poly.material_index=glass_indices[col]
+    # Standalone GLB viewers retain the grove. Three.js renders its detailed foliage
+    # at the same positions, using the heights exported along with the route.
+    copas=mat.copy();copas.name="Bosque simplificado";mesh.materials.append(copas)
+    for i in faces_bosque:mesh.polygons[i].material_index=len(mesh.materials)-1
+    solo=mat.copy();solo.name="Piso percorrivel";mesh.materials.append(solo)
+    for i in piso_caminhavel:mesh.polygons[i].material_index=len(mesh.materials)-1
     bpy.ops.export_scene.gltf(filepath=str(OUT/'compostela.glb'),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
     print(f'Diorama: {len(faces)} faces. Blender {bpy.app.version_string}')
 

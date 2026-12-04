@@ -3,6 +3,7 @@ const familia = "expedicao-compostela:";
 const ativa = familia+"partida-ativa";
 const legado = familia+"jornada:v1";
 const chave = id => familia+"jornada:v2:"+id;
+const colecoes=["selos","missoes","visitas","travessias","marcos","pedidos","anotacoes","folios"];
 const local = nome => { try { return localStorage.getItem(nome); } catch { return null; } };
 export function abrirPartida(normalizar, inicial) {
     let id = local(ativa) || "original";
@@ -19,7 +20,7 @@ export function abrirPartida(normalizar, inicial) {
     function gravar(mudanca) {
         if ((local(ativa) || "original")!==id && local(ativa)!==null) return estado;
         const antes=ler(), proximo={...estado,...mudanca};
-        for (const campo of ["selos","missoes","visitas","travessias","marcos"])
+        for (const campo of colecoes)
             proximo[campo]=[...antes[campo],...estado[campo],...(mudanca[campo]||[])];
         return escrever(proximo);
     }
@@ -35,7 +36,7 @@ export function abrirPartida(normalizar, inicial) {
     }
     function sincronizar(){
         const nova=ler();
-        for(const campo of ["selos","missoes","visitas","travessias","marcos","aparencia","som","volume","saltoAssistido"])estado[campo]=nova[campo];
+        for(const campo of [...colecoes,"aparencia","som","volume","saltoAssistido","resolucao"])estado[campo]=nova[campo];
         return estado;
     }
     // A versão anterior também guardava a escolha do mapa 2D. Na estreia do novo

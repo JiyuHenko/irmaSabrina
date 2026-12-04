@@ -5,6 +5,38 @@
 .com-jogo.em-passaporte #passaporte {display:grid;margin:0 auto;min-height:100svh;align-content:center; }
 .em-passaporte .tela-titulo {display:none;}
 .voltar-menu {grid-column:1/-1;justify-self:start;color:var(--ouro);padding:.6rem 0;}
+.opcao-resolucao {justify-content:space-between;gap:.5rem;}
+.opcao-resolucao select {background:#291f2b;color:#f5e4c9;border:1px solid #9f8059;border-radius:3px;padding:.36rem;font:inherit;}
+.pedidos-campo {margin:.6rem 0 1rem;border-block:1px solid #967a514f;background:linear-gradient(110deg,#3b2632,#1b1925);}
+.pedidos-campo summary {padding:.7rem .9rem;color:#eed2a5;cursor:pointer;font:600 .94rem var(--romana);}
+.pedidos-campo summary small {float:right;color:#d2c3ac;font:500 .77rem var(--prosa);}
+#pedidos-lista {list-style:none;margin:0;padding:0 .9rem;}
+#pedidos-lista li {display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #78655250;padding:.68rem 0;}
+#pedidos-lista small,.pedido-conversa small,#album-folios small {display:block;color:#d4af82;font:500 .76rem/1.4 var(--prosa);}
+#pedidos-lista strong {display:block;margin:.13rem 0;font:550 1rem/1.25 var(--romana);color:#f4e3cd;}
+#pedidos-lista p {margin:.16rem 0 0;font:450 .8rem/1.4 var(--prosa);color:#d4c7c9;}
+#pedidos-lista button {min-height:38px;padding:.27rem .5rem;flex:none;font-size:.76rem;}
+.pedido-conversa {padding:.85rem 0;margin:0 0 .8rem;border-block:1px solid #c3a46d5c;}
+.pedido-conversa h3 {margin:0 0 .5rem;color:#f3d59e;font:550 1.23rem/1.12 var(--romana);}
+.pedido-conversa p {font:450 .96rem/1.5 var(--prosa);}
+.pedido-conversa button {display:block;width:100%;margin:.3rem 0;text-align:left;}
+.pedido-conversa [role=status]:empty {display:none;}
+#album {grid-column:1/-1;margin:1.25rem 0 2rem;}
+#album-folios {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;}
+#album-folios figure {margin:0;background:#241d29;border:1px solid #a78b5c77;}
+#album-folios img {width:100%;height:145px;object-fit:cover;display:block;}
+#album-folios figcaption {padding:.8rem;}#album-folios h3 {margin:.25rem 0;color:#ead6ac;font:550 1.05rem var(--romana);}
+#album-folios p {color:#d9d0c9;font:400 .86rem/1.5 var(--prosa);}
+.tela-titulo .titulo-jogar {background:linear-gradient(105deg,#692c3d,#442333 85%);border-color:#c8a36b #91704b #ac885c;color:#fff0d2;box-shadow:inset 0 0 0 2px #3b202bc0,0 3px 16px #0b0b1160;}
+.tela-titulo .titulo-jogar .ico {color:#efcf96;}
+.tela-titulo .titulo-jogar:hover,.tela-titulo .titulo-jogar:focus-visible {background:linear-gradient(100deg,#88374a,#5e2b3a);outline-color:#ffdda6;}
+.com-jogo .tela-titulo .arte-capa {object-position:66% 50%;}
+.com-jogo .tela-titulo .sombra-capa {background:linear-gradient(90deg,#090e17c9,#10141a8a 27%,#14141c16 54%,transparent 68%),linear-gradient(0deg,#0a0b10a6,transparent 22%);}
+@media(max-width:540px){
+ .com-jogo .tela-titulo .arte-capa {object-position:69% 40%;}
+ .com-jogo .tela-titulo .sombra-capa {background:linear-gradient(0deg,#080b14f5,#12141be6 27%,#10151c97 53%,#14131a17 82%);}
+ .com-jogo .tela-titulo .texto-inicio {margin:auto 0 0;padding-bottom:max(1.7rem,env(safe-area-inset-bottom));}
+}
 .versao-menu {margin-top:clamp(.7rem,2vh,1.8rem);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
 .versao-menu button {color:#ecdbbf;background:#1a1723b8;border:1px solid #8b765f;border-radius:3px;font:550 .81rem var(--prosa);padding:.5rem .7rem;}
 .versao-menu small,.estado-interface {font:500 .72rem/1.4 var(--prosa);color:#e4d5ca;}

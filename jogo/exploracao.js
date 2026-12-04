@@ -1,12 +1,12 @@
-import {criarCarta} from "./cartografia.js?v=79501fc024a2";
-import {criarInterior} from "./interior/interior.js?v=79501fc024a2";
-import {ligarComandos} from "./comandos.js?v=79501fc024a2";
-import {etapas} from "./etapas.js?v=79501fc024a2";
-import {criarTravessia,travessias} from "./travessia.js?v=79501fc024a2";
+import {criarCarta} from "./cartografia.js?v=6a29d2ebbbc4";
+import {criarInterior} from "./interior/interior.js?v=6a29d2ebbbc4";
+import {ligarComandos} from "./comandos.js?v=6a29d2ebbbc4";
+import {etapas} from "./etapas.js?v=6a29d2ebbbc4";
+import {criarTravessia,travessias} from "./travessia.js?v=6a29d2ebbbc4";
 
 const el = id => document.getElementById(id);
 const zonas = ["Nave central","Naves laterais","Cruzeiro","Transepto","Girola","Ábside"];
-export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar, podeResponder}) {
+export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoConversar, aoEncontroNaCarta, moradores, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar, podeResponder}) {
     let ativo = false, dentro = false, selecionada = 0, modo = "2D", perto = null;
     let carta, mundo, interior, versao = 0, carregando = false;
     let destino = null, paginaNaChegada = null;
@@ -65,7 +65,14 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         if (!ativo || dentro || destino !== i) return;
         destino = null; selecionar(i); legenda(); guardar(); aoChegar();
         const pagina = paginaNaChegada; paginaNaChegada = null;
-        if (pagina === "travessia") jogarFase(i); else if (pagina) abrirPagina(pagina);
+        aoDestino(i,pagina);
+    }
+    function aoDestino(i,pagina){
+        if(pagina==="morador"){
+            const pessoa=moradores.indexOf(i);
+            if(pessoa>=0 && !mundo?.conversarNaParada(pessoa))aoEncontroNaCarta(pessoa);
+        }else if(pagina==="travessia")jogarFase(i);
+        else if(pagina)abrirPagina(pagina);
     }
     function interromper() {
         rotaPendente=null;
@@ -111,7 +118,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         comandos.limpar(); paginaNaChegada = pagina;
         if (perto?.tipo === "etapa" && perto.indice === i && destino === null) {
             selecionar(i); paginaNaChegada = null;
-            if(pagina === "travessia") jogarFase(i); else if(pagina) abrirPagina(pagina);
+            aoDestino(i,pagina);
             return;
         }
         destino = i; selecionar(i); legenda(); renderizador()?.irPara(i);
@@ -151,7 +158,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         else {
             el("modo-status").textContent="Preparando a travessia…";
             try{
-                const {criarTravessia3D}=await import("./travessia3d.js?v=79501fc024a2");
+                const {criarTravessia3D}=await import("./travessia3d.js?v=6a29d2ebbbc4");
                 if(pedido!==pedidoFase)return;
                 travessia=criarTravessia3D(host,opcoesFase);
                 host.addEventListener("travessia-sem-contexto",ilustrada,{once:true});
@@ -181,7 +188,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     function opcoes(tipo,gate) {
         return {
             etapa:selecionada, aparencia:memoria().aparencia, criarAvatar, etapas,
-            onSelecionar:irPara, onChegar:chegou,
+            onSelecionar:irPara, onChegar:chegou, onConversar:aoConversar,
             onSemRota:() => {
                 destino = null; paginaNaChegada = null; legenda();
                 el("modo-status").textContent = "Aproxime-se da trilha para seguir até essa parada.";
@@ -206,7 +213,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         const pedido = ++versao;
         carregando = true; el("tela-mapa").classList.add("carregando-exterior");el("modo-status").textContent = "Entrando na Galícia…";
         try {
-            const {criarMundo} = await import("./mundo.js?v=79501fc024a2");
+            const {criarMundo} = await import("./mundo.js?v=6a29d2ebbbc4");
             if (pedido !== versao) return;
             const host = el("mundo-3d"); host.classList.add("preparando"); host.hidden = false;
             let localInicial = null, pronto = false;
@@ -304,7 +311,20 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     const sobreposicoes=new MutationObserver(sincronizarCenas);
     sobreposicoes.observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
     document.addEventListener("visibilitychange",sincronizarCenas);
-    return {comecar, terminar, abrirInterior, fecharInterior, irPara, ler, rumoPorta, interromper,jogarFase,fecharFase,pausar,retomar,atualizar:legenda,
+    function amostrarSom(){
+        if(!ativo||emPausa||carregando)return null;
+        const cena=fase!==null?travessia:renderizador(),p=cena?.obterPosicao?.();
+        if(!p)return null;
+        if(fase!==null)return {cena:"fase"+fase,x:p.x,z:p.z??0,solo:cena.noChao,passada:p.z===undefined?56:1.18,material:fase===1?"madeira":"pedra",interior:fase===3||fase===4};
+        const tres=modo==="3D"&&!dentro;
+        const distanciaRio=tres?Math.abs(p.x-(-1.6+.14*p.y+.62*Math.sin(.67*p.y))):Infinity;
+        const material=dentro||perto?.tipo==="porta"?"pedra":cena.materialDoPiso?.(p.x,p.y)||"terra";
+        const passada=dentro ? 18 : tres ? 0.68 : 22;
+        return {cena:local(),x:p.x,z:p.y,solo:cena.estaNoSolo(),passada,
+            material,interior:dentro,sinos:!dentro,agua:Math.max(0,1-distanciaRio/2.5)};
+    }
+    return {comecar, terminar, abrirInterior, fecharInterior, irPara, ler, rumoPorta, interromper,jogarFase,fecharFase,pausar,retomar,atualizar:legenda,amostrarSom,
+        examinar(i){sincronizarCenas();if(dentro && fase===null)interior.irPara(i);},
         get fase(){return fase;},
         get dentro() { return dentro; },
         personalizar(a) { carta?.personalizar(a); mundo?.personalizar(a); interior?.personalizar(a); travessia?.personalizar(a); }};

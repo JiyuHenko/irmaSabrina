@@ -1,4 +1,4 @@
-import { ilustrarCenario } from "./cenarios.js?v=79501fc024a2";
+import { ilustrarCenario } from "./cenarios.js?v=6a29d2ebbbc4";
 
 // As travessias são cenários de aventura inspirados no curso.
 export const travessias = [
@@ -113,5 +113,5 @@ export function criarTravessia(host,{indice,aparencia,criarAvatar,marcoInicial,a
     function retomar(){pausada=false;agendar();}
     function interagir(){if(perto&&!pausada&&!encerrada){aoFim(indice);}}
     function destruir(){encerrada=true;suspender();tamanho.disconnect();host.replaceChildren();}
-    return {direcao,pular,interagir,suspender,retomar,personalizar,destruir};
+    return {direcao,pular,interagir,suspender,retomar,personalizar,destruir,obterPosicao:()=>({x,y:0}),get noChao(){return pe!==null;}};
 }

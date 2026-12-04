@@ -1,14 +1,16 @@
 import {
     Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, BackSide, DoubleSide, CanvasTexture,
     Sprite, SpriteMaterial, AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points,
-    PointsMaterial, ConeGeometry, InstancedMesh, Object3D, Color, SRGBColorSpace, CylinderGeometry, Group
-} from "./vendor/three-0.187.0.js?v=79501fc024a2";
+    PointsMaterial, Color, SRGBColorSpace, CylinderGeometry, Group
+} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import { criarBosque } from "./bosque.js?v=6a29d2ebbbc4";
+import { criarRibeira } from "./ribeira.js?v=6a29d2ebbbc4";
 
 function gerador(semente) {
     return ()=>{semente=(Math.imul(1664525,semente)+1013904223)>>>0;return semente/4294967296;};
 }
 
-function pintarCeu(random) {
+function pintarCeu(random,atualizar) {
     const tela=document.createElement("canvas"), w=2048,h=768;tela.width=w;tela.height=h;
     const ctx=tela.getContext("2d"),f=ctx.createLinearGradient(0,0,0,h);
     for(const [a,cor] of [[0,"#14233e"],[.23,"#293554"],[.41,"#63728f"],[.50,"#c9978a"],[.60,"#aa8b91"],[1,"#6a657b"]])f.addColorStop(a,cor);
@@ -35,7 +37,23 @@ function pintarCeu(random) {
         dados.data[o]=87+calor*112;dados.data[o+1]=90+calor*62;dados.data[o+2]=118+calor*37;dados.data[o+3]=Math.min(175,dens*185);
     }
     pincel.putImageData(dados,0,0);ctx.drawImage(nuvens,0,.17*h,w,.335*h);
-    const tex=new CanvasTexture(tela);tex.colorSpace=SRGBColorSpace;return tex;
+    const tex=new CanvasTexture(tela);tex.colorSpace=SRGBColorSpace;
+    const panorama=new Image();
+    panorama.onload=()=>{
+        // Cada metade do horizonte encontra a vizinha na mesma cordilheira.
+        const larga=w/2,topo=h*.25,faixa=h*.41;
+        const camada=document.createElement("canvas");camada.width=w;camada.height=h;
+        const c=camada.getContext("2d");
+        c.drawImage(panorama,0,topo, larga,faixa);
+        c.save();c.translate(w,0);c.scale(-1,1);c.drawImage(panorama,0,topo, larga,faixa);c.restore();
+        const mascara=c.createLinearGradient(0,topo,0,topo+faixa);
+        for(const [p,alpha] of [[0,0],[.16,1],[.88,1],[1,0]])mascara.addColorStop(p,`rgba(0,0,0,${alpha})`);
+        c.globalCompositeOperation="destination-in";c.fillStyle=mascara;c.fillRect(0,topo,w,faixa);
+        ctx.drawImage(camada,0,0);tex.needsUpdate=true;atualizar();
+    };
+    panorama.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    tex.addEventListener("dispose",()=>{panorama.onload=null;});
+    return tex;
 }
 
 function disco(tipo) {
@@ -75,13 +93,14 @@ function estandarte(cena,x,y,z,angulo,escala,vinho) {
 }
 
 function plantarFlores(cena,random,rota,alturaDoPiso,livre){
-    const pos=[],cor=[],folha=new Color(),paleta=["#556148","#67734e","#748257","#675e48","#7a7452"];
+    const pos=[],cor=[],folha=new Color(),paleta=["#55634c","#667354","#6f7b58","#605f4c","#707353"];
     for(let i=0;i<3300;i++){
         const x=random()*22-11,z=random()*14-7;
         if(!livre(x,z)||rota.some(p=>(x-p.x)**2+(z-p.z)**2<.113))continue;
-        const y=alturaDoPiso(x,z)-.068,flor=random()<.075;
+        if(Math.hypot((x+8.55)/.76,(z-3.25)/.54)<1)continue;
+        const y=alturaDoPiso(x,z)-.005,flor=random()<.075;
         for(let j=0;j<4;j++){
-            const sx=x+(random()-.5)*.095,sz=z+(random()-.5)*.095,a=random()*Math.PI*2,h=.032+random()*.087,dx=Math.cos(a)*.008,dz=Math.sin(a)*.008;
+            const sx=x+(random()-.5)*.095,sz=z+(random()-.5)*.095,a=random()*Math.PI*2,h=.021+random()*.052,dx=Math.cos(a)*.005,dz=Math.sin(a)*.005;
             const ponta=[sx+Math.sin(a+.6)*.038,y+h,sz+Math.cos(a+.6)*.038];
             pos.push(sx-dx,y,sz-dz,sx+dx,y,sz+dz,...ponta);
             folha.set(paleta[(i+j)%paleta.length]);cor.push(folha.r*.7,folha.g*.7,folha.b*.7,folha.r,folha.g,folha.b,folha.r*1.23,folha.g*1.23,folha.b*1.23);
@@ -95,8 +114,7 @@ function plantarFlores(cena,random,rota,alturaDoPiso,livre){
     cena.add(new Mesh(geo,new MeshBasicMaterial({side:DoubleSide,vertexColors:true})));
 }
 
-function portal(cena,alturaDoPiso) {
-    const base=alturaDoPiso(7.65,-4.2)+.13;
+function portal(cena,base) {
     function revestimento(x,y,z,w,h,porta=false){
         const t=document.createElement("canvas");t.width=160;t.height=256;const c=t.getContext("2d");
         if(porta){
@@ -141,20 +159,21 @@ function portal(cena,alturaDoPiso) {
     }
     revestimento(7.65,base+.14,-2.456,.36,.57,true);
     revestimento(7.65,base+1.015,-2.448,.29,.49);
+    for(const lado of [-1,1])revestimento(7.65+lado*.52,base+1.09,-2.471,.14,.37);
     for(const lado of [-1,1])revestimento(7.65+lado*1.27,base+.85,-2.467,.15,.45);
 }
 
-export function criarPaisagem(cena,pontos,alturaDoPiso,rota,livre){
+export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,baseFachada,atualizar){
     const random=gerador(1981);
-    const ceu=new Mesh(new SphereGeometry(77,64,32),new MeshBasicMaterial({map:pintarCeu(random),side:BackSide,depthWrite:false,fog:false}));
+    const ceu=new Mesh(new SphereGeometry(77,64,32),new MeshBasicMaterial({map:pintarCeu(random,atualizar),side:BackSide,depthWrite:false,fog:false}));
     ceu.renderOrder=-10;cena.add(ceu);
     const lua=new Sprite(new SpriteMaterial({map:disco("lua"),fog:false,depthWrite:false,transparent:true}));
-    lua.position.set(41,13,-32);lua.scale.set(8.4,8.4,1);cena.add(lua);
+    lua.position.set(41,13,-32);lua.scale.set(2.1,2.1,1);cena.add(lua);
     const geo=new BufferGeometry(), em=[], cores=[];
-    const camadas=[[0,-.16,"#626b60"],[12,-.18,"#586257"],[16,.62,"#525e54"],[21,1.42,"#565e67"],[27,2.55,"#666b7b"],[34,2.3,"#737986"],[42,5.9,"#686e84"],[50,3.4,"#8991a0"]], n=110;
+    const camadas=[[0,-.16,"#535f50"],[12,-.18,"#505f4e"],[16,.31,"#536354"],[21,.46,"#626d64"],[27,.89,"#6f7876"],[34,1.04,"#7d8384"],[42,1.5,"#93949c"]], n=110;
     const aneis=camadas.map(([raio,altura,cor],j)=>Array.from({length:n},(_,i)=>{
         const a=i*2*Math.PI/n,r=raio*(1+.035*Math.cos(5*a+.9*j));
-        const elevacao=j<2?altura:altura+(Math.sin(3*a+j)+Math.cos(7*a+j*.61)*.6+Math.sin(17*a+j*2)*.23)*j*.32+random()*.23;
+        const elevacao=j<2?altura:altura+(Math.sin(3*a+j)+Math.cos(7*a+j*.61)*.6+Math.sin(17*a+j*2)*.23)*j*.14+random()*.08;
         return [Math.cos(a)*r,elevacao,Math.sin(a)*r*.85,cor];
     }));
     function triangulo(a,b,c){
@@ -166,21 +185,16 @@ export function criarPaisagem(cena,pontos,alturaDoPiso,rota,livre){
     }
     geo.setAttribute("position",new Float32BufferAttribute(em,3));geo.setAttribute("color",new Float32BufferAttribute(cores,3));geo.computeVertexNormals();
     cena.add(new Mesh(geo,new MeshBasicMaterial({vertexColors:true,side:DoubleSide})));
-    const t=new Object3D(),arvores=new InstancedMesh(new ConeGeometry(.4,1.9,6),new MeshStandardMaterial({color:0x374b49,roughness:1,flatShading:true}),260);
-    for(let i=0;i<260;i++){
-        const a=random()*2*Math.PI,r=12.8+random()*8,s=.36+random()*1.2;
-        t.position.set(r*Math.cos(a),.11+s*.83,r*Math.sin(a)*.87);t.scale.set(s*.75,s,s*.75);t.rotation.y=random()*6;t.updateMatrix();arvores.setMatrixAt(i,t.matrix);
-    }
-    cena.add(arvores);
+    criarBosque(cena,bosque,random,atualizar);
+    const agua=criarRibeira(cena,curso,alturaDoPiso,random);
     plantarFlores(cena,random,rota,alturaDoPiso,livre);
     estandarte(cena,-8.45,alturaDoPiso(-8.09,1.15)+.48,1.07,-Math.PI/2,.44,"#864152");
-    const piso=alturaDoPiso(7.65,-4.2)-.15;
-    for(const lado of [-1,1])estandarte(cena,7.65+lado*1.27,piso+1.03,-2.45,0,.71,"#7b364d");
-    portal(cena,alturaDoPiso);
+    for(const lado of [-1,1])estandarte(cena,7.65+lado*1.27,baseFachada+.76,-2.45,0,.71,"#7b364d");
+    portal(cena,baseFachada);
     const materialFacho=new SpriteMaterial({map:disco("chama"),blending:AdditiveBlending,transparent:true,depthWrite:false});
     const luzes=[];
-    for(const p of pontos){
-        const luz=new Sprite(materialFacho);luz.position.copy(p);luz.position.x-=.48;luz.position.y=alturaDoPiso(p.x-.48,p.z+.38)+.45;luz.position.z+=.38;
+    for(const p of postes){
+        const luz=new Sprite(materialFacho);luz.position.set(p.x,p.y+.58,p.z);
         luz.scale.setScalar(.63);cena.add(luz);luzes.push(luz);
     }
     const moscas=[];
@@ -192,6 +206,7 @@ export function criarPaisagem(cena,pontos,alturaDoPiso,rota,livre){
     const vagalumes=new Points(vagaGeo,new PointsMaterial({size:.048,color:"#ffd49a",transparent:true,opacity:.80,depthWrite:false,map:materialFacho.map,blending:AdditiveBlending}));
     cena.add(vagalumes);
     return tempo=>{
+        agua(tempo);
         for(let i=0;i<luzes.length;i++)luzes[i].scale.setScalar(.34+Math.sin(tempo*2.6+i)*.025);
         for(let i=0;i<moscas.length;i+=3)atributos.setXYZ(i/3,moscas[i]+Math.sin(tempo*.45+i)*.13,moscas[i+1]+Math.sin(tempo*.64+i)*.085,moscas[i+2]+Math.cos(tempo*.33+i)*.1);
         atributos.needsUpdate=true;

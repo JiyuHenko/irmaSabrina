@@ -203,7 +203,7 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
     const ocultou=()=>{if(document.hidden)perdeuFoco();};
     document.addEventListener("visibilitychange",ocultou);
     return {direcao,pular,parar,suspender,retomar,irPara:viajar,irPorta:()=>viajar("porta"),alinharPorta:()=>restaurarPosicao(porta),
-        obterPosicao:()=>({...p}),restaurarPosicao,
+        obterPosicao:()=>({...p}),estaNoSolo:()=>!salto.ativo,restaurarPosicao,
         informarPerto:()=>perto(true),
         destruir(){encerrado=true;parar();window.removeEventListener("blur",perdeuFoco);document.removeEventListener("visibilitychange",ocultou);}
     };
