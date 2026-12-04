@@ -1,0 +1,137 @@
+/* A perfuração desaparece à medida que os pontos transparentes se alargam. */
+@property --plate-aperture {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 1px;
+}
+
+.plate-window.is-dotted::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #e4d6bc;
+    mask: radial-gradient(circle, transparent var(--plate-aperture), #000 calc(var(--plate-aperture) + 1px)) 0 0 / 10px 10px;
+    animation: plate-dot-open 820ms ease-out both;
+}
+
+@keyframes plate-dot-open {
+    from { --plate-aperture: 1px; opacity: .48; }
+    to { --plate-aperture: 7.3px; opacity: 0; }
+}
+
+.plate-window > .plate-tiles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.plate-tiles:empty { visibility: hidden; }
+.plate-tile {
+    position: relative;
+    overflow: hidden;
+    animation: plate-tile-in 340ms cubic-bezier(.22,.65,.28,1) var(--tile-delay) both;
+}
+
+.plate-window .plate-tile img {
+    display: block;
+    position: absolute;
+    width: 400%;
+    max-width: none;
+    height: 300%;
+    max-height: none;
+    object-fit: cover;
+    pointer-events: none;
+    transform: none;
+    transition: none;
+}
+
+@keyframes plate-tile-in {
+    from { opacity: 0; clip-path: inset(0 0 95% 0); }
+    to { opacity: 1; clip-path: inset(0); }
+}
+
+.plate-window > [data-expand] { z-index: 2; }
+.plate-feedback:not(:empty) {
+    display: block;
+    padding: .45rem .75rem;
+    font: 500 .85rem/1.4 system-ui, sans-serif;
+}
+
+#photo-viewer {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: min(94vw, 76rem);
+    max-width: 100vw;
+    margin: auto;
+    padding: .7rem;
+    overflow: visible;
+    border: 1px solid #8a9387;
+    background: #14261f;
+    color: #faf4e9;
+    box-shadow: 0 1.5rem 5rem #06110db3;
+}
+
+#photo-viewer[open] { display: grid; }
+#photo-viewer::backdrop { background: rgb(14 28 23 / 92%); }
+#photo-viewer img {
+    display: block;
+    object-fit: contain;
+    width: 100%;
+    height: min(72vh, 52rem);
+    height: min(72dvh, 52rem);
+    min-height: 0;
+    transform-origin: center;
+    background: #102019;
+}
+
+#photo-viewer > p {
+    display: block;
+    margin: .7rem .25rem 0;
+    font: 450 .9rem/1.45 system-ui, sans-serif;
+    color: #f7efde;
+}
+
+#photo-viewer > button {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 1px solid #e1d3b6;
+    border-radius: 50%;
+    background: #182b25e8;
+    color: #fff8ec;
+    font: 500 1.3rem/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+#photo-viewer > button:focus-visible { outline: 3px solid #f4c77d; outline-offset: 3px; }
+#photo-viewer > button:hover { background: #405044; }
+#photo-viewer > [data-close] { top: 1.2rem; right: 1.2rem; }
+#photo-viewer > [data-close] svg { width: 1.1rem; height: 1.1rem; }
+#photo-viewer .viewer-prev, #photo-viewer .viewer-next { top: 45%; }
+#photo-viewer .viewer-prev { left: 1.2rem; }
+#photo-viewer .viewer-next { right: 1.2rem; }
+
+@media (max-width: 600px) {
+    #photo-viewer { width: 96vw; padding: .4rem; }
+    #photo-viewer img { height: 60vh; height: 60dvh; }
+    #photo-viewer > [data-close] { top: .75rem; right: .75rem; }
+    #photo-viewer .viewer-prev { left: .75rem; }
+    #photo-viewer .viewer-next { right: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plate-window.is-dotted::after { display: none; }
+    .plate-tile { animation: none; }
+}
