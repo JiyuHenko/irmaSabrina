@@ -4986,6 +4986,7 @@ var $eXeMapa = {
             $eXeMapa.sendScore(true, instance);
         }
         $eXeMapa.saveEvaluation(instance);
+        window.CompostelaMissao?.visitarPonto(instance, q.id);
         let html = $('#mapaFDetails-' + instance).html(),
             latex = $exeDevices.iDevice.gamification.math.hasLatex(html);
         if (latex)

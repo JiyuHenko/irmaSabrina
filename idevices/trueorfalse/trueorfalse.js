@@ -782,8 +782,13 @@ var $trueorfalse = {
                 $feedbackDiv
                     .css({ 'background-color': bgcolor, color: color })
                     .fadeIn('fast');
-                if (mOptions.isScorm == 1) {
+                if (mOptions.isScorm == 1 || window.CompostelaMissao) {
                     $trueorfalse.updateScoreData(mOptions);
+                    if (mOptions.numberQuestions > 0 && mOptions.hits === mOptions.numberQuestions) {
+                        window.CompostelaMissao?.concluir('sua-vez');
+                    }
+                }
+                if (mOptions.isScorm == 1) {
                     $trueorfalse.sendScore(true, mOptions);
                 }
             }
@@ -946,6 +951,9 @@ var $trueorfalse = {
         mOptions.errors = errors;
         mOptions.scorep = (10 * mOptions.hits) / mOptions.numberQuestions;
 
+        if (mOptions.numberQuestions > 0 && hits === mOptions.numberQuestions) {
+            window.CompostelaMissao?.concluir('sua-vez');
+        }
         $('#tofPMultimedia').data('score', mOptions.scorep);
         $('#tofPMultimedia').data('isscorm', mOptions.isScorm);
         $('#tofPMultimedia').data('evaluation', mOptions.evaluation);
@@ -986,7 +994,7 @@ var $trueorfalse = {
                 const solution = questions[index].solution;
                 if ($selectedInput.length) {
                     const selectedValue = parseInt($selectedInput.val(), 10);
-                    if (selectedValue === solution) {
+                    if (selectedValue === Number(solution)) {
                         hits++;
                     } else {
                         errors++;

@@ -1,8 +1,14 @@
 # Expedição Compostela: o Mundo Secreto da Catedral
 
-Jogo educativo baseado no curso de **Gabriela Araújo de Ávila** sobre a Catedral de Santiago de Compostela e a sociedade medieval. Escolha um viajante e percorra seis etapas. Cada desafio resolvido rende um selo para o passaporte. O navegador salva o progresso e a aparência do personagem neste dispositivo.
+Jogo educativo baseado no curso de **Gabriela Araújo de Ávila** sobre a Catedral de Santiago de Compostela e a sociedade medieval. Escolha seu viajante, explore a Galícia e reúna os seis selos do passaporte. O navegador guarda sua posição, aparência, visitas à catedral e conquistas. Os selos obtidos em versões anteriores continuam válidos.
 
-A jornada tem um diorama modelado no Blender e exibido com Three.js, além de uma carta vetorial com as mesmas paradas. A [planta navegável da Catedral](html/planta.html#planta-interativa) permite identificar seis espaços, ampliar os detalhes e consultar as fotografias do curso. O [acervo](atlas.html) reúne as 15 páginas do material didático e as atividades originais.
+A jornada tem um diorama modelado no Blender e exibido com Three.js, além de uma carta vetorial com as mesmas paradas. Use **WASD**, as setas do teclado ou o direcional na tela para andar livremente. Também é possível selecionar uma parada para caminhar até ela. Ao chegar, pressione **E** ou use o botão de interação para abrir o caderno e alternar entre as leituras, fotografias e jogos.
+
+Na porta da catedral, escolha **Entrar na catedral** e percorra as naves, o cruzeiro, o transepto, a girola e a ábside. Examine cada espaço para ver a fotografia do acervo. Para voltar ao exterior, procure a porta oeste.
+
+Cada missão libera a pergunta do selo correspondente. Descubra três pontos nos mapas do Caminho, acerte as cinco afirmações de verdadeiro ou falso, visite os seis espaços da catedral, monte o quebra-cabeça de 16 peças, acerte pelo menos quatro das seis rodadas do quiz do Pórtico e complete a cruzadinha sem revelar a solução. A resposta certa à pergunta final de cada etapa carimba o passaporte.
+
+O [acervo](atlas.html) também dá acesso direto às 15 páginas do curso e às atividades, incluindo a [planta comentada](html/planta.html#planta-interativa).
 
 ## GitHub Pages
 

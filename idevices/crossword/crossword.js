@@ -1343,6 +1343,9 @@ var $eXeCrucigrama = {
         });
 
         mOptions.hits = hits;
+        if (totalWords > 0 && hits === totalWords && !mOptions.solutionsShow) {
+            window.CompostelaMissao?.concluir('sua-vez-4');
+        }
         let score = (hits * 10) / totalWords,
             message = mOptions.msgs.msgGameOver
                 .replace('%s', score.toFixed(2))

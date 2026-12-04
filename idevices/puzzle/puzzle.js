@@ -568,7 +568,7 @@ var $eXePuzzle = {
                     continue;
                 }
                 $('#pzlImagePuzzle-' + instance).append(`
-                <div id="pzlTile${instance}-${z}" class="${classPiece}" data-index="${z}" data-x="${j}" data-y="${i}" data-x1="${j}" data-y1="${i}" style="
+                <div id="pzlTile${instance}-${z}" class="${classPiece}" role="button" tabindex="0" aria-label="Peça ${z + 1}" data-index="${z}" data-x="${j}" data-y="${i}" data-x1="${j}" data-y1="${i}" style="
                   left: ${x}px; 
                   top: ${y}px; 
                   background-image: url('${q.url}');
@@ -1017,6 +1017,9 @@ var $eXePuzzle = {
                 mOptions.gameOver = true;
             }
             $eXePuzzle.updateScore(true, instance);
+            if (mOptions.gameOver && mOptions.hits === mOptions.puzzlesGame.length) {
+                window.CompostelaMissao?.concluir('sua-vez-2');
+            }
             $eXePuzzle.initialScore = (
                 (mOptions.hits * 10) /
                 mOptions.puzzlesGame.length
@@ -1134,6 +1137,7 @@ var $eXePuzzle = {
         $('#pzlAudioClue-' + instance).off('click');
         $('#pzlMultimedia-' + instance).off('click', '.PZLP-Tile');
         $('#pzlImagePuzzle-' + instance).off('click', '.PZLP-TileChange');
+        $('#pzlImagePuzzle-' + instance).off('keydown.compostelaPecas');
         $('#pzlShowImage-' + instance).off(
             'mouseenter click touchstart mouseleave touchend'
         );
@@ -1329,6 +1333,13 @@ var $eXePuzzle = {
             const sound = mOptions.puzzlesGame[mOptions.active].audioClue;
             if (sound && sound.length > 4) {
                 $exeDevices.iDevice.gamification.media.playSound(sound);
+            }
+        });
+
+        $('#pzlImagePuzzle-' + instance).on('keydown.compostelaPecas', '[role="button"]', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                $(this).trigger('click');
             }
         });
 

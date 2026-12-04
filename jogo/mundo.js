@@ -5,11 +5,52 @@ import {
     Sprite, SpriteMaterial, CanvasTexture, AdditiveBlending
 } from "./vendor/three-0.187.0.js";
 import { etapas } from "./etapas.js";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js";
+import { bosque3D, vilas3D } from "./obstaculos.js";
 
 const modelos = new URL("./modelos/", import.meta.url);
 const niveisZoom = [1, 1.6, 2.4, 3.2];
 const tons = { capa: "#a94f37", pele: "#ae754d" };
 const corValida = (cor, padrao) => /^#[0-9a-f]{6}$/i.test(cor) ? cor : padrao;
+const porta = {x:7.65,y:-2.42};
+const rio = z => -1.6+.14*z+.62*Math.sin(.67*z);
+const morros = [[-8,-4.9,3.7,2.2,1.12],[7,-4.7,4.2,2.8,1.47],[1,-6,2,2,1.15],[-9,4,2.8,2,.35],[7.7,3.6,3,2,.6]];
+// Mesma superfície e ponte do gerador Blender em modelos/fontes/modelar.py.
+function relevo(x,z){
+    let base=.49+.09*Math.cos(.97*x+.35*z)+.055*Math.sin(1.5*z+.33*x);
+    for(const [cx,cz,rx,rz,h] of morros)base+=h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
+    const t=Math.max(0,Math.min(1,(Math.abs(x-rio(z))-.52)/.6));
+    return .06+(base-.06)*t;
+}
+const pisoCatedral=relevo(7.65,-4.2)-.09;
+function alturaDoPiso(x,z){
+    const d=Math.abs(x-rio(z));
+    if(z>=1.53&&z<=2.30&&d<1.28)return .66+.14*(1-(d/1.28)**2);
+    const solo=relevo(x,z)+.06;
+    if(Math.abs(x-porta.x)<.79&&z<=-1.96&&z>=-2.48){
+        const degrau=Math.max(1,Math.min(6,Math.floor((-2.00-z)/.12)+1));
+        // O adro inclinado liga a cota do terreno à escadaria do modelo.
+        const t=Math.max(0,Math.min(1,(-1.96-z)/.31));
+        return solo+(Math.max(solo,pisoCatedral-.05+degrau*.06+.018)-solo)*t;
+    }
+    return solo;
+}
+function terrenoLivre(){
+    const solidos=limitesSolidos(1);
+    for(const [x,z] of bosque3D)solidos.retangulo(x,z,.16,.16);
+    for(const [x,z] of vilas3D)solidos.retangulo(x,z,.41,.42);
+    solidos.retangulo(-8.09,1.15,.46,.51);
+    solidos.retangulo(7.65,-4.42,2.09,1.95); // Fachada e corpo da catedral; o adro fica livre.
+    solidos.retangulo(4.57,.30,.40,.40);
+    solidos.retangulo(1.75,2.62,.38,.25);
+    solidos.retangulo(-5.27,-2.93,.38,.25);
+    return (x,z)=>{
+        if(z< -7.23||z>7.23||solidos.bloqueado(x,z))return false;
+        const metade=11.8*Math.sqrt(Math.max(.06,1-(z/7.8)**2));
+        if(x< -metade+.32*Math.sin(z*1.4)+.3||x>metade+.38*Math.cos(z*1.14)-.3)return false;
+        return Math.abs(x-rio(z))>.91 || (z>=1.63&&z<=2.21);
+    };
+}
 
 function carregarEstilo() {
     if (document.querySelector("link[data-estilo-diorama]")) return;
@@ -97,7 +138,8 @@ function acenderLanternas(cena, balizas) {
     }
 }
 
-export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar=()=>{}, onChegar=()=>{}}={}) {
+export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar=()=>{}, onChegar=()=>{},
+    onPerto=()=>{},onRumoPorta=()=>{},onSemRota,posicaoLivre}={}) {
     const canvas=document.createElement("canvas");
     const opcoes={alpha:true,antialias:true,powerPreference:"low-power"};
     let contexto;
@@ -135,14 +177,13 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
     raiz.append(canvas,cartelas);container.append(raiz);
     const pontos=trilha.pontos.map(p=>new Vector3(...p));
     acenderLanternas(cena, trilha.paradas.map(i=>pontos[i]));
-    const dist=[0];for(let i=1;i<pontos.length;i++)dist.push(dist[i-1]+pontos[i].distanceTo(pontos[i-1]));
-    const paradas=trilha.paradas.map(i=>dist[i]);
-    let destino=Number.isInteger(etapa)&&etapa>=0&&etapa<paradas.length ? etapa : 0;
-    let posicao=paradas[destino], movendo=false, quadro=0, largura=1, altura=1, perdido=false, destruido=false;
-    let fase=0,ultimoTempo=0,velocidade=5;
+    const rota=pontos.map(p=>({x:p.x,y:p.z}));
+    rota.push(porta);
+    const indices=trilha.paradas.slice();indices[5]-=7; // O último marco precede o umbral.
+    let guia, quadro=0, largura=1, altura=1, perdido=false, destruido=false, fase=0;
     let nivelZoom=0, zoom=1, transicaoZoom=null;
     const movimentoReduzido=matchMedia("(prefers-reduced-motion: reduce)");
-    const botoes=trilha.paradas.map((n,i)=>{
+    const botoes=indices.map((n,i)=>{
         const b=document.createElement("button");b.type="button";b.className="mundo-parada";
         b.setAttribute("aria-label",`Ir à etapa ${i+1}: ${etapas[i].nome}`); b.title=etapas[i].nome;
         const s=document.createElement("span");s.textContent=String(i+1);b.append(s);
@@ -150,6 +191,13 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
         const p=pontos[n].clone().add(new Vector3(.48,.18,.38));
         return {botao:b,ponto:p};
     });
+    const botaoPorta=document.createElement("button");
+    botaoPorta.type="button";botaoPorta.className="mundo-porta";
+    botaoPorta.setAttribute("aria-label","Caminhar até a porta da catedral");botaoPorta.title="Porta da catedral";
+    const iconePorta=document.createElement("span");iconePorta.setAttribute("aria-hidden","true");
+    botaoPorta.append(iconePorta);cartelas.append(botaoPorta);
+    botaoPorta.addEventListener("click",()=>{onRumoPorta();guia.irPorta();});
+    const alvosVisuais=[...botoes,{botao:botaoPorta,ponto:new Vector3(porta.x,alturaDoPiso(porta.x,porta.y)+1.20,porta.y)}];
     const controles=document.createElement("div");
     controles.className="mundo-camera";
     controles.setAttribute("role","group");
@@ -202,7 +250,7 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
         camera.left=x-larguraVisivel/2;camera.right=x+larguraVisivel/2;
         camera.top=y+alturaVisivel/2;camera.bottom=y-alturaVisivel/2;
         camera.updateProjectionMatrix();
-        botoes.forEach(({botao,ponto})=>{
+        alvosVisuais.forEach(({botao,ponto})=>{
             const p=temp.copy(ponto).project(camera);
             const px=(p.x+1)*largura/2, py=(1-p.y)*altura/2;
             botao.hidden=px<8||px>largura-8||py<8||py>altura-8;
@@ -214,19 +262,11 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
         largura=Math.max(1,Math.round(rect.width));altura=Math.max(1,Math.round(rect.height));
         visitante.grupo.scale.setScalar(largura<480?1.33:1.12);
         renderer.setSize(largura,altura,false);
-        enquadrar();desenhar();
+        enquadrar();desenhar();guia?.informarPerto();
     }
-    function atualizarPessoa(sentido=1){
-        let i=1;while(i<dist.length-1&&dist[i]<posicao)i++;
-        const a=pontos[i-1],b=pontos[i],t=(posicao-dist[i-1])/(dist[i]-dist[i-1]);
-        visitante.grupo.position.copy(a).lerp(b,t);
-        visitante.grupo.rotation.y=movendo ? Math.atan2((b.x-a.x)*sentido,(b.z-a.z)*sentido) : -.22;
-        visitante.animar(fase,movendo);
-    }
-    function marcar(){botoes.forEach(({botao},i)=>{if(i===destino)botao.setAttribute("aria-current","step");else botao.removeAttribute("aria-current");});}
     function agendar(){
         if(!quadro&&!destruido&&!perdido){
-            ultimoTempo=performance.now();quadro=requestAnimationFrame(avancar);
+            quadro=requestAnimationFrame(avancar);
         }
     }
     function definirZoom(novoNivel){
@@ -242,14 +282,6 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
     function avancar(tempo){
         quadro=0;
         if(destruido||perdido)return;
-        const delta=Math.min((tempo-ultimoTempo)/1000,.07);ultimoTempo=tempo;
-        let chegou=false;
-        if(movendo){
-            const falta=paradas[destino]-posicao, sentido=Math.sign(falta), passo=delta*velocidade;
-            if(Math.abs(falta)<=passo||movimentoReduzido.matches){movendo=false;chegou=true;posicao=paradas[destino];}
-            else {posicao+=sentido*passo;fase+=delta*13;}
-            atualizarPessoa(sentido);
-        }
         const ajustando=transicaoZoom!==null;
         if(ajustando){
             const t=movimentoReduzido.matches?1:Math.min(1,(tempo-transicaoZoom.inicio)/250);
@@ -258,29 +290,39 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
         }
         if(zoom>1||ajustando)enquadrar();
         desenhar();
-        if(movendo||transicaoZoom)quadro=requestAnimationFrame(avancar);
-        if(chegou)onChegar(destino);
-    }
-    function irPara(index){
-        if(destruido||perdido||!Number.isInteger(index)||!botoes[index])return;
-        destino=index;marcar();
-        const falta=Math.abs(paradas[index]-posicao);
-        if(movimentoReduzido.matches||falta<.015){
-            movendo=false;posicao=paradas[index];atualizarPessoa();enquadrar();desenhar();onChegar(index);return;
-        }
-        velocidade=Math.max(3.5,falta/3.25);movendo=true;agendar();
+        if(transicaoZoom)quadro=requestAnimationFrame(avancar);
     }
     function contextoPerdido(event){
         event.preventDefault();if(destruido||perdido)return;
-        perdido=true;cancelAnimationFrame(quadro);
+        perdido=true;cancelAnimationFrame(quadro);guia?.parar();
         container.dispatchEvent(new CustomEvent("mundoperdido",{bubbles:true}));
     }
     canvas.addEventListener("webglcontextlost",contextoPerdido);
     const observer=new ResizeObserver(redimensionar);observer.observe(container);
-    informarZoom();marcar();atualizarPessoa();redimensionar();
-    return {irPara,personalizar(a){visitante.personalizar(a);desenhar();},destruir(){
+    // Converte o direcional da tela nos eixos horizontais do diorama.
+    const raio=Math.hypot(camera.position.x,camera.position.z);
+    const leste=camera.position.z/raio,sul=camera.position.x/raio;
+    informarZoom();redimensionar();
+    guia=criarCaminhada({rota,indices,porta,etapa,posicaoLivre,onPerto,onChegar,onSemRota,livre:terrenoLivre(),
+        celula:.22,velocidade:3.1,raioEtapa:.77,raioPorta:.40,
+        orientar:(x,y)=>[x*leste+y*sul,-x*sul+y*leste],
+        aoMarcar:indice=>{
+            botoes.forEach(({botao},i)=>{
+                if(i===indice)botao.setAttribute("aria-current","step");else botao.removeAttribute("aria-current");
+            });
+            if(indice==="porta")botaoPorta.setAttribute("aria-current","location");else botaoPorta.removeAttribute("aria-current");
+        },
+        aoMover(p,angulo,andando,delta){
+            fase+=delta*13;
+            visitante.grupo.position.set(p.x,alturaDoPiso(p.x,p.y),p.y);
+            visitante.grupo.rotation.y=angulo;
+            visitante.animar(fase,andando);
+            if(zoom>1)enquadrar();
+            desenhar();
+        }});
+    return {...guia,personalizar(a){visitante.personalizar(a);desenhar();},destruir(){
         if(destruido)return;destruido=true;
-        cancelAnimationFrame(quadro);observer.disconnect();canvas.removeEventListener("webglcontextlost",contextoPerdido);
+        guia.destruir();cancelAnimationFrame(quadro);observer.disconnect();canvas.removeEventListener("webglcontextlost",contextoPerdido);
         raiz.remove();liberar(cena);sol.shadow.dispose();renderer.dispose();
         if (!contexto.isContextLost()) renderer.forceContextLoss();
     }};

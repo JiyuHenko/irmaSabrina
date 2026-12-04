@@ -1,0 +1,81 @@
+.leitor-expedicao body.reader {
+    margin: 0;
+    background: #f6f0e3;
+    color: #352b30;
+}
+.leitor-expedicao :is(.reader-masthead, .reader-sidebar, .reader-hero, .nav-buttons, .reader-footer, .gd-retorno, #skipNav) {
+    display: none !important;
+}
+.leitor-expedicao .exe-content.reader-layout,
+.leitor-expedicao .reader main.page {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+.leitor-expedicao .reader .page-content {
+    box-sizing: border-box;
+    width: min(100%, 52rem);
+    margin: 0 auto;
+    padding: clamp(.85rem, 3vw, 2rem);
+}
+.leitor-expedicao .reader .box:last-child { padding-bottom: 0; border: 0; }
+.leitor-expedicao .reader .box-title { font-size: clamp(1.45rem, 4vw, 2rem); }
+.leitor-expedicao .leitor-pontos {
+    border-inline-start: 3px solid #843a4d;
+    padding-inline-start: .75rem;
+    font: 600 .95rem/1.5 var(--reader-sans);
+    color: #692e42;
+}
+.leitor-expedicao .reader .exe-text-template figure figcaption { color: #574952; font-size: .9rem; }
+.leitor-ampliar {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+.leitor-expedicao :is(.leitor-ampliar, [id^="pzlTile"]):focus-visible {
+    outline: 3px solid #9a3d58;
+    outline-offset: -3px;
+    z-index: 2;
+}
+.leitor-fotografia {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: min(95vw, 52rem);
+    max-height: 94dvh;
+    margin: auto;
+    padding: .8rem;
+    border: 1px solid #a58355;
+    background: #231d25;
+    color: #f5e8d3;
+    overflow: auto;
+}
+.leitor-fotografia::backdrop { background: #171118d9; }
+.leitor-fechar-foto {
+    display: block;
+    margin: 0 0 .6rem auto;
+    padding: .45rem .85rem;
+    border: 1px solid #a58355;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.leitor-visor { max-height: 68dvh; overflow: auto; }
+.leitor-zoom {
+    display: block;
+    max-width: 100%;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+.leitor-zoom img { display: block; max-width: 100%; max-height: 68dvh; width: auto; height: auto; }
+.leitor-zoom[aria-pressed="true"],
+.leitor-zoom[aria-pressed="true"] img { width: max-content; max-width: none; max-height: none; cursor: zoom-out; }
+.leitor-fotografia p { margin: .65rem 0 0; font: 400 .94rem/1.45 var(--reader-sans); }

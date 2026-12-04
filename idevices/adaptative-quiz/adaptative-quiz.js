@@ -575,6 +575,18 @@ var $adaptativequiz = {
         let idx = pick(pendingByLevel[opts.currentLevel]);
         if (idx >= 0) return idx;
 
+        // Each expedition attempt covers the whole set. Prefer the closest
+        // difficulty that still has an unanswered question.
+        if (window.CompostelaMissao) {
+            const levels = Object.keys(pendingByLevel).map(Number)
+                .sort((a, b) => Math.abs(a - opts.currentLevel) - Math.abs(b - opts.currentLevel));
+            for (const level of levels) {
+                idx = pick(pendingByLevel[level]);
+                if (idx >= 0) return idx;
+            }
+            return -1;
+        }
+
         if (opts.currentLevel < maxLevel) {
             return pick(allByLevel[opts.currentLevel]);
         }
@@ -1493,6 +1505,11 @@ var $adaptativequiz = {
         $('#adaptativeQuizBtnNewGame-' + id).show();
 
         this.renderFinalReport(id);
+        if (window.CompostelaMissao && opts.numRound > 0 && opts.roundCount === opts.numRound &&
+            new Set(opts.answeredIndexes).size === opts.numRound &&
+            opts.hits + opts.errors === opts.roundCount && opts.score >= $exe.passScore.resolve(opts)) {
+            window.CompostelaMissao.concluir('sua-vez-3');
+        }
 
         this.saveProgress(id);
     },
