@@ -1,9 +1,9 @@
-import { locais, porta, transitavel, vizinhanca, rotaEntre } from "./geometria.js";
-import { criarSalto } from "../caminhada.js";
+import { locais, porta, expositores, transitavel, vizinhanca, rotaEntre } from "./geometria.js?v=daaee1257c8b";
+import { criarSalto } from "../caminhada.js?v=daaee1257c8b";
 
 const ns = "http://www.w3.org/2000/svg";
-const planta = new URL("../planta/tracado.svg", import.meta.url).href;
-const acervo = new URL("../../html/planta.html", import.meta.url);
+const planta = new URL("../planta/tracado.svg?v=daaee1257c8b", import.meta.url).href;
+const acervo = new URL("../../html/planta.html?v=daaee1257c8b", import.meta.url);
 let fichas;
 function carregarFichas() {
     if (!fichas) {
@@ -15,8 +15,17 @@ function carregarFichas() {
                 const imagem = ficha.querySelector("figure img");
                 const url = new URL(imagem.getAttribute("src"), acervo);
                 if (url.origin !== acervo.origin) throw new Error("Imagem indisponível");
-                return { nome:ficha.querySelector("h3").textContent, texto:ficha.querySelector("p").textContent,
+                const item={ nome:ficha.querySelector("h3").textContent, texto:ficha.querySelector("p").textContent,
                     foto:url.href, alt:imagem.alt, credito:ficha.querySelector("figcaption").textContent };
+                // A atividade da planta reúne cruzeiro e transepto em uma mesma foto.
+                // Para o segundo expositor usamos a imagem das Prateiras do mapa do curso.
+                if(local.id==="transepto"){
+                    item.foto=new URL("../content/resources/17.jfif",acervo).href;
+                    item.alt="Fachada das Prateiras na extremidade sul do transepto";
+                    item.credito="Fachada das Prateiras · Acervo do curso, autoria não identificada";
+                    item.texto+=" A fotografia mostra as Prateiras, a fachada na extremidade sul do transepto.";
+                }
+                return item;
             });
         }).catch(erro => { fichas = null; throw erro; });
     }
@@ -43,13 +52,13 @@ function estilo() {
     if (document.querySelector("link[data-estilo-interior]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet"; link.dataset.estiloInterior = "";
-    link.href = new URL("./interior.css",import.meta.url).href;
+    link.href = new URL("./interior.css?v=daaee1257c8b",import.meta.url).href;
     document.head.append(link);
 }
 
 export function criarInterior(container, {
     aparencia, criarAvatar, onPerto = () => {}, onVisita = () => {}, onSair = () => {},
-    onFicha = () => {}, visitadas = [], onResponder, posicaoLivre
+    onFicha = () => {}, visitadas = [], onResponder, podeResponder = () => true, posicaoLivre
 } = {}) {
     estilo();
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,8 +70,11 @@ export function criarInterior(container, {
     destinos.add(new Option("Porta oeste · Saída","saida"));
     const zoom = botao("ci-zoom","Aproximar o viajante","Aproximar");
     zoom.setAttribute("aria-pressed","false");
-    ferramentas.append(destinos,zoom);
+    const alternar=botao("ci-alternar","Alternar entre a galeria 3D e a planta","Ver planta");
+    const opcoesVista=html("div","ci-vistas");opcoesVista.append(zoom,alternar);
+    ferramentas.append(destinos,opcoesVista);
     const vista = html("div","ci-vista"); vista.tabIndex = -1;
+    const informacao=html("p","ci-informacao","Entrando na galeria…");informacao.setAttribute("role","status");
     const mapa = svg("svg",{class:"ci-mapa","aria-hidden":"true"});
     const diagrama = svg("g"), detalhe = svg("image", {href:planta, width:384, height:600,opacity:".88"});
     // Destaca o piso por baixo do traçado original; os muros e pilares continuam visíveis.
@@ -95,7 +107,7 @@ export function criarInterior(container, {
     repetir.hidden = true;
     blocoFoto.append(foto,credito); corpo.append(blocoFoto,texto);
     ficha.append(fechar,legenda,titulo,aviso,repetir,corpo,selo);
-    raiz.append(ferramentas,vista,ficha); container.replaceChildren(raiz);
+    vista.append(informacao);raiz.append(ferramentas,vista,ficha); container.replaceChildren(raiz);
     const restauravel = Number.isFinite(posicaoLivre?.x) && Number.isFinite(posicaoLivre?.y)
         && transitavel(posicaoLivre.x,posicaoLivre.y);
     let p = restauravel ? {...posicaoLivre} : {...porta};
@@ -105,6 +117,8 @@ export function criarInterior(container, {
     let perto, chavePerto = "_", vertical = false, ampliada = false, unidade = 1;
     let aberta = -1, versaoFicha = 0, origemFoco = null, removida = false;
     let largura = 1, altura = 1;
+    let nave=null, em3D=false, preparando=false,rumo=Math.PI, aparenciaAtual=aparencia;
+    let saltoAtual=0;
     const projeto = ponto => vertical ? {x:ponto.x,y:ponto.y} : {x:600-ponto.y,y:ponto.x};
 
     function avisarPerto() {
@@ -116,6 +130,13 @@ export function criarInterior(container, {
         onPerto(novo);
     }
     function posicionarCamera() {
+        if(em3D && nave) {
+            alvos.forEach((btn,i)=>{
+                const ponto=nave.projetarPino(i);btn.hidden=!ponto;
+                if(ponto){btn.style.left=ponto.x+"px";btn.style.top=ponto.y+"px";}
+            });
+            return;
+        }
         const margem = 19, totalX = vertical ? 384 : 600, totalY = vertical ? 600 : 384;
         const escala = Math.min(largura/(totalX+2*margem),altura/(totalY+2*margem))*(ampliada ? 2 : 1);
         const w = largura/escala, h = altura/escala, centro = projeto(p);
@@ -139,6 +160,10 @@ export function criarInterior(container, {
         const tamanho = Math.max(.7,Math.min(1.75,unidade));
         pessoa.setAttribute("transform",`translate(${q.x} ${q.y}) scale(${tamanho})`);
         figura.setAttribute("transform",`translate(0 ${-salto})`);
+        if(em3D&&nave){
+            nave.mostrar(p,rumo,amplitude,!!(dx||dy||meta!==null)&&!reduzido.matches,saltoAtual);
+            posicionarCamera();
+        }
         avisarPerto();
     }
     function ajustar() {
@@ -146,9 +171,11 @@ export function criarInterior(container, {
         if (r.width < 1 || r.height < 1) return;
         largura = r.width; altura = r.height; vertical = r.height > r.width * 1.05;
         diagrama.setAttribute("transform",vertical ? "matrix(1 0 0 1 0 0)" : "matrix(0 1 -1 0 600 0)");
+        if(nave)nave.redimensionar(largura,altura);
         posicionarCamera(); desenhar();
     }
     function personalizar(config) {
+        aparenciaAtual=config;nave?.personalizar(config);
         const avatar = criarAvatar(config);
         avatar.setAttribute("width","25"); avatar.setAttribute("height","35");
         avatar.setAttribute("x","-12.5"); avatar.setAttribute("y","-33");
@@ -156,17 +183,17 @@ export function criarInterior(container, {
     }
     function parar() {
         cancelAnimationFrame(frame); frame = 0;
-        dx = 0; dy = 0; rota = []; meta = null; pulo.pousar();
+        dx = 0; dy = 0; rota = []; meta = null; pulo.pousar();saltoAtual=0;
         if (!removida) desenhar(0);
     }
     function suspender() {
         if (removida || suspenso) return;
-        suspenso = true; pulo.suspender(ultimo);
+        suspenso = true; pulo.suspender(ultimo);nave?.suspender(true);
         cancelAnimationFrame(frame); frame = 0; dx = dy = 0;
     }
     function retomar() {
         if (removida || !suspenso) return;
-        suspenso = false; pulo.retomar();
+        suspenso = false; pulo.retomar();nave?.suspender(false);
         if (meta !== null || pulo.ativo) iniciarFrame();
         else desenhar(0);
     }
@@ -186,10 +213,10 @@ export function criarInterior(container, {
             if (ticket !== versaoFicha || !ficha.open || removida) return;
             credito.textContent = item.credito; texto.textContent = item.texto;
             titulo.textContent = item.nome; aviso.textContent = ""; corpo.hidden = false;
-            onVisita(indice);
+            onVisita(indice);nave?.carregarFotos();
             descobertas.add(indice); marcarVisita(indice);
             legenda.textContent = `Catedral · ${descobertas.size} de ${locais.length} espaços visitados`;
-            selo.hidden = descobertas.size !== locais.length || !onResponder;
+            selo.hidden = descobertas.size !== locais.length || !onResponder || !podeResponder();
         } catch {
             if (ticket !== versaoFicha || !ficha.open || removida) return;
             aviso.textContent = "A observação não carregou. Tente novamente."; repetir.hidden = false;
@@ -198,6 +225,11 @@ export function criarInterior(container, {
     function observar(indice) {
         if (removida || ficha.open) return;
         parar(); aberta = indice;
+        if(em3D){
+            const e=expositores[indice];
+            rumo=Math.atan2(e.x-p.x,e.y-p.y);
+            desenhar(0);nave.olharExpositor(indice);origemFoco=vista;
+        }
         titulo.textContent = locais[indice].nome; legenda.textContent = `Interior da catedral · ${indice+1}/6`;
         ficha.showModal(); onFicha(true); fechar.focus({preventScroll:true});
         carregarObservacao(indice);
@@ -218,6 +250,7 @@ export function criarInterior(container, {
         if (removida || suspenso || ficha.open) return;
         const dt = Math.max(0,Math.min((agora-ultimo)/1000,.045));
         ultimo = agora;
+        const anteriorX=p.x,anteriorY=p.y;
         if (meta !== null) {
             let restante = 255*dt;
             while (rota.length && restante > 0) {
@@ -227,14 +260,18 @@ export function criarInterior(container, {
             }
             if (!rota.length) { concluir(); return; }
         } else if (dx || dy) {
-            const sx = (vertical ? dx : dy)*94*dt, sy = (vertical ? dy : -dx)*94*dt;
+            const vetor=em3D?nave.movimento(dx,dy):{x:vertical?dx:dy,y:vertical?dy:-dx};
+            const rapidez=em3D?37:94;
+            const sx = vetor.x*rapidez*dt, sy = vetor.y*rapidez*dt;
             if (transitavel(p.x+sx,p.y+sy)) { p.x+=sx; p.y+=sy; }
             else if (transitavel(p.x+sx,p.y)) p.x+=sx;
             else if (transitavel(p.x,p.y+sy)) p.y+=sy;
         }
+        if(Math.abs(p.x-anteriorX)+Math.abs(p.y-anteriorY)>.001)rumo=Math.atan2(p.x-anteriorX,p.y-anteriorY);
         amplitude += dt*11;
+        saltoAtual=pulo.altura(agora)*(reduzido.matches ? .23 : 1);
         const balanco = (dx || dy || meta !== null) && !reduzido.matches ? Math.abs(Math.sin(amplitude))*.95 : 0;
-        desenhar(balanco + pulo.altura(agora)*(reduzido.matches ? 3.5 : 15));
+        desenhar(balanco + saltoAtual*15);
         if (dx || dy || meta !== null || pulo.ativo) frame = requestAnimationFrame(andar);
     }
     function iniciarFrame() {
@@ -301,15 +338,40 @@ export function criarInterior(container, {
         zoom.title = zoom.getAttribute("aria-label");
         ajustar();
     });
+    function modo(tres) {
+        em3D=tres;raiz.dataset.ciModo=tres?"3d":"planta";
+        mapa.hidden=tres;zoom.hidden=tres;
+        alternar.textContent=tres?"Ver planta":"Galeria 3D";
+        alternar.setAttribute("aria-label",tres?"Ver planta da catedral":"Entrar na galeria 3D");
+        alternar.title=alternar.getAttribute("aria-label");
+        nave?.exibir(tres);ajustar();
+    }
+    function falhou3D(){
+        nave?.destruir();nave=null;modo(false);
+        informacao.textContent="Galeria na planta · selecione um espaço para ver a foto.";informacao.hidden=false;
+    }
+    async function abrirGaleria(){
+        if(preparando||removida)return;
+        if(nave){informacao.hidden=true;modo(true);return;}
+        preparando=true;alternar.disabled=true;
+        try{
+            const {criarNave3D}=await import("./nave3d.js?v=daaee1257c8b");if(removida)return;
+            nave=criarNave3D(vista,{aparencia:aparenciaAtual,carregarFichas,aoQuadro:i=>caminharA(i,vista),
+                aoFalhar:falhou3D,aoCamera:posicionarCamera,ocupado:()=>removida||suspenso||document.hidden||!!document.querySelector("dialog[open]")});
+            informacao.hidden=true;modo(true);if(suspenso)nave.suspender(true);
+        }catch{if(!removida)falhou3D();}
+        finally{preparando=false;alternar.disabled=false;}
+    }
+    alternar.addEventListener("click",()=>{if(em3D){modo(false);informacao.hidden=true;}else abrirGaleria();});
     const observador = new ResizeObserver(ajustar); observador.observe(vista);
     function perdeuFoco() { if (!suspenso) parar(); }
     function visibilidade() { if (document.hidden) perdeuFoco(); }
     window.addEventListener("blur",perdeuFoco); document.addEventListener("visibilitychange",visibilidade);
-    personalizar(aparencia); ajustar(); avisarPerto();
+    personalizar(aparencia); ajustar(); avisarPerto();abrirGaleria();
     return { direcao, pular, parar, suspender, retomar, interagir, personalizar, obterPosicao:() => ({x:p.x,y:p.y}),
         irPara:i => caminharA(i), irSaida:() => caminharA(-1),
         destruir() {
-            removida = true; versaoFicha++; parar(); observador.disconnect();
+            removida = true; versaoFicha++; parar(); observador.disconnect();nave?.destruir();
             window.removeEventListener("blur",perdeuFoco); document.removeEventListener("visibilitychange",visibilidade);
             if (ficha.open) { ficha.close(); onFicha(false); }
             raiz.remove();

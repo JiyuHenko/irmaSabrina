@@ -8,8 +8,14 @@ export const locais = [
     { id: "girola", nome: "Girola", x: 228, y: 66 },
     { id: "abside", nome: "Ábside", x: 191, y: 137 }
 ];
+// O ponto de visita fica em frente da moldura, deixando o corredor livre.
+export const expositores = [
+    {x:204,y:364,angulo:-.52}, {x:145,y:307,angulo:.86},
+    {x:205,y:183,angulo:-.55}, {x:317,y:202,angulo:-1.82},
+    {x:222,y:55,angulo:.4}, {x:202,y:127,angulo:-.48}
+];
 
-const pilares = [];
+export const pilares = [];
 for (const x of [166, 217]) {
     for (const y of [147, 171, 222, 247, 272, 297, 323, 348, 373, 399, 424, 449, 475, 500]) {
         pilares.push([x, y]);
@@ -27,12 +33,17 @@ export function transitavel(x, y) {
     const arco = y <= 101 && ((x - 192) / 49) ** 2 + ((y - 101) / 61) ** 2 < 1;
     if (!(nave || transepto || cabeceira || arco)) return false;
     if (x > 171 && x < 212 && y > 87 && y < 132) return false; // Recinto do altar.
+    for(const e of expositores){
+        const dx=x-e.x, dy=y-e.y, c=Math.cos(e.angulo),s=Math.sin(e.angulo);
+        if(Math.abs(dx*c-dy*s)<10 && Math.abs(dx*s+dy*c)<2.7)return false;
+    }
     return !pilares.some(([px, py]) => (x - px) ** 2 + (y - py) ** 2 < 45);
 }
 
 export function vizinhanca(p) {
     if (Math.hypot(p.x - porta.x, p.y - porta.y) <= 13) return { tipo: "saida" };
-    const indice = locais.findIndex(l => Math.hypot(l.x - p.x, l.y - p.y) <= 17);
+    const indice = locais.findIndex((l,i) => Math.hypot(l.x-p.x,l.y-p.y)<=17 ||
+        Math.hypot(expositores[i].x-p.x,expositores[i].y-p.y)<=13);
     return indice < 0 ? null : { tipo: "zona", indice };
 }
 

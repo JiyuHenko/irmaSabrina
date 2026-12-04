@@ -1,0 +1,64 @@
+.com-jogo { background:#11101b; }
+.com-jogo .barra,.com-jogo .rodape,.com-jogo .portas,.com-jogo #passaporte {display:none;}
+.com-jogo .tela-titulo {width:100%;max-width:none;height:100svh;height:100dvh;min-height:440px;overflow:auto;}
+.com-jogo .tela-titulo .texto-inicio {margin:auto 0; padding-block:clamp(18px,5vh,65px); }
+.com-jogo.em-passaporte #passaporte {display:grid;margin:0 auto;min-height:100svh;align-content:center; }
+.em-passaporte .tela-titulo {display:none;}
+.voltar-menu {grid-column:1/-1;justify-self:start;color:var(--ouro);padding:.6rem 0;}
+.versao-menu {margin-top:clamp(.7rem,2vh,1.8rem);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
+.versao-menu button {color:#ecdbbf;background:#1a1723b8;border:1px solid #8b765f;border-radius:3px;font:550 .81rem var(--prosa);padding:.5rem .7rem;}
+.versao-menu small,.estado-interface {font:500 .72rem/1.4 var(--prosa);color:#e4d5ca;}
+.opcoes-grade,.diario-acoes {display:grid;gap:.6rem;}
+.opcoes-grade .botao {justify-content:center;text-align:center;}
+.em-jogo {overflow:hidden;overscroll-behavior:none;}
+body.em-jogo #tela-mapa {position:fixed;inset:0;width:100%;height:100dvh;max-width:none;margin:0;padding:0;isolation:isolate;overflow:hidden;background:#171929;}
+body.em-jogo #area-exploravel {position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;border:0;outline:0;z-index:0;}
+#mundo-travessia>div {width:100%;height:100%;position:relative;}
+#mundo-travessia canvas,#mundo-interior canvas {display:block;}
+.hud-topo {position:absolute;top:max(.85rem,env(safe-area-inset-top));left:max(1rem,env(safe-area-inset-left));right:max(1rem,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;pointer-events:none;z-index:3;}
+.hud-bussola {display:flex;align-items:center;gap:.65rem;background:linear-gradient(100deg,#171420ee,#1b1821cf);border:1px solid #a68a5b75;border-left:2px solid #d7b67e;padding:.56rem .9rem .56rem .6rem;box-shadow:0 3px 16px #0004;max-width:66%;}
+.hud-bussola img {flex:none;filter:drop-shadow(0 2px 3px #090709);}
+#modo-nome {font:650 .61rem var(--prosa);letter-spacing:.17em;text-transform:uppercase;color:#e9c98e;}
+.hud-bussola h1 {margin:.12rem 0 0;font:550 clamp(.94rem,1.6vw,1.48rem)/1.13 var(--romana);color:#f7ecd8;text-wrap:balance;}
+.hud-botoes {display:flex;gap:.35rem;pointer-events:auto;}
+.hud-botao {min-width:43px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:.43rem;color:#f4e8d2;border:1px solid #c9af7e99;background:#18151feb;padding:.43rem .7rem;border-radius:3px;font:600 .8rem var(--prosa);}
+.hud-botao .ico {width:1.2rem;height:1.2rem;}
+.hud-botao b {font-size:1.1rem;}
+.hud-alvo {position:absolute;z-index:3;bottom:max(1.1rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:.25rem;pointer-events:none;}
+.hud-alvo #posicao {border-radius:3px;padding:.19rem .52rem;color:#f8eccc;background:#171724bd;font:550 .74rem/1.35 var(--prosa);text-align:center;max-width:54vw;text-wrap:balance;}
+.hud-alvo #interagir {pointer-events:auto;display:flex;align-items:center;gap:.55rem;min-height:36px;border:1px solid #c6a46d;background:#211b26f0;color:#ffe6b7;padding:.33rem .7rem;white-space:nowrap;border-radius:3px;}
+.hud-alvo #interagir:disabled {display:none;}
+.hud-teclas {position:absolute;z-index:3;bottom:1.2rem;left:1.15rem;display:flex;gap:.6rem;align-items:center;color:#efdfc5;text-shadow:0 1px 2px black;}
+.hud-teclas span,.hud-teclas button {font:550 .71rem var(--prosa);background:#181520bd;border:0;border-radius:3px;color:#efdfc5;padding:.25rem .45rem;}
+.hud-teclas kbd,.hud-alvo kbd {font:650 .68rem var(--prosa);letter-spacing:.03em;margin-right:.15rem;}
+#modo-status:not(:empty) {position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:5;max-width:86%;text-align:center;pointer-events:none;padding:.4rem .85rem;border-radius:3px;background:#171422e8;color:#f1dfbe;font:550 .82rem var(--prosa);}
+.em-jogo .na-travessia #modo-status:not(:empty) {display:block;}
+.carregando-exterior:not(.no-interior):not(.na-travessia) #mundo-2d {visibility:hidden;}
+.carregando-exterior:not(.no-interior):not(.na-travessia) #area-exploravel {background:linear-gradient(#1b182277,#18141f9e),url("arte/compostela-menor.webp") center/cover;}
+.diario-campo {width:min(615px,95vw);max-height:90svh;overflow:auto;}
+.diario-campo .ficha-etapa {display:block;padding:.85rem;background:#211c28;border:1px solid #6b5965;}
+.diario-campo .ficha-emblema,.diario-campo .vestigio {display:none;}
+.diario-campo .ficha-etapa > .botao {display:inline-flex;margin:.18rem .16rem .18rem 0;width:auto;}
+.diario-campo .trilheiro {padding:.75rem;margin:.7rem 0;}.diario-campo .trilheiro header {flex-wrap:wrap;}
+.diario-campo #lista-etapas {display:grid;grid-template-columns:repeat(2,1fr);gap:.25rem;}
+.diario-campo .diario-acoes {grid-template-columns:repeat(2,minmax(0,1fr));}
+.diario-campo .modos {display:inline-flex;margin-top:.6rem;}
+.em-jogo:has(.no-interior,.na-travessia) .diario-campo .modos {display:none;}
+.em-jogo .alternativa-direcional {position:absolute;bottom:calc(5.7rem + env(safe-area-inset-bottom));left:.75rem;z-index:4;background:#201c2cdb;border-radius:4px;padding:.12rem .35rem;}
+.em-jogo #acoes-toque {bottom:max(.9rem,env(safe-area-inset-bottom));right:max(.8rem,env(safe-area-inset-right));}
+.em-jogo .tr-aviso {top:5.4rem;}
+.em-jogo .ci-opcoes {z-index:2;}
+.em-jogo .no-interior .ci-opcoes {margin-top:4.6rem;}
+#avatar-preview {position:relative;min-height:150px;width:100%;height:100%;}
+#avatar-preview canvas {width:100%;height:100%;display:block;touch-action:none;}
+@media(pointer:coarse),(max-width:760px){
+ .hud-teclas,.hud-alvo #interagir {display:none;}.hud-alvo {bottom:4.8rem;left:50%;}.hud-alvo #posicao {max-width:70vw;}
+ .hud-bussola {max-width:calc(100% - 91px);padding:.31rem .45rem;gap:.4rem;}.hud-bussola img {width:29px;height:29px;}.hud-botao {min-width:38px;min-height:38px;padding:.4rem;}
+ .hud-botoes .hud-botao span {display:none;}.hud-topo {left:max(.55rem,env(safe-area-inset-left));right:max(.55rem,env(safe-area-inset-right));top:max(.5rem,env(safe-area-inset-top));}
+ .hud-alvo {pointer-events:none;}.em-jogo .no-interior .ci-opcoes {margin-top:3.6rem;}
+}
+@media(max-height:530px) and (orientation:landscape) {
+ .com-jogo .tela-titulo {min-height:100dvh;}.com-jogo .tela-titulo .texto-inicio {padding-block:.9rem;}
+ .com-jogo .titulo-menu {gap:0;padding-top:.35rem;}.com-jogo .titulo-opcao {min-height:31px;padding-block:.15rem;}
+ .com-jogo .versao-menu {margin-top:.25rem;}.com-jogo .tela-titulo h1 em {font-size:3.5rem;}
+}

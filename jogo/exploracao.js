@@ -1,16 +1,18 @@
-import {criarCarta} from "./cartografia.js";
-import {criarInterior} from "./interior/interior.js";
-import {ligarComandos} from "./comandos.js";
-import {etapas} from "./etapas.js";
-import {criarTravessia,travessias} from "./travessia.js";
+import {criarCarta} from "./cartografia.js?v=daaee1257c8b";
+import {criarInterior} from "./interior/interior.js?v=daaee1257c8b";
+import {ligarComandos} from "./comandos.js?v=daaee1257c8b";
+import {etapas} from "./etapas.js?v=daaee1257c8b";
+import {criarTravessia,travessias} from "./travessia.js?v=daaee1257c8b";
 
 const el = id => document.getElementById(id);
 const zonas = ["Nave central","Naves laterais","Cruzeiro","Transepto","Girola","Ábside"];
-export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar}) {
+export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar, podeResponder}) {
     let ativo = false, dentro = false, selecionada = 0, modo = "2D", perto = null;
-    let carta, mundo, interior, versao = 0, gesto = 0, carregando = false;
+    let carta, mundo, interior, versao = 0, carregando = false;
     let destino = null, paginaNaChegada = null;
     let travessia = null, fase = null, juntoDoObjeto = false, emPausa = false;
+    let pedidoFase=0, rotuloObjeto="";
+    let passoPendente=null, rotaPendente=null;
     const renderizador = () => dentro ? interior : modo === "3D" ? mundo : carta;
     const local = () => dentro ? "interior" : modo;
     const disponivel = () => ativo && !document.hidden && !document.querySelector("dialog[open]");
@@ -33,18 +35,23 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         if (perto?.tipo === "etapa") { texto = "Parada "+(perto.indice+1)+" · "+etapas[perto.indice].nome; acao = "Abrir caderno"; }
         if (perto?.tipo === "porta") { texto = "Porta da catedral"; acao = "Entrar na catedral"; }
         if (perto?.tipo === "zona") { texto = zonas[perto.indice]; acao = "Examinar espaço"; }
+        if (perto?.tipo === "morador") { texto = perto.nome; acao = "Conversar"; }
         if (perto?.tipo === "saida") { texto = "Porta oeste · Interior"; acao = "Sair da catedral"; }
         if (destino !== null) texto = destino === "porta" ? "A caminho da porta da catedral…" : "A caminho de "+etapas[destino].nome+"…";
         if (perto?.tipo === "etapa" && precisaTravessia(perto.indice) && destino === null) acao = "Iniciar travessia";
         if (fase !== null) {
-            texto = juntoDoObjeto ? travessias[fase].objeto : travessias[fase].nome;
-            acao = juntoDoObjeto ? "Recolher "+travessias[fase].objeto.toLowerCase() : null;
+            texto = travessias[fase].nome;
+            acao = juntoDoObjeto ? rotuloObjeto || "Recolher "+travessias[fase].objeto.toLowerCase() : null;
         }
-        el("posicao").textContent = texto || (dentro ? "Explorando a planta" : "Explorando a Galícia");
+        el("posicao").textContent = texto || (dentro ? "Explorando a catedral" : "Explorando a Galícia");
         el("interagir").disabled = !acao || destino !== null;
         el("interagir").querySelector("span").textContent = destino !== null ? "A caminho…" : acao || "Interagir";
         const toque=el("acoes-toque").querySelector('[data-acao="interagir"]');
         toque.disabled=el("interagir").disabled; toque.setAttribute("aria-label",acao || "Interagir");
+        toque.querySelector("span").textContent=acao?.startsWith("Recolher") ? "Recolher" :
+            acao==="Iniciar travessia" ? "Iniciar" : acao==="Entrar na catedral" ? "Entrar" :
+            acao==="Sair da catedral" ? "Sair" : acao==="Examinar espaço" ? "Examinar" :
+            acao==="Abrir caderno" ? "Ler" : acao==="Conversar" ? "Conversar" : "Interagir";
         el("rumo-porta").textContent = fase !== null ? "Voltar ao mapa" : dentro ? "Caminhar até a saída" : "Caminhar até a catedral";
     }
     function precisaTravessia(i){ return podeJogar(i) && !memoria().travessias.includes(i); }
@@ -61,18 +68,21 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         if (pagina === "travessia") jogarFase(i); else if (pagina) abrirPagina(pagina);
     }
     function interromper() {
+        rotaPendente=null;
         comandos.limpar(); travessia?.direcao(0,0); renderizador()?.parar?.();
         destino = null; paginaNaChegada = null; guardar(); legenda();
     }
     function caminhar(x,y) {
         if (!disponivel() && (x || y)) return;
-        if (travessia) {travessia.direcao(x,y);return;}
-        if (x || y) { gesto++; destino = null; paginaNaChegada = null; legenda(); }
+        if (fase!==null) {travessia?.direcao(x,y);return;}
+        if (carregando && !dentro) {passoPendente=[x,y];if(x||y)rotaPendente=null;return;}
+        if (x || y) { destino = null; paginaNaChegada = null; legenda(); }
         renderizador()?.direcao?.(x,y);
     }
     function interagir() {
         if (!disponivel() || destino !== null) return;
-        if (travessia) travessia.interagir();
+        if (fase!==null) travessia?.interagir();
+        else if (perto?.tipo === "morador") mundo?.interagirMorador();
         else if (perto?.tipo === "porta") { interromper(); entrar(); }
         else if (perto?.tipo === "saida") sair();
         else if (perto?.tipo === "zona") interior?.interagir();
@@ -85,16 +95,20 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     const comandos = ligarComandos({disponivel,direcao:caminhar,aoParar:guardar,interagir,pular});
     el("pular-campo").addEventListener("click",pular);
     function rumoPorta() {
-        if(travessia){fecharFase();return;}
+        sincronizarCenas();
+        if(fase!==null){fecharFase();return;}
+        if(carregando&&!dentro){rotaPendente=rumoPorta;return;}
         if (dentro) { interior?.irSaida(); return; }
         if (perto?.tipo === "porta" && destino === null) { interagir(); return; }
-        comandos.limpar(); gesto++; destino = "porta"; paginaNaChegada = null;
+        comandos.limpar(); destino = "porta"; paginaNaChegada = null;
         legenda(); renderizador()?.irPorta?.();
     }
     function irPara(i,pagina = null) {
-        if(travessia)fecharFase();
+        sincronizarCenas();
+        if(fase!==null)fecharFase();
         if (dentro || !Number.isInteger(i) || !etapas[i]) return;
-        comandos.limpar(); gesto++; paginaNaChegada = pagina;
+        if(carregando){rotaPendente=()=>irPara(i,pagina);return;}
+        comandos.limpar(); paginaNaChegada = pagina;
         if (perto?.tipo === "etapa" && perto.indice === i && destino === null) {
             selecionar(i); paginaNaChegada = null;
             if(pagina === "travessia") jogarFase(i); else if(pagina) abrirPagina(pagina);
@@ -113,37 +127,56 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         el("mundo-3d").hidden = fase !== null || dentro || modo !== "3D";
         el("tela-mapa").classList.toggle("no-interior",dentro);
         el("tela-mapa").classList.toggle("na-travessia",fase !== null);
-        el("modo-nome").textContent = fase !== null ? "Fase "+(fase+1)+" de 6" : dentro ? "Interior da catedral" : modo === "3D" ? "Diorama da expedição" : "Carta da expedição";
-        el("titulo-mapa").textContent = fase !== null ? travessias[fase].nome : dentro ? "Dentro da catedral" : "Mapa da jornada";
+        el("modo-nome").textContent = fase !== null ? "Fase "+(fase+1)+" de 6" : dentro ? "Santiago de Compostela" : modo === "3D" ? "Galícia · Mundo 3D" : "Carta da expedição";
+        el("titulo-mapa").textContent = fase !== null ? travessias[fase].nome : dentro ? "Galeria da catedral" : "Caminhos de Compostela";
         for (const v of ["2D","3D"]) el("modo-"+v.toLowerCase()).setAttribute("aria-pressed",String(v === modo));
     }
-    function jogarFase(i){
-        if(!ativo||travessia||!podeJogar(i))return;
-        interromper();gesto++;fase=i;juntoDoObjeto=false;selecionar(i);
+    async function jogarFase(i){
+        if(!ativo||fase!==null||!podeJogar(i))return;
+        interromper();fase=i;juntoDoObjeto=false;rotuloObjeto="";selecionar(i);
+        const pedido=++pedidoFase;
         const salvo=memoria();
         const bandeira=salvo.faseEmCurso===i ? salvo.bandeiraAtual : salvo.marcos.includes(i)&&!salvo.travessias.includes(i);
-        gravar({faseEmCurso:i,bandeiraAtual:bandeira});mostrarModo();
-        travessia=criarTravessia(el("mundo-travessia"),{indice:i,aparencia:memoria().aparencia,criarAvatar,
-            marcoInicial:bandeira, ajudaSalto:()=>memoria().saltoAssistido,
-            aoPerto:valor=>{juntoDoObjeto=valor;legenda();}, aoMarco:()=>gravar({marcos:[i],bandeiraAtual:true}),
-            aoFim:()=>{fecharFase();aoAchado(i);}});
-        legenda();el("area-exploravel").focus({preventScroll:true});
+        gravar({faseEmCurso:i,bandeiraAtual:bandeira});mostrarModo();sincronizarCenas();legenda();
+        const host=document.createElement("div");el("mundo-travessia").replaceChildren(host);
+        const opcoesFase={indice:i,aparencia:memoria().aparencia,criarAvatar,marcoInicial:bandeira, ajudaSalto:()=>memoria().saltoAssistido,
+            aoPerto:(valor,rotulo)=>{juntoDoObjeto=valor;rotuloObjeto=rotulo;legenda();}, aoMarco:()=>gravar({marcos:[i],bandeiraAtual:true}),
+            aoFim:()=>{fecharFase();aoAchado(i);}};
+        function ilustrada(){
+            if(pedido!==pedidoFase)return;
+            travessia?.destruir();opcoesFase.marcoInicial=memoria().bandeiraAtual;
+            travessia=criarTravessia(host,opcoesFase);sincronizarCenas();
+        }
+        if(salvo.modo==="2D")ilustrada();
+        else {
+            el("modo-status").textContent="Preparando a travessia…";
+            try{
+                const {criarTravessia3D}=await import("./travessia3d.js?v=daaee1257c8b");
+                if(pedido!==pedidoFase)return;
+                travessia=criarTravessia3D(host,opcoesFase);
+                host.addEventListener("travessia-sem-contexto",ilustrada,{once:true});
+            } catch {ilustrada();}
+        }
+        if(pedido!==pedidoFase)return;
+        el("modo-status").textContent="";sincronizarCenas();legenda();
+        if(disponivel())el("area-exploravel").focus({preventScroll:true});
     }
     function fecharFase(){
-        if(!travessia)return;
-        comandos.limpar();travessia.destruir();travessia=null;fase=null;juntoDoObjeto=false;
-        gravar({faseEmCurso:null,bandeiraAtual:false});mostrarModo();legenda();
+        if(fase===null)return;
+        pedidoFase++;comandos.limpar();travessia?.destruir();travessia=null;fase=null;juntoDoObjeto=false;
+        el("mundo-travessia").replaceChildren();el("modo-status").textContent="";
+        gravar({faseEmCurso:null,bandeiraAtual:false});mostrarModo();sincronizarCenas();legenda();
         if(!dentro && modo==="2D" && memoria().modo==="3D")usarMundo(guardada("3D"),perto?.tipo==="porta");
     }
     function pausar(){
         if(!ativo||emPausa)return;
-        emPausa=true;gesto++;
+        emPausa=true;
         (travessia || renderizador())?.suspender();comandos.limpar();guardar();
     }
     function retomar(){
         if(!emPausa)return;
         emPausa=false;
-        (travessia || renderizador())?.retomar();
+        sincronizarCenas();
     }
     function opcoes(tipo,gate) {
         return {
@@ -154,21 +187,26 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
                 el("modo-status").textContent = "Aproxime-se da trilha para seguir até essa parada.";
             },
             onPerto:p => { if (gate) gate(p); else if (ativo && !dentro && modo === tipo) proximidade(p); },
-            onRumoPorta:() => { comandos.limpar(); gesto++; destino = "porta"; paginaNaChegada = null; legenda(); }
+            onRumoPorta:() => { comandos.limpar(); destino = "porta"; paginaNaChegada = null; legenda(); }
         };
     }
+    function limparCarregamento(){
+        carregando=false;passoPendente=rotaPendente=null;
+        el("tela-mapa").classList.remove("carregando-exterior");
+        el("mundo-3d").classList.remove("preparando");
+    }
     function usarCarta(p, mensagem = "") {
-        versao++; carregando = false; mundo?.destruir(); mundo = null;
+        versao++; limparCarregamento(); mundo?.destruir(); mundo = null;
         carta?.destruir(); modo = "2D"; mostrarModo(); perto = null; destino = null; paginaNaChegada = null;
         carta = criarCarta(el("mundo-2d"), {...opcoes("2D"),posicaoLivre:p});
         el("modo-status").textContent = mensagem; legenda();
     }
     async function usarMundo(posicao, alinharPorta = false) {
         if (!ativo || dentro || carregando || mundo) return;
-        const pedido = ++versao, inicioGesto = gesto;
-        carregando = true; el("modo-status").textContent = "Preparando o diorama…";
+        const pedido = ++versao;
+        carregando = true; el("tela-mapa").classList.add("carregando-exterior");el("modo-status").textContent = "Entrando na Galícia…";
         try {
-            const {criarMundo} = await import("./mundo.js");
+            const {criarMundo} = await import("./mundo.js?v=daaee1257c8b");
             if (pedido !== versao) return;
             const host = el("mundo-3d"); host.classList.add("preparando"); host.hidden = false;
             let localInicial = null, pronto = false;
@@ -176,19 +214,22 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
                 if (pronto && modo === "3D" && ativo && !dentro) proximidade(p);
                 else localInicial = p;
             }),posicaoLivre:posicao});
-            if (pedido !== versao || gesto !== inicioGesto) {
+            if (pedido !== versao) {
                 instancia.destruir();
-                if (pedido === versao) { mostrarModo(); el("modo-status").textContent = "Carta ativa. Selecione 3D para mudar de vista."; }
                 return;
             }
             mundo = instancia; mundo.personalizar(memoria().aparencia);
             carta?.destruir(); carta = null; modo = "3D"; pronto = true;
             mostrarModo(); proximidade(localInicial); el("modo-status").textContent = "";
             if (alinharPorta) mundo.alinharPorta();
+            sincronizarCenas();
         } catch {
             if (pedido === versao) { mostrarModo(); el("modo-status").textContent = "3D indisponível neste dispositivo. Carta 2D ativa."; }
         } finally {
-            if (pedido === versao) { carregando = false; el("mundo-3d").classList.remove("preparando"); }
+            if (pedido === versao){
+                const passo=passoPendente,rota=rotaPendente;limparCarregamento();
+                if(disponivel()&&fase===null&&!dentro){if(rota)rota();else if(passo)caminhar(...passo);}
+            }
         }
     }
     el("modo-2d").addEventListener("click",() => {
@@ -214,21 +255,22 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
 
     function abrirInterior(retomar) {
         if (dentro) return;
-        interromper(); versao++; carregando = false;
+        interromper(); versao++; limparCarregamento();
         dentro = true; selecionar(2); gravar({local:"interior"}); perto = null; mostrarModo();
         el("modo-status").textContent = "";
         interior = criarInterior(el("mundo-interior"),{
             criarAvatar, aparencia:memoria().aparencia, posicaoLivre:retomar ? memoria().posicoes.interior : undefined,
-            onPerto:proximidade, onVisita:aoVisitar, visitadas:memoria().visitas, onResponder:() => aoResponder(2),
+            onPerto:proximidade, onVisita:aoVisitar, visitadas:memoria().visitas, onResponder:() => aoResponder(2), podeResponder:()=>podeResponder(2),
             onFicha:aberta => { if (aberta) comandos.limpar(); },
             onSair:sair
         });
-        legenda(); el("area-exploravel").focus({preventScroll:true});
+        sincronizarCenas();legenda(); el("area-exploravel").focus({preventScroll:true});
     }
     function fecharInterior() {
         if (!dentro) return;
         interromper(); interior.destruir(); interior = null; dentro = false; mostrarModo();
         if (!renderizador()) usarCarta();
+        sincronizarCenas();
         renderizador().alinharPorta();
         gravar({local:"exterior"}); guardar();
         if (modo === "2D" && memoria().modo === "3D") usarMundo(undefined,true);
@@ -247,15 +289,21 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     }
     function terminar() {
         if (!ativo) return;
-        interromper(); ativo = false; versao++; carregando = false;
+        interromper(); ativo = false; versao++; pedidoFase++; limparCarregamento();
         dentro = false; perto = null; destino = null;
         travessia?.destruir();travessia=null;fase=null;emPausa=false;
         interior?.destruir(); mundo?.destruir(); carta?.destruir();
         interior = mundo = carta = null; mostrarModo();
     }
-    const sobreposicoes=new MutationObserver(()=>{if(travessia){if(disponivel())travessia.retomar();else travessia.suspender();}});
+    function sincronizarCenas(){
+        const visivel=disponivel()&&!emPausa ? fase!==null ? travessia : renderizador() : null;
+        for(const cena of [carta,mundo,interior,travessia]){
+            if(cena){if(cena===visivel)cena.retomar();else cena.suspender();}
+        }
+    }
+    const sobreposicoes=new MutationObserver(sincronizarCenas);
     sobreposicoes.observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
-    document.addEventListener("visibilitychange",()=>{if(travessia){if(disponivel())travessia.retomar();else travessia.suspender();}});
+    document.addEventListener("visibilitychange",sincronizarCenas);
     return {comecar, terminar, abrirInterior, fecharInterior, irPara, ler, rumoPorta, interromper,jogarFase,fecharFase,pausar,retomar,atualizar:legenda,
         get fase(){return fase;},
         get dentro() { return dentro; },

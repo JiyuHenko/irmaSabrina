@@ -1,25 +1,27 @@
-.mundo-diorama{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 57%,#51435438,transparent 67%)}
-.mundo-diorama canvas,.mundo-cartelas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mundo-cartelas{pointer-events:none}
-.mundo-parada{position:absolute;left:0;top:0;display:grid;place-items:center;pointer-events:auto;width:39px;height:39px;background:none;border:0;margin:0;padding:0;font:700 12px/1 "DM Sans",Arial,sans-serif;color:#f9eed0;cursor:pointer;touch-action:manipulation}
-.mundo-parada span{display:grid;place-items:center;box-sizing:border-box;width:25px;height:25px;border-radius:45% 45% 48% 48%;border:1.5px solid #ddbc82;background:#3b3446;box-shadow:0 2px 4px #13101d90;transition:transform .14s,background .14s}
-.mundo-parada[aria-current=step] span{color:#2a3a2b;background:#f6ca7c;border-color:#fff1c6;box-shadow:0 0 0 2px #5b5135,0 2px 5px #132c2680}
-.mundo-parada:hover span,.mundo-parada:focus-visible span{transform:scale(1.15);background:#5d4459}
-.mundo-parada[aria-current=step]:hover span{background:#f6ca7c}
-.mundo-parada:focus-visible{outline:2px solid #ffe0a7;outline-offset:-4px;border-radius:50%}
-.mundo-parada[hidden]{display:none}
-.mundo-porta{position:absolute;left:0;top:0;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation}
-.mundo-porta span{position:relative;display:grid;place-items:center;width:24px;height:28px;border:1.5px solid #f0ce8f;border-radius:55% 55% 12% 12%;background:#54293f;box-shadow:0 2px 5px #20111fbb}
-.mundo-porta span::before{content:"";width:9px;height:14px;border:2px solid #fff1cc;border-radius:60% 60% 0 0}
-.mundo-porta span::after{content:"";position:absolute;top:100%;height:5px;border-left:2px solid #ffdea1}
-.mundo-porta:hover span,.mundo-porta:focus-visible span{background:#83526a;outline:2px solid #ffe0a7;outline-offset:2px}
-.mundo-porta:focus-visible{outline:none}.mundo-porta[hidden]{display:none}
-.mundo-camera{position:absolute;z-index:2;bottom:.45rem;right:.45rem;display:flex;align-items:center;gap:1px;border:1px solid #766374;border-radius:.35rem;background:#211d2bec;box-shadow:0 2px 8px #16132066;color:#f6dfb4}
-.mundo-camera button{width:36px;height:36px;display:grid;place-items:center;padding:0;border:none;border-radius:.25rem;color:inherit;background:none;font:500 1.25rem/1 "DM Sans",Arial,sans-serif;touch-action:manipulation;cursor:pointer}
-.mundo-camera button:hover{background:#514153}
-.mundo-camera button[aria-disabled=true]{color:#a69aa8;cursor:default}
-.mundo-camera button[aria-disabled=true]:hover{background:none}
-.mundo-camera button:focus-visible{outline:2px solid #f4cb8f;outline-offset:-3px}
-.mundo-escala{min-width:2.5rem;padding:.28rem .42rem .28rem .3rem;color:#ded1d1;border-left:1px solid #655465;font:600 .72rem/1.1 "DM Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
-@media(max-width:550px){.mundo-parada{width:34px;height:34px;font-size:11px}.mundo-parada span{width:21px;height:21px}}
-@media(prefers-reduced-motion:reduce){.mundo-parada span{transition:none}}
+.mundo-diorama {position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#655e70;}
+.mundo-diorama canvas,.mundo-cartelas {position:absolute;inset:0;width:100%;height:100%;display:block;}
+.mundo-diorama canvas {touch-action:none;cursor:grab;}
+.mundo-diorama canvas.girando {cursor:grabbing;}
+.mundo-cartelas {pointer-events:none;}
+.mundo-cartelas button {position:absolute;left:0;top:0;display:grid;place-items:center;pointer-events:auto;padding:0;margin:0;border:0;color:#fff3d6;cursor:pointer;touch-action:manipulation;}
+.mundo-cartelas button[hidden] {display:none;}
+.mundo-parada,.mundo-porta {width:40px;height:40px;background:transparent;}
+.mundo-parada span,.mundo-porta span {display:grid;place-items:center;position:relative;box-sizing:border-box;width:25px;height:30px;border:1px solid #ddbf83;border-radius:50% 50% 4px 4px / 34% 34% 4px 4px;background:#282232de;box-shadow:0 2px 8px #15101899;font:600 .83rem/1 Georgia,serif;}
+.mundo-parada span::after,.mundo-porta span::after {content:"";position:absolute;top:100%;height:5px;border-left:1px solid #f3cb80;}
+.mundo-parada[aria-current=step] span {border-color:#ffdfac;color:#332622;background:#e9c18b;}
+.mundo-porta span::before {content:"";width:8px;height:13px;border:1.5px solid #fff0c8;border-radius:70% 70% 0 0;}
+.mundo-morador {white-space:nowrap;min-height:30px;padding:3px 9px!important;border:1px solid #d7bc88!important;border-radius:3px;background:#25202cdb;font:550 .72rem/1.2 var(--prosa,system-ui);}
+.mundo-cartelas button:hover span,.mundo-cartelas button:focus-visible span,.mundo-morador:focus-visible {outline:2px solid #fff2ce;outline-offset:2px;}
+.mundo-camera {position:absolute;z-index:2;right:max(1rem,env(safe-area-inset-right));top:4.15rem;display:flex;gap:1px;padding:1px;color:#f4dfb7;border:1px solid #ccb1847a;border-radius:3px;background:#201c28cc;}
+.mundo-camera button {width:32px;height:31px;padding:0;border:0;background:transparent;color:inherit;font:500 1.2rem/1 system-ui;cursor:pointer;touch-action:manipulation;}
+.mundo-camera button:hover,.mundo-camera button:focus-visible {background:#594651;outline:1px solid #e4c38d;}
+.mundo-fala {box-sizing:border-box;max-width:min(92vw,29rem);margin:auto;padding:clamp(1.2rem,4vw,2rem);border:1px solid #b89666;border-radius:4px;color:#f2e3d4;background:linear-gradient(145deg,#3a2e3a,#211b29);box-shadow:0 12px 64px #150e18a8;}
+.mundo-fala::backdrop {background:#16122085;}
+.mundo-fala h2 {margin:0 0 .65rem;font:500 clamp(1.5rem,5vw,2.1rem)/1.13 var(--romana,Georgia);color:#f8d79e;}
+.mundo-fala p {margin:0 0 1rem;font:400 1rem/1.55 var(--prosa,system-ui);}
+.mundo-fala button {padding:.55rem .85rem;background:#f0d29d;color:#34232e;border:0;border-radius:2px;cursor:pointer;font:600 .85rem/1.3 var(--prosa,system-ui);}
+@media (max-width:760px),(pointer:coarse) {
+  .mundo-camera {top:3.65rem;right:max(.55rem,env(safe-area-inset-right));}
+  .mundo-camera button {width:35px;height:34px;}
+  .mundo-parada span {width:23px;height:27px;}
+}

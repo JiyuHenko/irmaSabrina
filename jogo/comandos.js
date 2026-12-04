@@ -83,6 +83,7 @@ export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) 
         if (!base || e.button !== 0 || polegar || e.target.closest(controle) || !disponivel()) return;
         if (e.pointerType === "mouse" && !matchMedia("(max-width:760px)").matches) return;
         const r = mapa.getBoundingClientRect();
+        if(e.target.closest("canvas") && e.clientX > r.left+r.width*.52)return;
         e.preventDefault();
         polegar = {id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,dx:0,dy:0};
         mapa.setPointerCapture(e.pointerId); base.classList.add("ativo");

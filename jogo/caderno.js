@@ -1,7 +1,7 @@
-import {missoes, paginas} from "./missoes.js";
+import {missoes, paginas} from "./missoes.js?v=daaee1257c8b";
 
 // As atividades conservam o próprio tabuleiro enquanto o viajante consulta o texto ou volta ao mapa.
-export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo}) {
+export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo, idPartida}) {
     const painel = document.getElementById("caderno");
     const abas = document.getElementById("caderno-abas");
     const area = document.getElementById("caderno-paginas");
@@ -37,7 +37,7 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
             painel.showModal();
         }
         if (!doHistorico) {
-            const estado = {...history.state,caderno:slug};
+            const estado = {...history.state,caderno:slug,cadernoPartida:idPartida()};
             if (jaAberto || history.state?.caderno) history.replaceState(estado,"");
             else history.pushState(estado,"");
         }
@@ -75,7 +75,7 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
         } else depois?.();
     }
     function restaurar() {
-        if (history.state?.caderno) abrir(history.state.caderno,true);
+        if (history.state?.caderno && (history.state.cadernoPartida||"original")===idPartida()) abrir(history.state.caderno,true);
         else fecharPelaRota();
     }
     window.addEventListener("popstate",() => {
@@ -112,5 +112,9 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
             if (e.data.tipo === "compostela:pagina" && typeof e.data.pagina === "string") abrir(e.data.pagina);
         }
     });
-    return {abrir, fecharPelaRota, restaurar, atualizar, pausar};
+    function reiniciar(){
+        fecharPelaRota();quadros.clear();area.replaceChildren();abas.replaceChildren();
+        grupo=paginaAtual=origemFoco=depoisDeVoltar=undefined;pausado=false;
+    }
+    return {abrir, fecharPelaRota, restaurar, atualizar, pausar, reiniciar};
 }

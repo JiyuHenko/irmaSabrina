@@ -139,7 +139,7 @@ export function criarNarrativa({aoIniciar, aoFinalizar}) {
     });
     const menu = document.querySelector(".titulo-menu");
     menu?.addEventListener("keydown",e => {
-        const opcoes = [...menu.querySelectorAll("a,button")];
+        const opcoes = [...menu.querySelectorAll("a,button")].filter(item=>!item.hidden);
         const atual = opcoes.indexOf(e.target);
         if (atual < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
         let proxima;
