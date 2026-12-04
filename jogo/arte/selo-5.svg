@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="titulo">
+  <title id="titulo">Escultura do Pórtico</title>
+  <defs>
+    <linearGradient id="aro" x2=".37" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f4d29a"/><stop offset=".45" stop-color="#b88952"/><stop offset="1" stop-color="#d8ad69"/>
+    </linearGradient>
+    <linearGradient id="areia" x2=".3" y2="1">
+      <stop stop-color="#fff1c9"/><stop offset=".58" stop-color="#e0bf87"/><stop offset="1" stop-color="#cb9c63"/>
+    </linearGradient>
+  </defs>
+  <path fill="#181a2a" stroke="#966f49" stroke-width="1.2" d="m48 2 8 3 12 1 7 7 10 6 3 11 5 10-1 12 1 4-5 10-3 11-10 6-7 7-12 1-8 3-9-3-11-1-8-7-9-6-3-11-5-10 1-12-1-4 5-10 3-11 9-6 8-7 11-1z"/>
+  <circle cx="48" cy="48" r="39.5" fill="#303143" stroke="url(#aro)" stroke-width="2"/>
+  <circle cx="48" cy="48" r="35.7" fill="none" stroke="#777584" stroke-width=".7"/>
+  <path d="m48 5 2.1 2.1L48 9.2l-2.1-2.1zm-2 77 2-2 2 2-2 2z" fill="#f4cd8e"/>
+  <g stroke="#35303c" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#aa875b" d="M24 65q6-6 16-9h16q11 3 16 9l3 6H20z"/>
+      <path fill="#d9b780" d="M31 39q-1-19 17-21 17 1 18 20l-3 15-8 2H39l-6-4z"/>
+      <path fill="url(#areia)" d="M35 38q2-9 7-10 4 4 10 4 5 1 9 1l1 15-5 9-9 5-9-7-4-9z"/>
+      <path fill="#986945" d="M36 47q5 6 10 3l3-2 3 2q5 2 8-4l-1 9-5 7-6 3-7-5-4-5z"/>
+      <g fill="none" stroke="#76573d" stroke-width="1.9"><path d="m38 39 6-1m8 0 6 1m-10 0-2 8h4m-6 9q4 2 8 0"/></g>
+      <g fill="none" stroke="#b48654" stroke-width="1.5"><path d="m34 32 6-7m-6 14 2-5m20-9 6 4m-33 37 8-4m19-1 8 4"/></g>
+    
+  </g>
+<g fill="#9f5064" stroke="#d4af77" stroke-width=".65"><path d="m7.8 43.8 2.2 4.2-2.2 4.2-2.2-4.2zM88.2 43.8l2.2 4.2-2.2 4.2L86 48z"/></g>
+</svg>

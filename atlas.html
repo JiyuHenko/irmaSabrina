@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Gabriela Araújo de Ávila">
+  <meta name="description" content="Explore a Catedral de Santiago de Compostela em um percurso interativo por sua história medieval, seus mapas, suas esculturas e seu patrimônio.">
+  <meta name="theme-color" content="#171521">
+  <title>Acervo da expedição | Expedição Compostela</title>
+  <link rel="icon" href="jogo/arte/selo-6.svg" type="image/svg+xml">
+  <link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+  <link rel="preload" as="font" href="theme/atlas/fonts/cormorant.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="theme/atlas/fontes.css">
+  <link rel="stylesheet" href="theme/atlas/capa.css">
+  <link rel="stylesheet" href="theme/atlas/efeitos.css">
+  <link rel="stylesheet" href="jogo/identidade.css">
+  <link rel="stylesheet" href="theme/gotico.css">
+  <script src="theme/atlas/galeria.js" defer></script>
+</head>
+<body class="gd-acervo">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="masthead"><div class="wrap topbar">
+  <a class="brand" href="./" aria-label="Expedição Compostela, início"><svg class="gd-sigilo" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#janela"></use></svg><span>Expedição <em>Compostela</em></span></a>
+  <nav class="main-nav" aria-label="Navegação principal"><a href="index.html#jogar">Jornada</a><a href="#percurso">Percurso</a><a href="#atividades">Atividades</a><a href="html/referencias.html">Referências</a></nav>
+  <a class="map-link" href="html/mapa.html" aria-label="Abrir mapa da catedral"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#mapa"></use></svg><span class="map-full">Abrir mapa</span><span class="map-short">Mapa</span></a>
+</div></header>
+<main id="conteudo">
+  <section class="hero" aria-labelledby="capa-titulo"><div class="wrap hero-layout">
+    <div class="hero-copy">
+      <p class="locator"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pin"></use></svg> Galícia, Espanha</p>
+      <h1 id="capa-titulo">Acervo da<br><em>expedição</em></h1>
+      <p class="subtitle">O mundo secreto da Catedral</p>
+      <p class="intro">Siga os passos dos peregrinos e descubra o que as pedras, os caminhos e as esculturas revelam sobre a vida medieval.</p>
+      <div class="hero-actions"><a class="primary" href="html/conhecendo-a-catedral.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#bussola"></use></svg> Começar a ler</a>
+        <a class="text-link" href="#percurso">Ver percurso</a></div>
+    </div>
+    <figure class="plate" id="galeria" aria-label="Galeria de Compostela">
+      <div class="plate-window" data-gallery-frame>
+        <img id="plate-image" src="theme/atlas/obradoiro.webp" width="1536" height="1024" fetchpriority="high" alt="Vista artística da fachada do Obradoiro à luz do fim da tarde">
+        <div class="plate-tiles" aria-hidden="true"></div>
+        <button type="button" class="expand" data-expand aria-label="Ampliar imagem" title="Ampliar imagem"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#expandir"></use></svg></button>
+      </div>
+      <img class="compass-seal" src="theme/atlas/rosa-dos-ventos.svg" width="94" height="94" alt="" aria-hidden="true">
+      <figcaption><span class="caption-title" id="plate-caption">Fachada do Obradoiro</span>
+        <div class="plate-controls"><span id="plate-count" aria-live="polite">01 / 03</span>
+        <button type="button" data-prev aria-label="Imagem anterior" title="Imagem anterior"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#antes"></use></svg></button>
+        <button type="button" data-next aria-label="Próxima imagem" title="Próxima imagem"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#depois"></use></svg></button></div>
+      </figcaption>
+    </figure>
+  </div></section>
+  <section class="journey wrap" id="percurso" aria-labelledby="roteiro-titulo">
+    <header class="section-head"><h2 id="roteiro-titulo">O percurso</h2><p><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#livro"></use></svg> 6 etapas <span>·</span> 15 páginas</p></header>
+    <ol class="chapter-grid"><li class="chapter">
+      <article>
+        <a href="html/conhecendo-a-catedral.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-1.webp" alt="Carlos Magno e seus cavaleiros em uma iluminura do Codex Calixtinus" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-1.svg" width="32" height="32" alt="">Etapa 01</span>
+          <h3>Conhecendo a Catedral</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/caminho-de-santiago.html">Caminho de Santiago</a></div>
+      </article>
+    </li>
+<li class="chapter">
+      <article>
+        <a href="html/por-que-ela-e-tao-grande.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-2.webp" alt="Iluminura medieval com trabalhadores em um canteiro de obras" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-2.svg" width="32" height="32" alt="">Etapa 02</span>
+          <h3>Por que ela é tão grande?</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/sua-vez.html">Verdadeiro ou falso</a></div>
+      </article>
+    </li>
+<li class="chapter">
+      <article>
+        <a href="html/explore-a-catedral.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-3.webp" alt="Ilustração em perspectiva do conjunto da catedral" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-3.svg" width="32" height="32" alt="">Etapa 03</span>
+          <h3>Explore a Catedral</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/mapa.html">Mapa</a> <a href="html/planta.html#planta-interativa">Planta</a></div>
+      </article>
+    </li>
+<li class="chapter">
+      <article>
+        <a href="html/a-catedral-quer-falar-com-voce.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-4.webp" alt="Iluminura de comerciantes em um mercado medieval" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-4.svg" width="32" height="32" alt="">Etapa 04</span>
+          <h3>A Catedral quer falar com você!</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/sua-vez-2.html">Quebra-cabeça</a></div>
+      </article>
+    </li>
+<li class="chapter">
+      <article>
+        <a href="html/decifre-as-mensagens-escondidas-em-suas-esculturas.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-5.webp" alt="Detalhe das figuras esculpidas no Pórtico da Glória" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-5.svg" width="32" height="32" alt="">Etapa 05</span>
+          <h3>As mensagens das esculturas</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/sua-vez-3.html">Quiz do Pórtico</a></div>
+      </article>
+    </li>
+<li class="chapter">
+      <article>
+        <a href="html/o-que-e-patrimonio.html" class="chapter-cover">
+          <div class="book"><div class="book-pages"></div><div class="book-front">
+            <img src="theme/atlas/etapa-6.webp" alt="Vista da catedral e dos telhados de Santiago de Compostela" loading="lazy" width="650" height="400">
+          </div></div>
+          <span class="chapter-meta"><img class="gd-marca-etapa" src="jogo/arte/selo-6.svg" width="32" height="32" alt="">Etapa 06</span>
+          <h3>O que é patrimônio?</h3>
+        </a>
+        <div class="related"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#pilha"></use></svg><a href="html/sua-vez-4.html">Palavras cruzadas</a></div>
+      </article>
+    </li></ol>
+  </section>
+  <section class="activities" id="atividades" aria-labelledby="jogos-titulo"><div class="wrap activities-layout">
+    <div class="activities-intro"><p class="kicker">Sua vez</p><h2 id="jogos-titulo">Atividades de<br><em>exploração</em></h2>
+    <p>Monte, decifre e teste o que descobriu ao longo do caminho.</p></div>
+    <ul class="games"><li><a class="game" href="html/sua-vez.html">
+    <span class="game-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#contraste"></use></svg></span>
+    <span class="game-label"><strong>Verdadeiro ou falso</strong><span>Arquitetura e poder</span></span>
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#depois"></use></svg>
+    </a></li>
+<li><a class="game" href="html/sua-vez-2.html">
+    <span class="game-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#puzzle"></use></svg></span>
+    <span class="game-label"><strong>Quebra-cabeça</strong><span>Os detalhes da Catedral</span></span>
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#depois"></use></svg>
+    </a></li>
+<li><a class="game" href="html/sua-vez-3.html">
+    <span class="game-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#quiz"></use></svg></span>
+    <span class="game-label"><strong>Quiz do Pórtico</strong><span>As mensagens das esculturas</span></span>
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#depois"></use></svg>
+    </a></li>
+<li><a class="game" href="html/sua-vez-4.html">
+    <span class="game-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#grade"></use></svg></span>
+    <span class="game-label"><strong>Palavras cruzadas</strong><span>O patrimônio e a memória</span></span>
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#depois"></use></svg>
+    </a></li></ul>
+  </div></section>
+</main>
+<footer class="colophon"><div class="wrap">
+  <div class="footer-top"><a class="brand" href="#conteudo"><svg class="gd-sigilo" aria-hidden="true" focusable="false"><use href="jogo/sigilos.svg#janela"></use></svg><span>Expedição <em>Compostela</em></span></a><nav aria-label="Encerramento"><a href="html/expedicao-concluida.html">Concluir expedição</a><a href="html/referencias.html">Referências</a></nav></div>
+  <div class="footer-bottom"><span>Um curso de <strong>Gabriela Araújo de Ávila</strong></span><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a></div>
+  <details class="credits"><summary>Créditos das imagens</summary><ul><li>Abertura. Vista artística da fachada do Obradoiro, criada com ImageGen para esta edição.</li><li>Etapa 1. Carlos Magno e seus cavaleiros. Iluminador desconhecido, Codex Calixtinus, século XII.</li><li>Etapa 2. Canteiro de obras medieval. Iluminura de Vie de Saint Denis.</li><li>Etapa 3. Vista ilustrada da Catedral de Santiago de Compostela, de Fernando Aznar Cenamor.</li><li>Etapa 4. Mercado medieval. Iluminador desconhecido. Fonte indicada no curso: Explore Paris.</li><li>Etapa 5. Cristo em Majestade no Pórtico da Glória. Fonte indicada no curso: Turismo da Galícia.</li><li>Etapa 6. A catedral e o centro histórico. Fonte indicada no curso: Herodotus Travel.</li></ul></details>
+</div></footer>
+<dialog id="photo-viewer" aria-label="Imagem ampliada"><button type="button" data-close aria-label="Fechar imagem" title="Fechar imagem"><svg class="icon" aria-hidden="true" focusable="false"><use href="theme/atlas/icones.svg#fechar"></use></svg></button><img id="viewer-image" alt=""><p id="viewer-caption"></p></dialog>
+</body>
+</html>

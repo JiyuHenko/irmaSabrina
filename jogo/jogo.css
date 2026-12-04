@@ -1,0 +1,271 @@
+* , *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; background: var(--noite); }
+body { margin: 0; color: var(--marfim); background: radial-gradient(ellipse at 90% 31%, #241d2b 0, transparent 58%),var(--noite); font: 1rem/1.55 var(--prosa); }
+img { max-width: 100%; display: block; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+a { color: inherit; text-underline-offset: .22em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #f1cb81; outline-offset: 4px; }
+::selection { background: #79516a; color: white; }
+.container { width: min(93%, 1540px); margin-inline: auto; }
+.ico { width: 1.22em; height: 1.22em; vertical-align: middle; display: inline-block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.skip-game { position: fixed; z-index: 10; top: .7rem; left: .7rem; padding: .7rem 1rem; transform: translateY(-170%); color: #241825; background: var(--ouro); }
+.skip-game:focus { transform: none; }
+.barra { background: #17151f; border-bottom: 1px solid #514754; }
+.topo, .topo nav, .util, .marca, .topo nav a, .botao, .acoes, .lugar, .rubro, .rubrica { display: flex; align-items: center; }
+.topo { min-height: 74px; gap: 2rem; }
+.marca { text-decoration: none; gap: .65rem; }
+.marca > .ico { color: #dfbd84; width: 2.03rem; height: 2.45rem; stroke-width: 0; }
+.marca > span { font: 600 clamp(1.12rem,1.6vw,1.48rem)/1.07 "Cormorant Garamond", Georgia, serif; letter-spacing: -.025em; white-space: nowrap; }
+.marca em { font-weight: 600; }
+.topo nav { align-self: stretch; align-items: stretch; margin-left: auto; gap: clamp(.5rem,2.2vw,2.4rem); }
+.topo nav a { position: relative; gap: .5rem; padding-inline: .2rem; text-decoration: none; color: #c1b6c3; font-size: .91rem; font-weight: 570; }
+.topo nav a[aria-current] { color: #f3d39b; }
+.topo nav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #c6a471; }
+.topo nav a:hover { color: white; }
+.util { gap: .5rem; border-left: 1px solid var(--linha); padding-left: 1.2rem; }
+.iconbtn { display: inline-grid; place-items: center; min-width: 38px; height: 38px; background: transparent; border: 1px solid transparent; color: #d9c8aa; border-radius: 3px; }
+.iconbtn:hover { color: var(--marfim); border-color: #73616c; background: #302836; }
+.palco { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: clamp(495px,39vw,640px); margin-top: clamp(1rem,1.8vw,2rem); border: 1px solid #86735c; background: #211c29; }
+.arte-capa, .sombra-capa { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.arte-capa { object-fit: cover; object-position: 58% 12%; }
+.sombra-capa { z-index: -1; background: linear-gradient(90deg, #0c101de8 0%, #171321ce 18%, #1713228c 36%, #1414211a 59%, transparent 75%),linear-gradient(0deg,#100e17a6 0%,transparent 26%); }
+.palco::after { content: ""; pointer-events: none; position: absolute; inset: .55rem; border: 1px solid #e0c39747; }
+.canto { position: absolute; z-index: 2; pointer-events: none; width: clamp(35px,4.3vw,70px); aspect-ratio: 1; background: url(arte/cantoneira.svg) center/contain no-repeat; }
+.c0 { left: .45rem; top: .45rem; }
+.c1 { right: .45rem; top: .45rem; transform: rotate(90deg); }
+.c2 { right: .45rem; bottom: .45rem; transform: rotate(180deg); }
+.c3 { left: .45rem; bottom: .45rem; transform: rotate(270deg); }
+.texto-inicio { position: relative; width: min(56%,44rem); padding: 3.4rem 0 3.65rem clamp(2rem,5vw,5.6rem); }
+.rubrica,.rubro { gap: .65rem; margin: 0; color: #dfbd85; font: 650 .73rem/1.4 var(--prosa); text-transform: uppercase; letter-spacing: .17em; }
+.ornamento { position: relative; display: inline-block; width: 33px; height: 1px; background: #bb996d; flex-shrink: 0; }
+.ornamento::after { content:""; position: absolute; width: 5px; height: 5px; right: 0; top: -2px; background: #d5ac75; transform: rotate(45deg); }
+.reverso { transform: rotate(180deg); }
+.texto-inicio h1 { margin: 1.35rem 0 .7rem; font-weight: 400; text-shadow: 0 .05em .22em #100c1ca6; }
+.texto-inicio h1 span { display: block; margin: 0 0 .045em .035em; color: #fff1d9; font: 500 clamp(2.1rem,3.75vw,4rem)/1 var(--romana); letter-spacing: .005em; }
+.texto-inicio h1 em { display: block; margin-left: -.025em; color: #f5dfad; font: normal 400 clamp(4.8rem,7.85vw,8.35rem)/.93 var(--letra); letter-spacing: -.02em; }
+.subtitulo { margin: .2rem 0 .4rem; font: 570 clamp(1.38rem,2vw,2rem)/1.2 "Cormorant Garamond",Georgia,serif; color: #fff2de; }
+.chamada { max-width: 36ch; margin: 0; font-size: clamp(.95rem,1.09vw,1.1rem); color: #e0d7d5; }
+.acoes { flex-wrap: wrap; gap: .78rem; margin-top: 1.65rem; }
+.botao { display: inline-flex; justify-content: center; gap: .58rem; min-height: 46px; padding: .67rem 1.12rem; border: 1px solid transparent; border-radius: 2px; font: 650 .91rem/1.3 var(--prosa); text-decoration: none; transition: background .18s, box-shadow .18s, transform .18s; }
+.botao:hover { transform: translateY(-1px); }
+.ouro { position: relative; color: #291c24; background: linear-gradient(115deg,#f0d19b,#d3ad75); border-color: #ead0a6; box-shadow: inset 0 0 0 2px #9180637a, 0 3px 9px #0d0b1530; }
+.ouro:hover { background: #f6dab0; }
+.vidro,.escuro { color: #f3e5d3; background: #221b2bd6; border-color: #9c896f; }
+.escuro { background: transparent; border-color: #76636c; }
+.vidro:hover,.escuro:hover { background: #443044; }
+.lugar { position: absolute; right: clamp(1.5rem,2.8vw,3rem); bottom: 1.4rem; gap: .4rem; font: 580 .78rem var(--prosa); letter-spacing: .045em; text-shadow: 0 1px 5px #000; color: #f8ebcd; }
+.passaporte { display: grid; grid-template-columns: minmax(198px,.85fr) minmax(0,2.25fr); align-items: center; column-gap: 2.4rem; row-gap: 1rem; padding: 1.85rem clamp(1.3rem,3vw,3.1rem); margin-block: 1.1rem; background: linear-gradient(112deg,#282331,#211e29 72%); border: 1px solid var(--linha); border-inline-start: 3px solid #98744b; }
+.passaporte:focus { outline: none; }
+.rubro { font-size: .68rem; letter-spacing: .13em; color: #d2b285; }
+.rubro .ico { width: .98rem; height: .98rem; }
+.passaporte h2,.trilheiro h2 { margin: .26rem 0 .2rem; font: 500 clamp(1.58rem,2.2vw,2.5rem)/1.2 var(--romana); letter-spacing: -.05em; }
+.pass-intro p { margin: .4rem 0; color: var(--bruma); font-size: .87rem; }
+.regua { height: 3px; width: min(100%,174px); background: #4d414f; }
+.regua span { display: block; height: 100%; background: #ddb77b; }
+.selos, #lista-etapas { padding: 0; list-style: none; margin: 0; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); }
+.selo { display: grid; justify-items: center; gap: .32rem; width: 100%; border: none; background: none; color: #ccbfcc; font-size: .82rem; transition: color .2s; }
+.selo img { width: clamp(44px,4.75vw,73px); height: auto; filter: saturate(.48) brightness(.81); transition: filter .2s, transform .25s; }
+.selo:hover,.selo.conquistado { color: #f2d99d; }
+.selo:hover img,.selo:focus-visible img,.selo.conquistado img { filter: none; transform: translateY(-2px); }
+.selo.conquistado img { filter: drop-shadow(0 0 8px #dca66e42); }
+#fim { grid-column: 1/-1; justify-self: start; }
+.portas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.portas a { position: relative; display: flex; gap: 1rem; align-items: center; padding: 1.05rem 1.5rem; text-decoration: none; border: 1px solid #473c4d; background: #1d1a26; }
+.portas a:hover { background: #292330; border-color: #89745e; }
+.portal-icone { display: grid; place-items: center; flex: none; width: 40px; height: 48px; border: 1px solid #715b67; border-radius: 55% 55% 0 0; color: #d6b882; background: #30232e; }
+.portas .portal-icone > .ico { width: 19px; height: 19px; }
+.portas strong { display: block; font: 600 1.25rem/1.25 "Cormorant Garamond",Georgia,serif; }
+.portas small { color: var(--bruma); font-size: .8rem; }
+.portas a > .ico { margin-left: auto; width: .85rem; color: #b69a77; }
+.rodape, .rodape nav { display: flex; align-items: center; gap: .9rem 1.7rem; flex-wrap: wrap; }
+.rodape { justify-content: space-between; margin-top: 2.2rem; padding-block: 1.1rem 1.55rem; border-top: 1px solid #3e3645; color: #b9aeba; font-size: .8rem; }
+.rodape strong { font-weight: 600; color: #dbceda; }
+.rodape a:hover { color: var(--ouro); }
+.aviso { color: var(--ouro); }
+body:not(.com-jogo) .interativo { display: none; }
+
+/* O mapa e a ficha de cada parada partilham o mesmo quadro de jogo. */
+.tela-mapa { padding-block: 1.8rem .35rem; }
+.cabecalho-mapa,.trilheiro header,.mesa-barra,.mapa-legenda { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.cabecalho-mapa { margin-bottom: 1.25rem; }
+.cabecalho-mapa h1 { margin: .35rem 0 0; font: 400 clamp(2.5rem,4.7vw,4.7rem)/1 var(--letra); letter-spacing: -.025em; color: #f5dfaf; }
+.cabecalho-mapa h1:focus { outline: 0; }
+.mesa { display: grid; align-items: stretch; grid-template-columns: minmax(0,2.4fr) minmax(245px,.88fr); gap: 1rem; }
+.mesa-mapa,.ficha-etapa,.trilheiro { border: 1px solid #5b4c5c; background: var(--painel); }
+.mesa-mapa { display: flex; flex-direction: column; min-width: 0; }
+.mesa-barra,.mapa-legenda { padding: .6rem .9rem; }
+.mesa-barra > span,.mapa-legenda > span:first-child,.trilheiro header a { display: inline-flex; align-items: center; gap: .5rem; }
+.mesa-barra > span { color: #ebd1a2; font: 600 .78rem var(--romana); }
+.modos { display: flex; gap: 2px; padding: 2px; border: 1px solid #635366; border-radius: 3px; }
+.modos button { border: 0; padding: .24rem .68rem; background: none; font-size: .8rem; font-weight: 650; color: #c8bdca; }
+.modos button[aria-pressed="true"] { background: #debe89; color: #261c28; }
+.quadro-mapa { position: relative; isolation: isolate; overflow: hidden; min-height: 285px; aspect-ratio: 1.83; flex: 1; background: #1c1e2b; border-block: 1px solid #494153; }
+#mundo-2d,#mundo-3d { position: absolute; inset: 0; width: 100%; height: 100%; }
+#mundo-3d.preparando { visibility: hidden; pointer-events: none; }
+.mapa-papel { width: 100%; height: 100%; display: block; }
+.mapa-papel .parada { cursor: pointer; }
+.parada circle { fill: #272331; stroke: #dcbd88; stroke-width: 2.6; }
+.parada text { font: 700 16px var(--prosa); fill: #fbe5af; }
+.parada:hover circle,.parada:focus-visible circle,.parada.atual circle { fill: #733249; stroke: #ffe3a3; stroke-width: 3; }
+.viajante-no-mapa { pointer-events: none; }
+.mapa-legenda { min-height: 2.55rem; color: #d3c6d5; font-size: .8rem; flex-wrap: wrap; gap: .13rem 1rem; }
+.mapa-legenda .ico { color: var(--ouro); width: 1rem; height: 1rem; }
+#modo-status { color: #cdb897; }
+.ficha-etapa { padding: clamp(1.15rem,2vw,2.25rem); display: flex; flex-direction: column; align-items: flex-start; background: radial-gradient(ellipse at 70% 0%,#382938,transparent 68%),#231e2a; }
+.ficha-emblema { margin-bottom: .7rem; }
+.ficha-emblema img { width: clamp(46px,4.9vw,78px); height: auto; }
+.ficha-etapa h2,.modal h2 { margin: .4rem 0 .55rem; color: #f2dfbb; font: 500 clamp(1.45rem,2.15vw,2.45rem)/1.15 var(--romana); letter-spacing: -.045em; }
+#etapa-resumo { color: #d7cbd8; margin: 0 0 1rem; font-size: clamp(.88rem,1.1vw,1.05rem); }
+.ficha-etapa .botao { width: 100%; margin-top: .4rem; }
+.ficha-etapa .ouro { margin-top: auto; }
+.vestigio { position: relative; margin: .05rem 0 1rem; width: 100%; border: 1px solid #675363; }
+.vestigio img { width: 100%; height: clamp(62px,6.7vw,106px); object-fit: cover; }
+.vestigio figcaption { position: absolute; left: 0; bottom: 0; padding: .13rem .42rem; color: #efddbc; background: #241c2cee; font-size: .68rem; letter-spacing: .06em; }
+.adicional { color: #e5c78f; font-size: .83rem; align-self: center; margin-top: .65rem; }
+.trilheiro { margin-top: 1rem; padding: 1rem 1.3rem 1.15rem; }
+.trilheiro h2 { font-size: clamp(1.2rem,1.7vw,1.8rem); }
+.trilheiro header { margin-bottom: .75rem; }
+.trilheiro header a { color: var(--ouro); font-size: .82rem; }
+#lista-etapas { gap: .5rem; }
+#lista-etapas button { position: relative; display: flex; align-items: center; text-align: left; width: 100%; height: 100%; gap: .5rem; padding: .58rem .55rem; border: 1px solid #524557; background: #24212d; }
+#lista-etapas button[aria-current] { border-color: #caac79; background: #3b2f3a; }
+#lista-etapas button:hover { background: #382f3e; }
+#lista-etapas button.obtido::after { content:"✓"; position:absolute; top:-4px; right:2px; color:#ebc98d; font-size:.85rem; }
+#lista-etapas img { width: clamp(1.55rem,2.4vw,2.5rem); height: auto; }
+#lista-etapas small,#lista-etapas strong { display: block; }
+#lista-etapas small { color: #d7b88d; font-size: .69rem; }
+#lista-etapas strong { font-size: .78rem; line-height: 1.22; }
+
+/* Janelas do acampamento, passaporte e desafios. */
+.modal { width: min(92vw,620px); max-height: 90vh; max-height: 90dvh; overflow-y: auto; padding: clamp(1.35rem,3.2vw,2.7rem); border: 1px solid #ac8c62; border-top: 3px double #c2a579; color: var(--marfim); background: radial-gradient(ellipse at 0 0,#3d2938,transparent 65%),#24202d; box-shadow: 0 24px 80px #07050dd9; }
+.modal::backdrop { background: #0d0918bd; }
+.modal-x { position: absolute; top: .45rem; right: .45rem; color: var(--ouro); }
+.modal-curto { width: min(92vw,475px); }
+.modal h2 { margin-right: 1.4rem; font-size: clamp(1.6rem,2.7vw,2.45rem); }
+.modal p { color: #decfdb; }
+.modal .rubrica { color: var(--ouro); }
+.insignia { height: auto; margin-bottom: .8rem; }
+.oficina { display: grid; grid-template-columns: minmax(110px,.75fr) 1.25fr; gap: clamp(1rem,2.6vw,1.8rem); margin-block: 1rem 1.25rem; }
+.retrato { display: grid; align-items: end; border: 1px solid #927c60; border-radius: 50% 50% 2px 2px / 35% 35% 2px 2px; background: radial-gradient(ellipse at 50% 38%,#765662,#3a3248 55%,#231f2e 90%); box-shadow: inset 0 0 0 4px #30263a,inset 0 0 0 5px #b18b5d77; overflow: hidden; }
+#avatar-preview { padding: .55rem; }
+.avatar { width: 100%; height: auto; display: block; }
+.viajante-no-mapa .avatar { width: 42px; height: 60px; }
+.avatar .chap-capuz,.avatar .chap-viajante { display: none; }
+.avatar[data-chapeu="viajante"] .chap-viajante,.avatar[data-chapeu="capuz"] .chap-capuz { display: inline; }
+.escolhas label,.escolhas legend { font-weight: 650; font-size: .86rem; }
+.escolhas input[type=text],#apelido { margin-top: .25rem; width: 100%; padding: .45rem .6rem; color: #f4e7d0; background: #181620; border: 1px solid #847184; border-radius: 2px; }
+.escolhas fieldset { padding: 0; border: 0; margin: .65rem 0 0; }
+.amostras,.toucas { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; margin-top: .35rem; }
+.amostras label,.toucas label { position: relative; cursor: pointer; }
+.amostras input,.toucas input { width: 1px; height: 1px; position: absolute; opacity: 0; }
+.amostras span { display: block; width: 29px; height: 29px; border-radius: 50%; background: var(--amostra); border: 3px solid #29232e; outline: 1px solid #796c74; }
+.amostras input:checked+span { outline: 2px solid #eac78c; }
+.toucas span { display: block; border: 1px solid #706070; padding: .22rem .43rem; font-size: .76rem; font-weight: 500; }
+.toucas input:checked+span { border-color: #eac78c; background: #453440; color: #f4dab3; }
+.toucas input:focus-visible+span,.amostras input:focus-visible+span { outline: 3px solid white; outline-offset: 3px; }
+.instrucoes { padding-left: 1.25rem; }
+.instrucoes li { margin: .65rem 0; }
+.respostas { display: grid; gap: .45rem; }
+.respostas button { padding: .65rem .8rem; text-align: left; border: 1px solid #7b667a; background: #302737; color: #f2e4dc; }
+.respostas button:hover:not(:disabled) { background: #473548; }
+.respostas button:disabled { opacity: .66; cursor: default; }
+.respostas button.correta { opacity: 1; border-color: #d2ad71; color: #f6dc9d; background: #3d3540; }
+.retorno { font-size: .91rem; }
+.retorno:empty { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+    .com-jogo .palco::before { content:""; pointer-events:none; position:absolute; inset:0; z-index:-1; background:#231827; mask:radial-gradient(circle,#000 39%,transparent 64%) 0 0 / 8px 8px; animation: abrir-reticula .78s ease-out both; }
+    @keyframes abrir-reticula { from { opacity:.68; } to { opacity:0; } }
+    .com-jogo .arte-capa { animation: despertar .85s ease-out both; }
+    @keyframes despertar { from { filter: brightness(.76); transform: scale(1.012); } to { filter: none; transform: none; } }
+    .modal[open] { animation: abrir-folio .18s ease-out; }
+    @keyframes abrir-folio { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .em-jogo .mapa-papel,.em-jogo .mundo-diorama canvas { animation: entrar-na-carta .55s cubic-bezier(.18,.7,.24,1) both; }
+    @keyframes entrar-na-carta { from { opacity:.56; scale:.985; } to { opacity:1; scale:1; } }
+    .carimbado .insignia { animation: carimbo .55s cubic-bezier(.19,.67,.27,1) both; }
+    @keyframes carimbo { 0% { transform: perspective(300px) rotateY(-70deg) scale(1.3); opacity:.6; } 62% { transform: perspective(300px) rotateY(8deg) scale(.92); } 100% { transform: none; opacity:1; } }
+}
+@media(min-width:1750px) { .palco { min-height: 650px; } }
+@media(max-width:1000px) {
+    .container { width: 94%; }
+    .palco { min-height: 470px; }
+    .texto-inicio { width: 63%; }
+    .passaporte { gap: 1.15rem; padding-inline: 1.15rem; }
+    .mesa { grid-template-columns: minmax(0,1.8fr) minmax(230px,.85fr); gap: .6rem; }
+    #lista-etapas { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:750px) {
+    .topo { flex-wrap: wrap; gap: .2rem 1rem; padding-top: .5rem; }
+    .topo nav { order: 3; justify-content: space-between; flex: 0 0 100%; gap: .5rem; }
+    .topo nav a { padding: .55rem .4rem; min-height: 40px; }
+    .util { margin-left: auto; border: 0; padding: 0; }
+    .marca > .ico { height: 1.95rem; width: 1.6rem; }
+    .marca > span { font-size: 1.26rem; }
+    .texto-inicio { padding-left: 4.3%; width: 78%; }
+    .passaporte { grid-template-columns: 1fr; gap: 1.05rem; }
+    .pass-intro { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .6rem; }
+    .pass-intro .rubro { grid-column: 1 / -1; }
+    .pass-intro h2 { margin-block: .1rem; }
+    .pass-intro .regua { grid-column: 1 / -1; width: 100%; }
+    .pass-intro p { font-size: .78rem; }
+    .mesa { grid-template-columns: 1fr; }
+    .quadro-mapa { min-height: 235px; aspect-ratio: 1.7; }
+    .ficha-etapa { display: grid; grid-template-columns: auto 1fr 1fr; gap: .4rem .65rem; align-items: center; }
+    .ficha-emblema { grid-row: span 2; margin: 0 .2rem 0 0; }
+    .ficha-etapa .rubrica,.ficha-etapa h2 { grid-column: span 2; margin: 0; }
+    #etapa-resumo { grid-column: 1/-1; margin: .1rem 0; }
+    .vestigio { display: none; }
+    .ficha-etapa .ouro { grid-column: span 2; margin: 0; }
+    .ficha-etapa .escuro { margin: 0; }
+    .ficha-etapa .adicional { grid-column: 1/-1; justify-self: start; margin-top: .25rem; }
+    .portas a { padding: .8rem; gap: .7rem; }
+    .portas strong { font-size: 1.05rem; }
+}
+@media(max-width:520px) {
+    .container { width: calc(100% - 1.3rem); }
+    .topo { width: calc(100% - 2rem); }
+    .topo nav a { font-size: .82rem; }
+    .palco { align-items: flex-end; min-height: 480px; margin-top: .65rem; }
+    .arte-capa { object-position: 91% center; }
+    .sombra-capa { background: linear-gradient(0deg,#10101bf5 0%,#171321e8 20%,#1b1623ad 45%,#1813231c 73%),linear-gradient(90deg,#1a132456,transparent 77%); }
+    .texto-inicio { width: 100%; padding: 8rem 1.25rem 2.5rem; }
+    .texto-inicio h1 { margin: 1rem 0 .55rem; }
+    .texto-inicio h1 span { font-size: clamp(1.85rem,7.4vw,2.45rem); }
+    .texto-inicio h1 em { font-size: clamp(3.85rem,14.8vw,5.55rem); }
+    .rubrica { font-size: .67rem; }
+    .ornamento { width: 22px; }
+    .chamada { font-size: .93rem; max-width: 36ch; }
+    .acoes { gap: .5rem; margin-top: 1.05rem; }
+    .botao { padding: .6rem .72rem; font-size: .84rem; }
+    .lugar { top: 1.25rem; bottom: auto; right: 1.35rem; font-size: .69rem; color: #fff3d2; padding: .2rem .4rem; background: #1f192b80; }
+    .selos { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: .65rem; }
+    .selo { font-size: .76rem; }
+    .passaporte { margin-block: .65rem; padding: 1.1rem .9rem; }
+    .pass-intro { display: block; }
+    .pass-intro h2 { font-size: 1.55rem; }
+    .portas { grid-template-columns: 1fr; gap: .6rem; }
+    .rodape { margin-top: 1.3rem; }
+    .tela-mapa { padding-top: 1.1rem; }
+    .cabecalho-mapa { gap: .4rem; margin-bottom: .8rem; }
+    .cabecalho-mapa h1 { font-size: clamp(1.88rem,7.9vw,2.7rem); }
+    .cabecalho-mapa .botao { max-width: 42%; overflow-wrap: anywhere; }
+    .quadro-mapa { min-height: 222px; aspect-ratio: 1.45; }
+    .mesa-barra,.mapa-legenda { padding-inline: .55rem; }
+    .mesa-barra > span { font-size: .7rem; }
+    .ficha-etapa { padding: .9rem; }
+    .trilheiro { padding: .75rem; }
+    #lista-etapas { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .oficina { grid-template-columns: minmax(78px,.58fr) 1.3fr; gap: .75rem; }
+    .amostras,.toucas { gap: .35rem; }
+    .toucas span { padding-inline: .34rem; }
+    .modal { padding: 1.45rem 1.1rem; }
+}
+@media(max-width:350px) {
+    .acoes .botao { font-size: .78rem; padding-inline: .53rem; }
+    .oficina { grid-template-columns: 1fr; }
+    .retrato { width: 78px; height: 105px; margin: auto; }
+    .rodape nav { gap: .8rem; }
+}
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

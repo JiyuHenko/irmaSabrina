@@ -1,0 +1,17 @@
+@font-face { font-family: Cinzel; src: url("fontes/cinzel.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Unifraktur; src: url("fontes/unifrakturmaguntia.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+    --noite: #14131c;
+    --painel: #211e2a;
+    --sombra: #0d0e16;
+    --vinho: #6e263d;
+    --rubi: #b34f63;
+    --ouro: #e6c389;
+    --bronze: #a68b62;
+    --linha: #514655;
+    --marfim: #f4eada;
+    --bruma: #c8bdc8;
+    --romana: Cinzel, Georgia, serif;
+    --letra: Unifraktur, Georgia, serif;
+    --prosa: "DM Sans", system-ui, sans-serif;
+}

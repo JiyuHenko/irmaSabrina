@@ -9,22 +9,26 @@
 <meta name="exe-pass-score" content="6">
 <link rel="license" type="text/html" href="https://creativecommons.org/licenses/by-sa/4.0/">
 <title>Planta da Catedral | Expedição Compostela</title>
-<link rel="icon" type="image/svg+xml" href="../theme/atlas/concha-verde.svg">
+<link rel="icon" type="image/svg+xml" href="../jogo/arte/selo-6.svg">
 <script>document.querySelector("html").classList.add("js");</script><script src="../libs/jquery/jquery.min.js"> </script><script src="../libs/common_i18n.js"> </script><script src="../libs/common.js"> </script><script src="../libs/exe_export.js"> </script><script src="../libs/bootstrap/bootstrap.bundle.min.js"> </script><link rel="stylesheet" href="../libs/bootstrap/bootstrap.min.css">
 <script src="../idevices/map/map.js"></script><link rel="stylesheet" href="../idevices/map/map.css">
 <link rel="stylesheet" href="../content/css/base.css"><link rel="stylesheet" href="../theme/atlas/fontes.css">
+<link rel="stylesheet" href="../jogo/identidade.css">
 <link rel="stylesheet" href="../theme/reader.css">
+<link rel="stylesheet" href="../theme/gotico.css">
 <script src="../theme/reader.js" defer></script>
 <script src="../libs/exe_math/tex-mml-svg.js"> </script>
+<link rel="stylesheet" href="../jogo/planta/explorar.css">
+<script src="../jogo/planta/explorar.js" defer></script>
 </head>
 <body class="exe-export exe-web-site reader">
 <a href="#page-mwybqnql-mu12okqd2" id="skipNav">Pular para o conteúdo</a>
 <header class="reader-masthead">
   <div class="reader-topline">
-    <a class="reader-brand" href="../index.html"><img src="../theme/atlas/concha-verde.svg" alt="" width="36" height="36"><span>Expedição <strong>Compostela</strong></span></a>
+    <a class="reader-brand" href="../index.html"><svg class="gd-sigilo" aria-hidden="true" focusable="false"><use href="../jogo/sigilos.svg#janela"></use></svg><span>Expedição <strong>Compostela</strong></span></a>
     <nav class="reader-tools" aria-label="Navegação geral">
-      <a href="../index.html#percurso">Percurso</a>
-      <a href="../index.html#atividades">Atividades</a>
+      <a href="../index.html#jogar/3">Jornada</a>
+      <a href="../atlas.html#atividades">Atividades</a>
       <button type="button" id="siteNavToggler" aria-expanded="true" aria-controls="siteNav" hidden><span class="reader-lines" aria-hidden="true"></span>Índice</button>
     </nav>
   </div>
@@ -32,7 +36,7 @@
 <div class="exe-content exe-export pre-js reader-layout">
   <aside class="reader-sidebar">
     <nav id="siteNav" aria-label="Índice do curso">
-      <div class="reader-sidebar-heading"><h2>Índice do curso</h2><span aria-hidden="true">↘</span></div>
+      <div class="reader-sidebar-heading"><h2>Índice do curso</h2><svg class="gd-fenestra" aria-hidden="true" focusable="false"><use href="../jogo/sigilos.svg#janela"></use></svg></div>
       <ol><li><a href="conhecendo-a-catedral.html"><span class="reader-index-num" aria-hidden="true">01</span><span>Conhecendo a Catedral</span></a></li>
 <li><a href="caminho-de-santiago.html"><span class="reader-index-num" aria-hidden="true">02</span><span>Caminho de Santiago</span></a></li>
 <li><a href="por-que-ela-e-tao-grande.html"><span class="reader-index-num" aria-hidden="true">03</span><span>Por que ela é tão grande?</span></a></li>
@@ -57,9 +61,74 @@
         <p class="reader-kicker"><span>Mapa interativo</span><span class="reader-rule"></span><span>Página 07 / 15</span></p>
         <h1 class="page-title">Planta da Catedral</h1>
       </div>
+      <img class="gd-selo" src="../jogo/arte/selo-3.svg" width="65" height="65" alt="">
       <progress class="reader-position" value="7" max="15" aria-label="Página 7 de 15"></progress>
     </header>
     <div id="page-content-page-mwybqnql-mu12okqd2" class="page-content">
+<section class="pr-explorador" id="planta-interativa" aria-labelledby="pr-titulo" tabindex="-1">
+  <div class="pr-titulo"><h2 id="pr-titulo">Por dentro da catedral</h2><a href="../index.html#jogar/3">Voltar ao caminho</a></div>
+  <p>Escolha um espaço na planta para descobrir como ele se conecta aos demais.</p>
+  <div class="pr-painel">
+    <div class="pr-barra"><span class="pr-tipo">Planta românica</span>
+      <div class="pr-tools" aria-label="Ampliação da planta" hidden>
+        <button type="button" data-zoom="menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
+        <button type="button" data-zoom="inicio" aria-label="Mostrar planta inteira" title="Mostrar planta inteira"><span data-escala>100%</span></button>
+        <button type="button" data-zoom="mais" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
+      </div>
+    </div>
+    <div class="pr-stage">
+      <svg class="pr-svg" viewBox="-24 -24 648 432" tabindex="0" aria-label="Planta vetorial navegável da Catedral de Santiago" role="group" aria-describedby="pr-ajuda">
+        <g data-orientacao transform="matrix(0 1 -1 0 600 0)">
+          <g class="pr-zonas"><path class="pr-area" data-area="nave" d="M169 221H215V497H169Z"/><path class="pr-area" data-area="lateral" d="M135 247H164V496H135ZM219 247H246V496H219Z"/><path class="pr-area" data-area="cruzeiro" d="M168 170H215V217H168Z"/><path class="pr-area" data-area="transepto" d="M15 149H164V243H15ZM219 149H371V243H219Z"/><path class="pr-area" data-area="girola" d="M140 143V101C141 58 162 39 191 39S242 62 243 101V143H219V100C219 77 207 67 191 67S164 80 164 100V143Z"/><path class="pr-area" data-area="abside" d="M168 146V101C168 82 176 71 191 71S215 82 215 101V146Z"/></g>
+          <image href="../jogo/planta/tracado.svg" width="384" height="600" aria-hidden="true" pointer-events="none"/>
+          <g class="pr-pins"><g class="pr-pin" data-lugar="nave" transform="translate(191 375)" role="button" tabindex="0" aria-label="Nave central"><title>Nave central</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">1</text></g><g class="pr-pin" data-lugar="lateral" transform="translate(151 318)" role="button" tabindex="0" aria-label="Naves laterais"><title>Naves laterais</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">2</text></g><g class="pr-pin" data-lugar="cruzeiro" transform="translate(191 194)" role="button" tabindex="0" aria-label="Cruzeiro"><title>Cruzeiro</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">3</text></g><g class="pr-pin" data-lugar="transepto" transform="translate(303 193)" role="button" tabindex="0" aria-label="Transepto"><title>Transepto</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">4</text></g><g class="pr-pin" data-lugar="girola" transform="translate(228 66)" role="button" tabindex="0" aria-label="Girola"><title>Girola</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">5</text></g><g class="pr-pin" data-lugar="abside" transform="translate(190 101)" role="button" tabindex="0" aria-label="Ábside"><title>Ábside</title><circle class="pr-hit" r="17"/><circle class="pr-dot" r="9.8"/><text data-upright="" class="pr-pin-label" text-anchor="middle" dy="0.34em">6</text></g></g>
+        </g>
+      </svg>
+    </div>
+    <p id="pr-ajuda" class="pr-ajuda" hidden>Amplie para ver os pilares. Com zoom, arraste a planta ou use as setas do teclado.</p>
+  </div>
+  <nav aria-label="Espaços da catedral" class="pr-chips"><a href="#ficha-nave" data-lugar="nave" class="pr-chip"><span>1</span>Nave central</a>
+<a href="#ficha-lateral" data-lugar="lateral" class="pr-chip"><span>2</span>Naves laterais</a>
+<a href="#ficha-cruzeiro" data-lugar="cruzeiro" class="pr-chip"><span>3</span>Cruzeiro</a>
+<a href="#ficha-transepto" data-lugar="transepto" class="pr-chip"><span>4</span>Transepto</a>
+<a href="#ficha-girola" data-lugar="girola" class="pr-chip"><span>5</span>Girola</a>
+<a href="#ficha-abside" data-lugar="abside" class="pr-chip"><span>6</span>Ábside</a></nav>
+  <div class="pr-fichas" aria-live="polite" aria-atomic="true"><article id="ficha-nave" class="pr-ficha" data-ficha="nave">
+      <div class="pr-ficha-copy"><h3>Nave central</h3><p>O eixo comprido da igreja liga a entrada ao cruzeiro. As fileiras de pilares separam a nave central das passagens laterais. Siga essas duas linhas no desenho até encontrar o braço transversal.</p></div>
+      <figure><img src="../content/resources/13.jfif" alt="Interior da nave central, com pilares dos dois lados" loading="lazy" width="280" height="170">
+      <figcaption>Miguel Hermoso Cuesta</figcaption></figure>
+    </article>
+<article id="ficha-lateral" class="pr-ficha" data-ficha="lateral">
+      <div class="pr-ficha-copy"><h3>Naves laterais</h3><p>Acompanhe as faixas estreitas dos dois lados da nave central. Elas permitem circular ao longo da igreja por fora do eixo principal.</p></div>
+      <figure><img src="../content/resources/15.jfif" alt="Passagem lateral da catedral, entre os pilares e a parede" loading="lazy" width="280" height="170">
+      <figcaption>D. Rovchak</figcaption></figure>
+    </article>
+<article id="ficha-cruzeiro" class="pr-ficha" data-ficha="cruzeiro">
+      <div class="pr-ficha-copy"><h3>Cruzeiro</h3><p>É o encontro entre a nave central e o transepto. Procure esse quadrado no centro da cruz. Ali se instala o grande incensário da catedral, o Botafumeiro, nas celebrações em que ele é utilizado.</p></div>
+      <figure><img src="../content/resources/66.jfif" alt="Interior da catedral na região de encontro das naves" loading="lazy" width="280" height="170">
+      <figcaption>Wikimedia Commons, conforme o acervo do curso</figcaption></figure>
+    </article>
+<article id="ficha-transepto" class="pr-ficha" data-ficha="transepto">
+      <div class="pr-ficha-copy"><h3>Transepto</h3><p>Este é o braço que atravessa a igreja de um lado ao outro. O cruzeiro fica no meio dele. Repare como as extremidades se projetam para fora do corpo principal e dão ao edifício a forma de cruz.</p></div>
+      <figure><img src="../content/resources/66.jfif" alt="Vista interna do braço transversal da catedral" loading="lazy" width="280" height="170">
+      <figcaption>Wikimedia Commons, conforme o acervo do curso</figcaption></figure>
+    </article>
+<article id="ficha-girola" class="pr-ficha" data-ficha="girola">
+      <div class="pr-ficha-copy"><h3>Girola</h3><p>A passagem curva contorna a capela principal por trás do altar-mor. Na planta, siga o arco que passa por fora da ábside e observe as pequenas capelas que se abrem ao longo dele.</p></div>
+      <figure><img src="../content/resources/14.jfif" alt="Um trecho da passagem que contorna o altar-mor" loading="lazy" width="280" height="170">
+      <figcaption>Románico Aragonés, conforme o acervo do curso</figcaption></figure>
+    </article>
+<article id="ficha-abside" class="pr-ficha" data-ficha="abside">
+      <div class="pr-ficha-copy"><h3>Ábside</h3><p>A ábside é a terminação da igreja, junto ao altar-mor. A cripta sob o altar guarda os restos atribuídos a São Tiago. No desenho, a girola contorna esse espaço.</p></div>
+      <figure><img src="../content/resources/Camino de Santiago.jfif" alt="Vista da região do altar-mor da catedral" loading="lazy" width="280" height="170">
+      <figcaption>Autor desconhecido, conforme o acervo do curso</figcaption></figure>
+    </article></div>
+  <details class="pr-fonte"><summary>Sobre o traçado e as imagens</summary>
+    <p>A planta interpretativa foi vetorizada a partir do desenho sem legendas do acervo de Gabriela Araújo de Ávila. A planta anotada usada na atividade original traz a indicação <cite>Historia del Arte: Temas, imágenes y comentarios</cite>. A seleção colorida delimita cada espaço de forma aproximada. <a href="../content/resources/70572a0bbd7398fd12210fa9d879e1d5.jpg">Ver o desenho de origem</a>.</p>
+    <p>As fotografias pertencem ao acervo didático e trazem os créditos registrados no curso. A informação sobre o Botafumeiro vem da <a href="https://catedraldesantiago.es/catedral/">Catedral de Santiago</a>.</p>
+  </details>
+</section>
+<h2 class="pr-original-titulo">Galeria da planta original</h2>
 <article id="block-mwy86bwu-9yh64xw2s" class="box">
 
 <div class="box-content">
@@ -72,6 +141,7 @@
 </div>
     <nav class="nav-buttons" aria-label="Navegar pelas páginas"><a class="nav-button nav-button-left" href="mapa.html"><span class="reader-page-arrow" aria-hidden="true">←</span><span class="reader-page-link"><small>Anterior</small><strong>Mapa da Catedral</strong></span></a>
 <a class="nav-button nav-button-right" href="a-catedral-quer-falar-com-voce.html"><span class="reader-page-arrow" aria-hidden="true">→</span><span class="reader-page-link"><small>Próxima página</small><strong>A Catedral quer falar com você!</strong></span></a></nav>
+    <p class="gd-retorno"><a href="../index.html#jogar/3"><svg class="gd-mapa" aria-hidden="true" focusable="false"><use href="../jogo/sigilos.svg#mapa"></use></svg>Voltar à jornada</a></p>
   </main>
 </div>
 <footer id="siteFooter" class="reader-footer">
