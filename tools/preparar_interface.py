@@ -29,7 +29,7 @@ def main(check):
     digest = hashlib.sha256()
     for path in assets:
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
-        if path.suffix in {".js", ".css", ".svg", ".html", ".json", ".webmanifest", ".txt", ".md"}:
+        if path.suffix in {".js", ".css", ".svg", ".html", ".json", ".webmanifest", ".txt", ".md", ".py"}:
             digest.update(clean(text_at(path)).encode())
         else:
             digest.update(path.read_bytes())
