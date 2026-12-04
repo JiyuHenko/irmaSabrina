@@ -605,6 +605,7 @@ var $eXePuzzle = {
                 'pzlMainContainer-' + instance
             );
             const clock = setInterval(() => {
+                if (window.CompostelaMissao?.pausada) return;
                 const $content = $('#node-content');
                 if (
                     !container?.isConnected ||
@@ -861,6 +862,7 @@ var $eXePuzzle = {
             'pzlMainContainer-' + instance
         );
         const counterClock = setInterval(() => {
+            if (window.CompostelaMissao?.pausada) return;
             const $content = $('#node-content');
             if (
                 !container?.isConnected ||
@@ -878,7 +880,8 @@ var $eXePuzzle = {
                     opacity: '1',
                     display: 'none',
                 });
-                setTimeout(function () {
+                const agendar = window.CompostelaMissao?.agendar || setTimeout;
+                agendar(function () {
                     $eXePuzzle.showCompletedWindows(instance);
                 }, 300);
             }

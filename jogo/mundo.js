@@ -104,10 +104,12 @@ function peregrino() {
     return {grupo, personalizar(a={}) {
         capa.color.set(corValida(a.capa,tons.capa)); pele.color.set(corValida(a.pele,tons.pele));
         capuz.visible=a.chapeu==="capuz";chapeu.visible=!capuz.visible && a.chapeu!=="livre";
-    }, animar(fase, ativo) {
-        pernas[0].rotation.x=ativo ? Math.sin(fase)*.53:0;
-        pernas[1].rotation.x=-pernas[0].rotation.x;
-        corpo.position.y=ativo?Math.abs(Math.sin(fase))*.055:0;
+    }, animar(fase, ativo, salto) {
+        const passada=ativo ? Math.sin(fase)*.53 : 0;
+        pernas[0].rotation.x=passada-.28*salto;
+        pernas[1].rotation.x=-passada-.16*salto;
+        corpo.position.y=(ativo?Math.abs(Math.sin(fase))*.055:0)+.73*salto;
+        sombra.scale.set(1-.30*salto,1,.76*(1-.30*salto));
     }};
 }
 
@@ -312,11 +314,11 @@ export async function criarMundo(container, {etapa=0, aparencia={}, onSelecionar
             });
             if(indice==="porta")botaoPorta.setAttribute("aria-current","location");else botaoPorta.removeAttribute("aria-current");
         },
-        aoMover(p,angulo,andando,delta){
+        aoMover(p,angulo,andando,delta,salto=0){
             fase+=delta*13;
             visitante.grupo.position.set(p.x,alturaDoPiso(p.x,p.y),p.y);
             visitante.grupo.rotation.y=angulo;
-            visitante.animar(fase,andando);
+            visitante.animar(fase,andando,salto);
             if(zoom>1)enquadrar();
             desenhar();
         }});

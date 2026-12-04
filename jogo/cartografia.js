@@ -68,7 +68,8 @@ export function criarCarta(container, {etapa=0, aparencia, onSelecionar=()=>{}, 
     portal.addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault();atePorta();}});
     mapa.append(portal);
     const viajante=elemento("g",{"aria-hidden":"true",class:"viajante-no-mapa"});
-    mapa.append(viajante); container.replaceChildren(mapa);
+    const sombra=elemento("ellipse",{rx:9,ry:3,fill:"#302437",opacity:".4","pointer-events":"none","aria-hidden":"true"});
+    mapa.append(sombra,viajante); container.replaceChildren(mapa);
     function personalizar(a){
         const figura=criarAvatar(a);
         Object.entries({x:-18,y:-48,width:36,height:50}).forEach(([k,v])=>figura.setAttribute(k,v));
@@ -85,10 +86,11 @@ export function criarCarta(container, {etapa=0, aparencia, onSelecionar=()=>{}, 
             });
             if(i==="porta")portal.setAttribute("aria-current","location");else portal.removeAttribute("aria-current");
         },
-        aoMover(p,angulo,andando,delta){
+        aoMover(p,angulo,andando,delta,salto=0){
             fase+=delta*12;
             if(andando&&Math.abs(Math.sin(angulo))>.1)esquerda=Math.sin(angulo)<0;
-            const y=p.y-(andando?Math.abs(Math.sin(fase))*2:0);
+            const y=p.y-(andando?Math.abs(Math.sin(fase))*2:0)-18*salto;
+            sombra.setAttribute("transform",`translate(${p.x} ${p.y}) scale(${1-.42*salto})`);
             viajante.setAttribute("transform","translate("+p.x+" "+y+") scale("+(esquerda?-1:1)+" 1)");
         }});
     const observer=new ResizeObserver(()=>guia.informarPerto());

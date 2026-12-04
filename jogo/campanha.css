@@ -1,0 +1,43 @@
+.cabecalho-mapa { gap:.65rem; }
+.cabecalho-mapa > div:first-child { margin-right:auto; }
+#abrir-pausa { gap:.4rem; min-height:42px; }
+#abrir-pausa span { font-family:Georgia,serif; font-weight:700; color:var(--ouro); }
+.passos-fase { display:flex; gap:.45rem; flex-wrap:wrap; list-style:none; margin:0 0 .5rem; padding:0; font-size:.73rem; color:#d2c6d0; }
+.passos-fase li { display:flex; align-items:center; gap:.25rem; }
+.passos-fase li::before { content:"◇"; color:#c3a77e; font-size:.85rem; }
+.passos-fase .feito::before { content:"◆"; color:#efcd86; }
+.trilheiro button.fechado img { filter:grayscale(.85); opacity:.64; }
+#iniciar-fase:disabled { background:#332b36; color:#d4c5cd; border-color:#73606c; cursor:default; }
+.ficha-etapa .passos-fase, .ficha-etapa #iniciar-fase { grid-column:1/-1; }
+.caderno-acoes { display:flex; align-items:center; gap:.35rem; }
+#caderno-pausa { min-width:38px; padding:.25rem; font-weight:700; }
+body:not(.em-jogo) #caderno-pausa { display:none; }
+.pausa { width:min(395px,92vw); text-align:center; padding:clamp(1.2rem,4vw,2rem); overflow-y:auto; }
+.pausa[open] { display:grid; gap:.78rem; }
+.pausa img,.pausa .rubrica { justify-self:center; margin:0; }
+.pausa h2 { margin:0 0 .15rem; }
+.opcao-pausa,.volume-pausa { display:flex; align-items:center; gap:.5rem; text-align:left; color:var(--marfim); }
+.pausa input { accent-color:#e2bc7f; }
+.volume-pausa { justify-content:space-between; }
+.volume-pausa output { color:var(--ouro); font-variant-numeric:tabular-nums; }
+#pausa-volume { width:100%; margin:0; }
+.na-travessia .modos,.na-travessia #modo-status,.na-travessia .vestigio,.na-travessia #iniciar-fase,.na-travessia #etapa-extra { display:none; }
+#mundo-travessia { position:absolute; inset:0; background:#1c2032; }
+.tr-palco { display:block; width:100%; height:100%; }
+.tr-aviso { position:absolute; top:.65rem; left:.8rem; max-width:calc(100% - 1.6rem); margin:0; padding:.28rem .65rem;
+  color:#f5e4c7; font:500 .78rem/1.4 var(--prosa); background:#1d1b2bd9; border-inline-start:2px solid #cead7c; pointer-events:none; }
+.na-travessia .quadro-mapa { min-height:clamp(335px,45vh,480px); }
+.na-travessia .mesa-mapa { align-self:start; }
+.na-travessia .ficha-etapa { justify-content:center; }
+.na-travessia .ficha-etapa #entrar-etapa,.na-travessia .ficha-etapa #desafio { display:none; }
+.caderno-topo .rubrica { line-height:1.2; }
+@media(max-width:700px){
+ .cabecalho-mapa { flex-wrap:wrap; }
+ .cabecalho-mapa>div:first-child { flex:1 1 11rem; }
+ .cabecalho-mapa [data-personalizar],#abrir-pausa { min-height:36px; padding:.35rem .55rem; }
+ .na-travessia .quadro-mapa { min-height:clamp(270px,46vh,405px); }
+ #pular-campo { display:none; }
+ .tr-aviso { top:.38rem; left:.4rem; font-size:.72rem; }
+}
+@media(max-width:380px){.caderno-acoes{gap:.15rem;}#caderno-pausa{min-width:28px;}.caderno-topo{gap:.3rem;}}
+@media(max-height:530px) and (orientation:landscape){.na-travessia .quadro-mapa{min-height:200px;max-height:65svh;} .pausa[open]{gap:.4rem;}.pausa img{display:none;}}

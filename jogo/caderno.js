@@ -1,7 +1,7 @@
 import {missoes, paginas} from "./missoes.js";
 
 // As atividades conservam o próprio tabuleiro enquanto o viajante consulta o texto ou volta ao mapa.
-export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar}) {
+export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo}) {
     const painel = document.getElementById("caderno");
     const abas = document.getElementById("caderno-abas");
     const area = document.getElementById("caderno-paginas");
@@ -11,11 +11,18 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
     const interativas = new Set(missoes.map(m => m.pagina).filter(Boolean));
     interativas.add("planta"); interativas.add("mapa");
     let paginaAtual, grupo, origemFoco, depoisDeVoltar;
+    let pausado = false;
+
+    function sincronizarQuadro(slug,frame) {
+        frame.contentWindow?.postMessage({tipo:"compostela:relogio", pausado:pausado || !painel.open || paginaAtual !== slug},location.origin);
+    }
+    function sincronizar() { quadros.forEach((frame,slug) => sincronizarQuadro(slug,frame)); }
+    function pausar(valor) { pausado = Boolean(valor); sincronizar(); }
 
     function atualizar() {
         if (grupo === undefined) return;
         const missao = missoes[grupo], liberado = !!missao && podeResponder(grupo);
-        mensagem.textContent = !missao ? "" : liberado ? "Missão concluída. A pergunta do selo está liberada." : missao.objetivo;
+        mensagem.textContent = !missao ? "" : liberado ? "Missão concluída. A pergunta do selo está liberada." : objetivo?.(grupo) || missao.objetivo;
         premio.hidden = !liberado;
         document.getElementById("caderno-porta").hidden = grupo !== 2 || liberado || dentroDaCatedral();
         document.getElementById("caderno-rodape").hidden = !missao;
@@ -55,10 +62,10 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
             frame.src = "html/"+slug+".html?expedicao=1";
             quadros.set(slug,frame); area.append(frame);
         }
-        atualizar();
+        atualizar(); sincronizar();
         return true;
     }
-    function fecharPelaRota() { if (painel.open) painel.close(); }
+    function fecharPelaRota() { if (painel.open) { painel.close(); sincronizar(); } }
     function fechar(depois) {
         if (!painel.open) return;
         fecharPelaRota();
@@ -94,13 +101,16 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
         try {
             if (frame.contentWindow.location.pathname !== new URL(frame.src).pathname) return;
         } catch { return; }
-        if (e.data.tipo === "compostela:missao" && e.data.pagina === slug) {
+        if (e.data.tipo === "compostela:pronto") {
+            sincronizarQuadro(slug,frame);
+        } else if (e.data.tipo === "compostela:missao" && e.data.pagina === slug) {
             const i = missoes.findIndex(m => m.pagina === slug);
             if (i >= 0) { aoConcluir(i); atualizar(); }
-        } else if (painel.open && slug === paginaAtual) {
+        } else if (!pausado && painel.open && slug === paginaAtual) {
+            if (e.data.tipo === "compostela:pausar") aoPausar?.();
             if (e.data.tipo === "compostela:voltar") fechar();
             if (e.data.tipo === "compostela:pagina" && typeof e.data.pagina === "string") abrir(e.data.pagina);
         }
     });
-    return {abrir, fecharPelaRota, restaurar, atualizar};
+    return {abrir, fecharPelaRota, restaurar, atualizar, pausar};
 }

@@ -1,0 +1,49 @@
+#analogico, #acoes-toque, .alternativa-direcional { display:none; }
+#area-exploravel { isolation:isolate; }
+
+/* O mapa recebe gestos do jogo. Fora dele, a página mantém a rolagem nativa. */
+@media (any-pointer:coarse), (max-width:760px) {
+    #area-exploravel { touch-action:none; }
+    #analogico {
+        position:absolute; z-index:4; left:41px; bottom:10px;
+        display:grid; place-items:center; width:63px; height:63px;
+        transform:translateX(-50%); pointer-events:none; border-radius:50%;
+        border:1px solid #f2d19e8f; box-shadow:inset 0 0 0 3px #241b29a6;
+        background:radial-gradient(circle at center,#34293821 0 47%,#221b288f 48% 100%);
+        opacity:.65;
+    }
+    #analogico i {
+        width:26px; height:26px; border:1px solid #e7c895; border-radius:50%;
+        background:radial-gradient(circle at 35% 26%,#a08573dd,#493848db 75%);
+        box-shadow:0 1px 4px #130d17a6;
+    }
+    #analogico.ativo {
+        width:76px; height:76px; opacity:1; bottom:auto;
+        left:var(--origem-x); top:var(--origem-y); transform:translate(-50%,-50%);
+    }
+    #analogico.ativo i { transform:translate(var(--polegar-x),var(--polegar-y)); }
+    #acoes-toque {
+        position:absolute; inset:auto .55rem .55rem auto; z-index:5;
+        display:flex; align-items:flex-end; gap:.4rem; pointer-events:none;
+    }
+    #acoes-toque button {
+        box-sizing:border-box; display:grid; align-content:center; justify-items:center;
+        min-width:3.2rem; min-height:3.2rem; padding:.3rem .5rem; gap:.1rem;
+        color:#fff0cc; background:#292333bd; border:1px solid #e4c391ab;
+        border-radius:1.65rem; box-shadow:inset 0 0 0 2px #27213085,0 2px 6px #110d1b70;
+        font:650 .78rem/1.1 var(--prosa,system-ui); text-shadow:0 1px 2px #191223;
+        pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;
+    }
+    #acoes-toque button:disabled { opacity:.48; }
+    #acoes-toque .pressionado {
+        background:#e2bb8fe8; border-color:#ffe3b4; color:#2f2434;
+        text-shadow:none; transform:translateY(1px);
+    }
+    #acoes-toque button:focus-visible {
+        outline:2px solid #f8dda9; outline-offset:2px;
+    }
+    #acoes-toque svg { width:1.1rem; height:1.1rem; pointer-events:none; }
+    .alternativa-direcional { display:block; flex-shrink:0; }
+    .alternativa-direcional summary { padding:.35rem .1rem; color:var(--ouro); font-size:.85rem; cursor:pointer; }
+    .alternativa-direcional[open] #direcional { margin-top:.35rem; }
+}

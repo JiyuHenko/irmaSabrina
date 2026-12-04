@@ -1,4 +1,5 @@
 import { locais, porta, transitavel, vizinhanca, rotaEntre } from "./geometria.js";
+import { criarSalto } from "../caminhada.js";
 
 const ns = "http://www.w3.org/2000/svg";
 const planta = new URL("../planta/tracado.svg", import.meta.url).href;
@@ -99,6 +100,8 @@ export function criarInterior(container, {
         && transitavel(posicaoLivre.x,posicaoLivre.y);
     let p = restauravel ? {...posicaoLivre} : {...porta};
     let frame = 0, ultimo = 0, dx = 0, dy = 0, rota = [], meta = null, amplitude = 0;
+    let suspenso = false, alturaDaFigura = 0;
+    const pulo = criarSalto();
     let perto, chavePerto = "_", vertical = false, ampliada = false, unidade = 1;
     let aberta = -1, versaoFicha = 0, origemFoco = null, removida = false;
     let largura = 1, altura = 1;
@@ -129,7 +132,8 @@ export function criarInterior(container, {
             btn.style.left = x+"px"; btn.style.top = y+"px";
         });
     }
-    function desenhar(salto=0) {
+    function desenhar(salto=alturaDaFigura) {
+        alturaDaFigura = salto;
         if (ampliada) posicionarCamera();
         const q = projeto(p);
         const tamanho = Math.max(.7,Math.min(1.75,unidade));
@@ -152,8 +156,19 @@ export function criarInterior(container, {
     }
     function parar() {
         cancelAnimationFrame(frame); frame = 0;
-        dx = 0; dy = 0; rota = []; meta = null;
-        if (!removida) desenhar();
+        dx = 0; dy = 0; rota = []; meta = null; pulo.pousar();
+        if (!removida) desenhar(0);
+    }
+    function suspender() {
+        if (removida || suspenso) return;
+        suspenso = true; pulo.suspender(ultimo);
+        cancelAnimationFrame(frame); frame = 0; dx = dy = 0;
+    }
+    function retomar() {
+        if (removida || !suspenso) return;
+        suspenso = false; pulo.retomar();
+        if (meta !== null || pulo.ativo) iniciarFrame();
+        else desenhar(0);
     }
     function focarMapa() {
         if (removida || document.querySelector("dialog[open]")) return;
@@ -200,7 +215,7 @@ export function criarInterior(container, {
     }
     function andar(agora) {
         frame = 0;
-        if (removida || ficha.open) return;
+        if (removida || suspenso || ficha.open) return;
         const dt = Math.max(0,Math.min((agora-ultimo)/1000,.045));
         ultimo = agora;
         if (meta !== null) {
@@ -211,29 +226,40 @@ export function criarInterior(container, {
                 else { p.x += restante*x/d; p.y += restante*y/d; restante = 0; }
             }
             if (!rota.length) { concluir(); return; }
-        } else {
-            if (!dx && !dy) return;
+        } else if (dx || dy) {
             const sx = (vertical ? dx : dy)*94*dt, sy = (vertical ? dy : -dx)*94*dt;
             if (transitavel(p.x+sx,p.y+sy)) { p.x+=sx; p.y+=sy; }
             else if (transitavel(p.x+sx,p.y)) p.x+=sx;
             else if (transitavel(p.x,p.y+sy)) p.y+=sy;
         }
         amplitude += dt*11;
-        desenhar(reduzido.matches ? 0 : Math.abs(Math.sin(amplitude))*.95);
-        frame = requestAnimationFrame(andar);
+        const balanco = (dx || dy || meta !== null) && !reduzido.matches ? Math.abs(Math.sin(amplitude))*.95 : 0;
+        desenhar(balanco + pulo.altura(agora)*(reduzido.matches ? 3.5 : 15));
+        if (dx || dy || meta !== null || pulo.ativo) frame = requestAnimationFrame(andar);
     }
     function iniciarFrame() {
-        if (!frame) { ultimo = performance.now(); frame = requestAnimationFrame(andar); }
+        if (!suspenso && !frame) { ultimo = performance.now(); frame = requestAnimationFrame(andar); }
+    }
+    function pular() {
+        if (removida || suspenso || ficha.open || !pulo.iniciar()) return false;
+        iniciarFrame();
+        return true;
     }
     function direcao(x,y) {
-        if (removida || ficha.open || !Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (removida || suspenso || ficha.open || !Number.isFinite(x) || !Number.isFinite(y)) return;
         const d = Math.hypot(x,y);
-        if (!d) { if (dx || dy) parar(); return; }
+        if (!d) {
+            if (dx || dy) {
+                dx = 0; dy = 0;
+                if (!pulo.ativo) parar();
+            }
+            return;
+        }
         meta = null; rota = [];
         dx = x/Math.max(1,d); dy = y/Math.max(1,d); iniciarFrame();
     }
     function caminharA(indice, foco) {
-        if (removida || ficha.open || (indice !== -1 && !locais[indice])) return;
+        if (removida || suspenso || ficha.open || (indice !== -1 && !locais[indice])) return;
         parar(); origemFoco = foco || document.activeElement;
         const destino = indice === -1 ? porta : locais[indice];
         const caminho = rotaEntre(p,destino);
@@ -276,14 +302,15 @@ export function criarInterior(container, {
         ajustar();
     });
     const observador = new ResizeObserver(ajustar); observador.observe(vista);
-    function visibilidade() { if (document.hidden) parar(); }
-    window.addEventListener("blur",parar); document.addEventListener("visibilitychange",visibilidade);
+    function perdeuFoco() { if (!suspenso) parar(); }
+    function visibilidade() { if (document.hidden) perdeuFoco(); }
+    window.addEventListener("blur",perdeuFoco); document.addEventListener("visibilitychange",visibilidade);
     personalizar(aparencia); ajustar(); avisarPerto();
-    return { direcao, parar, interagir, personalizar, obterPosicao:() => ({x:p.x,y:p.y}),
+    return { direcao, pular, parar, suspender, retomar, interagir, personalizar, obterPosicao:() => ({x:p.x,y:p.y}),
         irPara:i => caminharA(i), irSaida:() => caminharA(-1),
         destruir() {
             removida = true; versaoFicha++; parar(); observador.disconnect();
-            window.removeEventListener("blur",parar); document.removeEventListener("visibilitychange",visibilidade);
+            window.removeEventListener("blur",perdeuFoco); document.removeEventListener("visibilitychange",visibilidade);
             if (ficha.open) { ficha.close(); onFicha(false); }
             raiz.remove();
         }

@@ -1106,6 +1106,7 @@ var $adaptativequiz = {
     },
 
     tick: function (id) {
+        if (window.CompostelaMissao?.pausada) return;
         const opts = this.options[id];
         if (!opts) return;
         const $node = $('#adaptativeQuizMainContainer-' + id);
@@ -1383,7 +1384,8 @@ var $adaptativequiz = {
             // With solutions shown, wait the configured time; otherwise keep the
             // correct/incorrect message on screen for a couple of seconds.
             const delay = opts.showSolution ? (opts.timeShowSolution || 3) * 1000 : 2000;
-            setTimeout(() => {
+            const agendar = window.CompostelaMissao?.agendar || setTimeout;
+            agendar(() => {
                 if (!opts.gameOver) this.nextQuestion(id);
             }, delay);
         }

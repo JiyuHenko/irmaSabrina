@@ -1,12 +1,15 @@
 import { etapas, mantos, peles, chapeus } from "./etapas.js";
-import { missoes } from "./missoes.js";
+import { missoes, paginas } from "./missoes.js";
 import { criarExploracao } from "./exploracao.js";
 import { criarCaderno } from "./caderno.js";
+import { criarNarrativa } from "./narrativa.js";
+import { criarTrilha } from "./trilha.js";
+import { travessias } from "./travessia.js";
 
 const el = id => document.getElementById(id);
 const chave = "expedicao-compostela:jornada:v1";
 const aparenciaInicial = {nome:"", capa:mantos[0][1], pele:peles[1][1], chapeu:"viajante"};
-const memoriaInicial = {iniciou:false, etapa:0, selos:[], aparencia:aparenciaInicial, som:false, modo:"3D"};
+const memoriaInicial = {iniciou:false, etapa:0, selos:[], aparencia:aparenciaInicial, som:true, modo:"3D"};
 function etapaValida(i) { return Number.isInteger(i) && i >= 0 && i < etapas.length; }
 function normalizar(v) {
     const a = v?.aparencia || {};
@@ -22,7 +25,12 @@ function normalizar(v) {
     return {
         iniciou:v?.iniciou === true, etapa:etapaValida(v?.etapa) ? v.etapa : 0,
         selos, missoes:indices([...selos,...indices(v?.missoes)]), visitas:indices(v?.visitas), posicoes,
-        som:v?.som === true, modo:v?.modo === "2D" ? "2D" : "3D", local:v?.local === "interior" ? "interior" : "exterior",
+        travessias:indices([...selos,...indices(v?.travessias ?? v?.missoes)]), marcos:indices(v?.marcos),
+        faseEmCurso:etapaValida(v?.faseEmCurso) ? v.faseEmCurso : null,bandeiraAtual:v?.bandeiraAtual===true,
+        paginaSalva:paginas.some(lista=>lista.some(([slug])=>slug===v?.paginaSalva)) ? v.paginaSalva : null,
+        prologo:v?.prologo === true || v?.iniciou === true, saltoAssistido:v?.saltoAssistido === true,
+        som:v?.som !== false, volume:Number.isFinite(v?.volume) ? Math.min(1,Math.max(0,v.volume)) : .55,
+        modo:v?.modo === "2D" ? "2D" : "3D", local:v?.local === "interior" ? "interior" : "exterior",
         aparencia:{nome:typeof a.nome === "string" ? a.nome.slice(0,22).trim() : "",
             capa:opcao(a.capa,mantos,aparenciaInicial.capa), pele:opcao(a.pele,peles,aparenciaInicial.pele),
             chapeu:opcao(a.chapeu,chapeus,aparenciaInicial.chapeu)}
@@ -36,14 +44,22 @@ let estado = ler();
 function gravar(mudanca) {
     const antes = ler();
     const proximo = {...estado,...mudanca};
-    for (const campo of ["selos","missoes","visitas"]) proximo[campo] = [...antes[campo],...estado[campo],...(mudanca[campo] || [])];
+    for (const campo of ["selos","missoes","visitas","travessias","marcos"]) proximo[campo] = [...antes[campo],...estado[campo],...(mudanca[campo] || [])];
     estado = normalizar(proximo);
     try { localStorage.setItem(chave, JSON.stringify(estado)); }
     catch { /* O jogo continua em memória quando o navegador desativa armazenamento. */ }
 }
+const trilha=criarTrilha();
+function atualizarSom() {
+    trilha.definir({ativa:estado.som,pausada:el("pausa").open,volume:estado.volume});
+    el("pausa-som").checked=estado.som; el("ajuda-salto").checked=estado.saltoAssistido;
+    el("pausa-volume").value=Math.round(estado.volume*100);el("volume-atual").value=el("pausa-volume").value+"%";
+}
+// O navegador autoriza a trilha quando o jogador dá o primeiro comando.
+for(const evento of ["click","keydown"]) document.addEventListener(evento,()=>trilha.despertar(),{once:true,capture:true});
 let audio;
 function tocar(notas) {
-    if (!estado.som) return;
+    if (!estado.som || !estado.volume || el("pausa").open) return;
     try {
         audio ||= new AudioContext();
         audio.resume().catch(() => {});
@@ -52,7 +68,7 @@ function tocar(notas) {
             const tempo = audio.currentTime + i * .13;
             oscilador.type = "sine"; oscilador.frequency.value = hz;
             ganho.gain.setValueAtTime(.001,tempo);
-            ganho.gain.exponentialRampToValueAtTime(.085, tempo+.025);
+            ganho.gain.exponentialRampToValueAtTime(Math.max(.001,.085*estado.volume), tempo+.025);
             ganho.gain.exponentialRampToValueAtTime(.001, tempo+.48);
             oscilador.connect(ganho).connect(audio.destination);
             oscilador.start(tempo); oscilador.stop(tempo+.5);
@@ -78,12 +94,12 @@ function atualizarPassaporte() {
         btn.classList.toggle("conquistado", tem);
         btn.setAttribute("aria-label", `${etapas[i].selo}, ${tem ? "conquistado" : "por conquistar"}. Ver etapa.`);
     }
-    el("iniciar").querySelector("span").textContent = estado.iniciou ? "Continuar jornada" : "Começar jornada";
+    el("iniciar").querySelector("span").textContent = estado.iniciou ? "Continuar jogo" : "Iniciar jogo";
     el("nome-viajante").textContent = estado.aparencia.nome || "Meu viajante";
     const som = el("alternar-som");
     som.setAttribute("aria-pressed", String(estado.som));
     som.title = estado.som ? "Silenciar som" : "Ativar som";
-    som.setAttribute("aria-label", som.title);
+    som.setAttribute("aria-label", som.title); atualizarSom();
     som.querySelector("use").setAttribute("href", "jogo/sigilos.svg#" + (estado.som ? "som" : "mudo"));
 }
 let focoAnterior;
@@ -92,7 +108,7 @@ function abrir(dialogo) {
     focoAnterior = document.activeElement;
     dialogo.showModal();
 }
-document.querySelectorAll("dialog:not(#caderno)").forEach(dialogo => {
+document.querySelectorAll("dialog:not(#caderno):not(#pausa)").forEach(dialogo => {
     dialogo.querySelectorAll("[data-fechar]").forEach(btn => btn.addEventListener("click", () => dialogo.close()));
     dialogo.addEventListener("click", e => {
         if (e.target !== dialogo) return;
@@ -142,33 +158,45 @@ const botoesEtapa = etapas.map((etapa,i) => {
     btn.type = "button"; btn.dataset.etapa = i;
     img.src = seloUrl(i); img.width = 38; img.height = 38; img.alt = "";
     const texto = document.createElement("span"), num = document.createElement("small"), nome = document.createElement("strong");
-    num.textContent = "Etapa "+String(i+1).padStart(2,"0"); nome.textContent = etapa.nome;
+    num.textContent = "Fase "+String(i+1).padStart(2,"0"); nome.textContent = etapa.nome;
     texto.append(num,nome); btn.append(img,texto); li.append(btn); el("lista-etapas").append(li);
     btn.addEventListener("click", () => mover(i)); return btn;
 });
 let atual = estado.etapa, naJornada = false;
-function liberada(i) { return estado.missoes.includes(i); }
+function proximaFase(){return etapas.findIndex((_,i)=>!estado.selos.includes(i));}
+function faseAcessivel(i){return estado.selos.includes(i)||i===proximaFase()||(estado.missoes.includes(i)&&estado.travessias.includes(i));}
+function liberada(i) { return faseAcessivel(i)&&estado.travessias.includes(i)&&estado.missoes.includes(i); }
 function ficha(i) {
     const e = etapas[i], missao = missoes[i], concluida = estado.selos.includes(i);
-    el("etapa-numero").textContent = `Etapa ${String(i+1).padStart(2,"0")} de 06`;
+    el("etapa-numero").textContent = `Fase ${String(i+1).padStart(2,"0")} de 06`;
     el("etapa-selo").src = seloUrl(i); el("etapa-nome").textContent = e.nome; el("etapa-resumo").textContent = e.resumo;
     el("documento-etapa").src = `theme/atlas/etapa-${i+1}.webp`; el("documento-etapa").alt = e.documento;
     el("entrar-etapa").href = "html/"+e.pagina+".html";
     el("etapa-extra").href = "html/"+e.extra[1]+".html"+(e.extra[2] ? "#"+e.extra[2] : "");
     el("etapa-extra").textContent = missao.acao;
-    el("etapa-extra").hidden = i === 2 && exploracao.dentro;
+    const achado=estado.travessias.includes(i), disponivel=faseAcessivel(i);
+    el("iniciar-fase").textContent = achado ? "Rejogar travessia" : "Jogar · "+travessias[i].nome;
+    el("iniciar-fase").disabled = !disponivel;
+    el("iniciar-fase").classList.toggle("ouro",!achado);el("iniciar-fase").classList.toggle("vidro",achado);
+    el("etapa-extra").hidden = !achado || (i === 2 && exploracao.dentro);
+    const passos=[achado,estado.missoes.includes(i),concluida];
+    document.querySelectorAll(".passos-fase li").forEach((p,j)=>{p.classList.toggle("feito",passos[j]);});
     const progresso = i === 2 && !liberada(i) ? ` ${estado.visitas.length}/6 visitados.` : "";
-    el("objetivo-missao").textContent = liberada(i) ? (concluida ? "Selo conquistado no passaporte." : "Missão concluída. Responda à pergunta para ganhar o selo.") : missao.objetivo + progresso;
+    el("objetivo-missao").textContent = !disponivel ? "Conquiste o selo da fase "+(proximaFase()+1)+" para avançar na campanha." :
+        !achado ? "Alcance o relicário para encontrar "+travessias[i].objeto.toLowerCase()+"." :
+        liberada(i) ? (concluida ? "Selo conquistado no passaporte." : "Missão concluída. Responda à pergunta para ganhar o selo.") : missao.objetivo + progresso;
     el("objetivo-missao").parentElement.classList.toggle("concluida",liberada(i));
     el("desafio").disabled = !liberada(i);
     el("desafio").querySelector("span").textContent = concluida ? "Rever pergunta" : liberada(i) ? "Responder ao selo" : "Pergunta bloqueada";
     botoesEtapa.forEach((btn,j) => {
         if (j === i) btn.setAttribute("aria-current","step"); else btn.removeAttribute("aria-current");
         btn.classList.toggle("obtido",estado.selos.includes(j));
+        btn.classList.toggle("fechado",!faseAcessivel(j));
+        btn.querySelector("small").textContent = "Fase "+String(j+1).padStart(2,"0")+(faseAcessivel(j) ? "" : " · Bloqueada");
     });
 }
 function concluirMissao(i) {
-    if (!etapaValida(i) || liberada(i)) return;
+    if (!etapaValida(i) || estado.missoes.includes(i)) return;
     gravar({missoes:[i]}); ficha(atual); tocar([293.66,369.99]);
 }
 function visita(i) {
@@ -176,6 +204,10 @@ function visita(i) {
     gravar({visitas:[i]});
     if (estado.visitas.length === 6) concluirMissao(2);
     ficha(atual); caderno.atualizar();
+}
+function aoAchado(i){
+    gravar({travessias:[i]}); ficha(i);exploracao.atualizar();tocar([293.66,392,493.88]);
+    caderno.abrir(etapas[i].pagina);
 }
 function selecionar(i,dentro) {
     atual = i; if (estado.etapa !== i) gravar({etapa:i});
@@ -196,12 +228,22 @@ function sairDaCatedral() {
     }
 }
 const exploracao = criarExploracao({memoria:() => estado, gravar, criarAvatar:svgViajante, aoSelecionar:selecionar, aoVisitar:visita,
-    aoResponder:abrirDesafio,
+    aoResponder:abrirDesafio, aoAchado, podeJogar:faseAcessivel,
     abrirPagina:slug => caderno.abrir(slug), entrar:entrarNaCatedral, sair:sairDaCatedral, aoChegar:() => tocar([293.66,392])});
 const caderno = criarCaderno({aoConcluir:concluirMissao, podeResponder:liberada, aoResponder:abrirDesafio,
+    aoPausar:abrirPausa,
+    objetivo:i=>{
+        if(!faseAcessivel(i))return "Você pode explorar este caderno. O selo fica disponível quando chegar a esta fase da campanha.";
+        if(!estado.travessias.includes(i))return "Para conquistar o selo, encontre o objeto na travessia desta fase. "+(estado.missoes.includes(i) ? "A missão do caderno já está concluída." : missoes[i].objetivo);
+        return "Objeto encontrado · "+travessias[i].objeto+". "+missoes[i].objetivo;
+    },
     dentroDaCatedral:() => exploracao.dentro,
     aoIrParaPorta:() => { if (!exploracao.dentro) exploracao.rumoPorta(); },
-    aoAbrir:() => { if (naJornada) exploracao.interromper(); }, aoFechar:() => ficha(atual)});
+    aoAbrir:() => { if (naJornada) exploracao.interromper(); trilha.cena("caderno"); }, aoFechar:() => {ficha(atual);trilha.cena("mapa");}});
+el("iniciar-fase").addEventListener("click",()=>{
+    if(!faseAcessivel(atual))return;
+    if(exploracao.dentro)exploracao.jogarFase(atual);else exploracao.irPara(atual,"travessia");
+});
 function mover(i) {
     if (!etapaValida(i) || !naJornada) return;
     if (exploracao.dentro) {
@@ -221,7 +263,7 @@ function linkCaderno(link,slug) {
         e.preventDefault(); caderno.abrir(slug);
     });
 }
-linkCaderno(el("fim"),"expedicao-concluida");
+el("fim").addEventListener("click",e=>{e.preventDefault();if(estado.selos.length===6)narrativa.epilogo();});
 linkCaderno(document.querySelector('.rodape a[href="html/referencias.html"]'),"referencias");
 
 let etapaProva = 0;
@@ -251,7 +293,7 @@ function abrirDesafio(i = atual) {
             btn.classList.add("correta");
             el("resposta-info").textContent = (jaTinha ? "Resposta certa. " : "Selo conquistado! ")+e.motivo;
             const avancar = el("prova-avancar");
-            avancar.textContent = estado.selos.length === 6 ? "Ver passaporte completo" : etapaProva < 5 ? "Caminhar à próxima etapa" : "Ver meu passaporte";
+            avancar.textContent = estado.selos.length === 6 ? "Ver o epílogo" : "Jogar a próxima fase";
             avancar.hidden = false; avancar.focus(); tocar([293.66,369.99,440,587.33]);
         });
         el("respostas").append(btn);
@@ -261,9 +303,51 @@ function abrirDesafio(i = atual) {
 el("desafio").addEventListener("click", () => abrirDesafio());
 el("prova-avancar").addEventListener("click", () => {
     el("prova").close();
-    if (estado.selos.length === 6 || etapaProva === 5) navegar("passaporte");
-    else if (naJornada) mover(etapaProva+1);
-    else navegar("jogar/"+(etapaProva+2));
+    if (estado.selos.length === 6) narrativa.epilogo();
+    else if (naJornada) iniciarSeguinte(proximaFase());
+    else navegar("jogar/"+(proximaFase()+1));
+});
+function iniciarSeguinte(i){
+    if(exploracao.dentro){history.replaceState(null,"","#jogar/"+(i+1));exploracao.fecharInterior();}
+    exploracao.irPara(i,"travessia");el("area-exploravel").focus();
+}
+let comecarPelaPonte=false;
+const narrativa=criarNarrativa({
+    aoIniciar:()=>{
+        comecarPelaPonte=!estado.iniciou;gravar({prologo:true});trilha.despertar();navegar("jogar");
+    },
+    aoFinalizar:()=>navegar("passaporte")
+});
+el("rever-prologo").addEventListener("click",()=>narrativa.prologo());
+function abrirPausa(){
+    if(!naJornada||el("pausa").open||document.querySelector("#narrativa[open]"))return;
+    exploracao.pausar();caderno.pausar(true);
+    el("pausa-fase").textContent="Fase "+(atual+1)+" · "+etapas[atual].nome;
+    el("pausa-selo").src=seloUrl(atual);el("pausa").showModal();atualizarSom();
+    el("retomar-partida").focus();
+}
+function fecharPausa(retomar=true){
+    if(!el("pausa").open)return;
+    el("pausa").close();caderno.pausar(false);atualizarSom();
+    if(retomar)exploracao.retomar();
+}
+el("abrir-pausa").addEventListener("click",abrirPausa);el("caderno-pausa").addEventListener("click",abrirPausa);
+el("retomar-partida").addEventListener("click",()=>fecharPausa());
+el("pausa").addEventListener("cancel",e=>{e.preventDefault();fecharPausa();});
+el("pausa-som").addEventListener("change",e=>{gravar({som:e.target.checked});atualizarPassaporte();});
+el("ajuda-salto").addEventListener("change",e=>gravar({saltoAssistido:e.target.checked}));
+el("pausa-volume").addEventListener("input",e=>{gravar({volume:Number(e.target.value)/100});atualizarSom();});
+el("menu-partida").addEventListener("click",()=>{
+    gravar({paginaSalva:el("caderno").open ? history.state?.caderno : null});
+    fecharPausa(false);caderno.fecharPelaRota();
+    for(const d of document.querySelectorAll("dialog[open]"))d.close();
+    navegar("inicio");
+});
+window.addEventListener("keydown",e=>{
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!naJornada)return;
+    if(e.code==="KeyP" && !e.target.closest?.("input,textarea,select,[contenteditable=true]")){
+        e.preventDefault();if(el("pausa").open)fecharPausa();else abrirPausa();
+    }else if(e.key==="Escape"&&!document.querySelector("dialog[open]")){e.preventDefault();abrirPausa();}
 });
 let seloSelecionado = 0;
 document.querySelectorAll("[data-selo]").forEach(btn => btn.addEventListener("click", () => {
@@ -279,6 +363,8 @@ function aplicarRota(focar = false) {
     const hash = location.hash.slice(1);
     if (hash === "atividades") { location.replace("atlas.html#atividades"); return; }
     const jogo = /^(jogar|percurso)(?:\/([1-6]))?(?:\/(catedral|porta))?$/.exec(hash), passaporte = hash === "passaporte";
+    if(el("pausa").open)fecharPausa(false);
+    if(focar)narrativa.fechar();
     el("tela-inicio").hidden = !!jogo; el("tela-mapa").hidden = !jogo;
     document.body.classList.toggle("em-jogo",!!jogo);
     for (const a of document.querySelectorAll(".topo [data-rota]")) {
@@ -293,7 +379,7 @@ function aplicarRota(focar = false) {
         if (primeiraAbertura) {
             const retomar = destino === estado.etapa;
             naJornada = true; atual = destino; gravar({iniciou:true,etapa:destino}); atualizarPassaporte();
-            exploracao.comecar(destino,retomar,dentro); ficha(atual);
+            exploracao.comecar(destino,retomar,dentro,comecarPelaPonte || estado.faseEmCurso===destino); ficha(atual);
             if (focar) tocar([220,293.66,369.99]);
         }
         if (dentro) exploracao.abrirInterior(primeiraAbertura);
@@ -303,7 +389,16 @@ function aplicarRota(focar = false) {
             history.replaceState(history.state,"","#jogar/"+(destino+1));
             exploracao.rumoPorta();
         }
+        if(primeiraAbertura && jogo[3]!=="porta"){
+            if(comecarPelaPonte)exploracao.jogarFase(0);
+            else if(estado.faseEmCurso===destino && faseAcessivel(destino))exploracao.jogarFase(destino);
+        }
+        comecarPelaPonte=false;
         if (focar) { window.scrollTo(0,0); el("area-exploravel").focus({preventScroll:true}); }
+        if(primeiraAbertura && estado.paginaSalva){
+            const pagina=estado.paginaSalva;gravar({paginaSalva:null});
+            if(!jogo[2] && !history.state?.caderno)caderno.abrir(pagina);
+        }
     } else {
         if (naJornada) { caderno.fecharPelaRota(); exploracao.terminar(); naJornada = false; }
         if (passaporte) {
@@ -314,7 +409,9 @@ function aplicarRota(focar = false) {
 }
 document.querySelectorAll("[data-rota]").forEach(a => a.addEventListener("click", e => {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); navegar(a.dataset.rota);
+    e.preventDefault();
+    if(a.dataset.rota==="jogar"&&!estado.prologo){narrativa.prologo();return;}
+    navegar(a.dataset.rota);
 }));
 document.querySelector(".skip-game").addEventListener("click",e => {
     e.preventDefault();
@@ -324,7 +421,8 @@ window.addEventListener("hashchange", () => aplicarRota(true));
 window.addEventListener("storage", event => {
     if (event.key !== chave) return;
     const nova = ler();
-    estado = {...estado, selos:nova.selos, missoes:nova.missoes, visitas:nova.visitas, aparencia:nova.aparencia, som:nova.som};
+    estado = {...estado, selos:nova.selos, missoes:nova.missoes, visitas:nova.visitas, travessias:nova.travessias, marcos:nova.marcos,
+        aparencia:nova.aparencia, som:nova.som,volume:nova.volume,saltoAssistido:nova.saltoAssistido};
     atualizarPassaporte(); ficha(atual); caderno.atualizar();
     exploracao.personalizar(estado.aparencia);
 });

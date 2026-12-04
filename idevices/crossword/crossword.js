@@ -2753,6 +2753,7 @@ var $eXeCrucigrama = {
                 'ccgmMainContainer-' + instance
             );
             const clock = setInterval(() => {
+                if (window.CompostelaMissao?.pausada) return;
                 const $content = $('#node-content');
                 if (
                     !container?.isConnected ||

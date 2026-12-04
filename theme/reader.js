@@ -10,6 +10,10 @@
     const inicio = new URL("../index.html", location.href);
     const visitados = new Set();
     let concluida = false;
+    let pausaDoCaderno = false;
+    let pausada = document.hidden;
+    const atrasos = new Set();
+    const midias = new Set();
 
     function enviar(tipo, dados = {}) {
         window.parent.postMessage({ tipo: "compostela:" + tipo, ...dados }, location.origin);
@@ -22,8 +26,56 @@
         }
     }
 
+    function armar(atraso) {
+        atraso.inicio = performance.now();
+        atraso.id = setTimeout(() => {
+            atrasos.delete(atraso);
+            atraso.acao();
+        }, atraso.restante);
+    }
+    function suspenderMidia(midia) {
+        if (midia && !midia.paused && !midia.ended) {
+            midias.add(midia);
+            midia.pause();
+        }
+    }
+    function atualizarPausa() {
+        const proxima = pausaDoCaderno || document.hidden;
+        if (proxima === pausada) return;
+        pausada = proxima;
+        for (const atraso of atrasos) {
+            if (pausada) {
+                clearTimeout(atraso.id);
+                atraso.restante = Math.max(0, atraso.restante - (performance.now() - atraso.inicio));
+            } else armar(atraso);
+        }
+        const somJogo = window.$exeDevices?.iDevice?.gamification?.media?.playerAudio;
+        if (pausada) {
+            document.querySelectorAll("audio,video").forEach(suspenderMidia);
+            suspenderMidia(somJogo);
+        } else {
+            for (const midia of midias) {
+                if (midia.isConnected || midia === somJogo) midia.play().catch(() => {});
+            }
+            midias.clear();
+        }
+    }
+    window.addEventListener("message",e => {
+        if (e.origin !== location.origin || e.source !== window.parent ||
+            e.data?.tipo !== "compostela:relogio" || typeof e.data.pausado !== "boolean") return;
+        pausaDoCaderno = e.data.pausado;
+        atualizarPausa();
+    });
+    document.addEventListener("visibilitychange",atualizarPausa);
+    document.addEventListener("play",e => { if (pausada) suspenderMidia(e.target); },true);
     window.CompostelaMissao = {
         concluir,
+        get pausada() { return pausada; },
+        agendar(acao, duracao) {
+            const atraso = {acao,restante:duracao};
+            atrasos.add(atraso);
+            if (!pausada) armar(atraso);
+        },
         visitarPonto(instancia, id) {
             if (pagina !== "caminho-de-santiago") return;
             visitados.add(instancia + ":" + id);
@@ -106,6 +158,11 @@
     }
 
     document.addEventListener("keydown", event => {
+        if ((event.key === "p" || event.key === "P") && !event.repeat && !event.defaultPrevented &&
+            !event.ctrlKey && !event.altKey && !event.metaKey && !event.isComposing &&
+            !event.target.closest?.("input:not([type=radio]):not([type=checkbox]):not([type=button]),textarea,select,[contenteditable]:not([contenteditable=false])")) {
+            event.preventDefault(); enviar("pausar"); return;
+        }
         if (event.key !== "Escape" || event.defaultPrevented || document.fullscreenElement || document.querySelector("dialog[open]")) return;
         const botoesFechar = document.querySelectorAll(".MQP-LinkDetailClose,.MQP-LinkClose,.MQP-LinkCloseOptions,.CCGMP-LinkClose");
         const aberto = Array.from(botoesFechar).find(botao => botao.getClientRects().length);
@@ -113,6 +170,7 @@
         if (aberto) aberto.click();
         else enviar("voltar");
     });
+    enviar("pronto");
 })();
 
 (() => {

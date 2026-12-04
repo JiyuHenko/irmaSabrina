@@ -1,5 +1,31 @@
 const distancia = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
 
+// A altura é só visual: a colisão e as portas continuam usando a posição dos pés.
+export function criarSalto() {
+    let inicio = null, pausa = null;
+    return {
+        get ativo() { return inicio !== null; },
+        iniciar() {
+            if (inicio !== null) return false;
+            inicio = performance.now();
+            return true;
+        },
+        altura(agora) {
+            if (inicio === null) return 0;
+            const t = Math.max(0, ((pausa ?? agora)-inicio)/520);
+            if (t >= 1) { inicio = null; return 0; }
+            return 4*t*(1-t);
+        },
+        suspender(ultimoQuadro) {
+            if (inicio !== null && pausa === null) pausa = Math.max(inicio, ultimoQuadro);
+        },
+        retomar() {
+            if (pausa !== null) { inicio += performance.now()-pausa; pausa = null; }
+        },
+        pousar() { inicio = pausa = null; }
+    };
+}
+
 // Cada obstáculo só é consultado no quadrante em que ele toca o terreno.
 export function limitesSolidos(tamanho) {
     const celulas = new Map();
@@ -55,8 +81,9 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
     etapa=0,posicaoLivre,onPerto=()=>{},onChegar=()=>{},onSemRota=()=>{},aoMover,aoMarcar=()=>{},orientar=(x,y)=>[x,y]}) {
     const destinos=indices.map(i=>rota[i]);
     const reduzir=matchMedia("(prefers-reduced-motion: reduce)");
+    const salto=criarSalto();
     let p={...destinos[etapa]}, ultimoPerto, xManual=0, yManual=0, caminho=[], meta=null;
-    let frame=0,anterior=0,velAssistida=velocidade,encerrado=false,olhar=0;
+    let frame=0,anterior=0,velAssistida=velocidade,encerrado=false,suspenso=false,olhar=0;
     function perto(forcar=false){
         let zona=null;
         if(distancia(p,porta)<=raioPorta) zona={tipo:"porta"};
@@ -74,16 +101,26 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
             onPerto(zona);
         }
     }
-    function pintar(movendo,delta=0){
-        aoMover(p,olhar,movendo&&!reduzir.matches,delta);perto();
+    function pintar(movendo,delta=0,altura=0){
+        aoMover(p,olhar,movendo&&!reduzir.matches,delta,reduzir.matches ? altura*.22 : altura);perto();
     }
     function parar(){
-        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;caminho=[];meta=null;
+        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;caminho=[];meta=null;salto.pousar();
         if(!encerrado) pintar(false);
     }
     function agendar(){
-        if(frame||encerrado) return;
+        if(frame||encerrado||suspenso) return;
         anterior=performance.now();frame=requestAnimationFrame(passo);
+    }
+    function suspender(){
+        if(suspenso||encerrado)return;
+        suspenso=true;salto.suspender(anterior);
+        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;
+    }
+    function retomar(){
+        if(!suspenso||encerrado)return;
+        suspenso=false;salto.retomar();
+        if(caminho.length||salto.ativo)agendar();else pintar(false);
     }
     function passo(agora){
         frame=0;if(encerrado)return;
@@ -110,27 +147,34 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
         const ativo=!!(xManual||yManual||caminho.length);
         const andou=distancia(p,inicio)>1e-6;
         if(andou)olhar=Math.atan2(p.x-inicio.x,p.y-inicio.y);
-        pintar(andou&&ativo,delta);
+        pintar(andou&&ativo,delta,salto.altura(agora));
         if(!caminho.length && meta!==null){
             const concluida=meta;meta=null;
             if(concluida==="porta")perto(true);else onChegar(concluida);
         }
-        if(ativo&&!encerrado&&!frame)frame=requestAnimationFrame(passo);
+        if((ativo||salto.ativo)&&!encerrado&&!frame)frame=requestAnimationFrame(passo);
+    }
+    function pular(){
+        if(encerrado||suspenso||!salto.iniciar())return false;
+        agendar();return true;
     }
     function direcao(dx,dy){
-        if(encerrado)return;
+        if(encerrado||suspenso)return;
         const n=Math.hypot(dx,dy);
         if(!Number.isFinite(n))return;
         if(n===0){
             // Soltar uma tecla que nunca moveu o viajante não cancela a viagem por clique.
-            if(xManual||yManual)parar();
+            if(xManual||yManual){
+                xManual=0;yManual=0;
+                if(!salto.ativo)parar();
+            }
             return;
         }
         xManual=dx/Math.max(1,n);yManual=dy/Math.max(1,n);
         caminho=[];meta=null;agendar();
     }
     function viajar(indice){
-        if(encerrado || (indice!=="porta"&&!destinos[indice]))return;
+        if(encerrado || suspenso || (indice!=="porta"&&!destinos[indice]))return;
         parar();
         const fim=indice==="porta"?rota.length-1:indices[indice];
         let pertoDaRota=0;
@@ -154,12 +198,13 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
     if(posicaoLivre&&Number.isFinite(posicaoLivre.x)&&Number.isFinite(posicaoLivre.y)&&livre(posicaoLivre.x,posicaoLivre.y))
         p={x:posicaoLivre.x,y:posicaoLivre.y};
     aoMarcar(etapa);aoMover(p,olhar,false,0);perto(true);
-    window.addEventListener("blur",parar);
-    const ocultou=()=>{if(document.hidden)parar();};
+    const perdeuFoco=()=>{if(!suspenso)parar();};
+    window.addEventListener("blur",perdeuFoco);
+    const ocultou=()=>{if(document.hidden)perdeuFoco();};
     document.addEventListener("visibilitychange",ocultou);
-    return {direcao,parar,irPara:viajar,irPorta:()=>viajar("porta"),alinharPorta:()=>restaurarPosicao(porta),
+    return {direcao,pular,parar,suspender,retomar,irPara:viajar,irPorta:()=>viajar("porta"),alinharPorta:()=>restaurarPosicao(porta),
         obterPosicao:()=>({...p}),restaurarPosicao,
         informarPerto:()=>perto(true),
-        destruir(){encerrado=true;parar();window.removeEventListener("blur",parar);document.removeEventListener("visibilitychange",ocultou);}
+        destruir(){encerrado=true;parar();window.removeEventListener("blur",perdeuFoco);document.removeEventListener("visibilitychange",ocultou);}
     };
 }

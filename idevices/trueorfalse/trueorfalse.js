@@ -1039,6 +1039,7 @@ var $trueorfalse = {
         mOptions.counter = mOptions.time * 60;
         if (mOptions.isTest && mOptions.time > 0 && !mOptions.gameOver) {
             data.clock = setInterval(() => {
+                if (window.CompostelaMissao?.pausada) return;
                 let $node = $('#tofPMainContainer-' + instance);
                 let $content = $('#node-content');
                 if (
