@@ -1,8 +1,8 @@
-import {criarCarta} from "./cartografia.js?v=daaee1257c8b";
-import {criarInterior} from "./interior/interior.js?v=daaee1257c8b";
-import {ligarComandos} from "./comandos.js?v=daaee1257c8b";
-import {etapas} from "./etapas.js?v=daaee1257c8b";
-import {criarTravessia,travessias} from "./travessia.js?v=daaee1257c8b";
+import {criarCarta} from "./cartografia.js?v=79501fc024a2";
+import {criarInterior} from "./interior/interior.js?v=79501fc024a2";
+import {ligarComandos} from "./comandos.js?v=79501fc024a2";
+import {etapas} from "./etapas.js?v=79501fc024a2";
+import {criarTravessia,travessias} from "./travessia.js?v=79501fc024a2";
 
 const el = id => document.getElementById(id);
 const zonas = ["Nave central","Naves laterais","Cruzeiro","Transepto","Girola","Ábside"];
@@ -151,7 +151,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         else {
             el("modo-status").textContent="Preparando a travessia…";
             try{
-                const {criarTravessia3D}=await import("./travessia3d.js?v=daaee1257c8b");
+                const {criarTravessia3D}=await import("./travessia3d.js?v=79501fc024a2");
                 if(pedido!==pedidoFase)return;
                 travessia=criarTravessia3D(host,opcoesFase);
                 host.addEventListener("travessia-sem-contexto",ilustrada,{once:true});
@@ -206,7 +206,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         const pedido = ++versao;
         carregando = true; el("tela-mapa").classList.add("carregando-exterior");el("modo-status").textContent = "Entrando na Galícia…";
         try {
-            const {criarMundo} = await import("./mundo.js?v=daaee1257c8b");
+            const {criarMundo} = await import("./mundo.js?v=79501fc024a2");
             if (pedido !== versao) return;
             const host = el("mundo-3d"); host.classList.add("preparando"); host.hidden = false;
             let localInicial = null, pronto = false;

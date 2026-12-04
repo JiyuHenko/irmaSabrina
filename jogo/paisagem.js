@@ -2,7 +2,7 @@ import {
     Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, BackSide, DoubleSide, CanvasTexture,
     Sprite, SpriteMaterial, AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points,
     PointsMaterial, ConeGeometry, InstancedMesh, Object3D, Color, SRGBColorSpace, CylinderGeometry, Group
-} from "./vendor/three-0.187.0.js?v=daaee1257c8b";
+} from "./vendor/three-0.187.0.js?v=79501fc024a2";
 
 function gerador(semente) {
     return ()=>{semente=(Math.imul(1664525,semente)+1013904223)>>>0;return semente/4294967296;};

@@ -2,7 +2,7 @@ import {
     BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
     Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
     SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector3
-} from "./vendor/three-0.187.0.js?v=daaee1257c8b";
+} from "./vendor/three-0.187.0.js?v=79501fc024a2";
 
 const tons = [
     {alto:"#253959", fundo:"#a3abad", sol:"#ffe1ae", pedra:["#7b7980","#8a898a","#8b817a","#97908a"], luz:"#ffd184", casa:"#817779", floresta:"#365b53"},
@@ -69,7 +69,7 @@ function oficina(cena) {
         cantaria.map.needsUpdate=true;
     }
     amostra.addEventListener("load",aplicarAmostra,{once:true});
-    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=daaee1257c8b",import.meta.url).href;
+    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=79501fc024a2",import.meta.url).href;
     cantaria.addEventListener("dispose",()=>amostra.removeEventListener("load",aplicarAmostra));
     const brilho=new MeshBasicMaterial({toneMapped:false});
     const formas=new Map(), aux=new Object3D(), vetor=new Vector3(), cima=new Vector3(0,1,0);

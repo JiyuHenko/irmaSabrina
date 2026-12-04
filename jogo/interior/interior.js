@@ -1,9 +1,9 @@
-import { locais, porta, expositores, transitavel, vizinhanca, rotaEntre } from "./geometria.js?v=daaee1257c8b";
-import { criarSalto } from "../caminhada.js?v=daaee1257c8b";
+import { locais, porta, expositores, transitavel, vizinhanca, rotaEntre } from "./geometria.js?v=79501fc024a2";
+import { criarSalto } from "../caminhada.js?v=79501fc024a2";
 
 const ns = "http://www.w3.org/2000/svg";
-const planta = new URL("../planta/tracado.svg?v=daaee1257c8b", import.meta.url).href;
-const acervo = new URL("../../html/planta.html?v=daaee1257c8b", import.meta.url);
+const planta = new URL("../planta/tracado.svg?v=79501fc024a2", import.meta.url).href;
+const acervo = new URL("../../html/planta.html?v=79501fc024a2", import.meta.url);
 let fichas;
 function carregarFichas() {
     if (!fichas) {
@@ -52,7 +52,7 @@ function estilo() {
     if (document.querySelector("link[data-estilo-interior]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet"; link.dataset.estiloInterior = "";
-    link.href = new URL("./interior.css?v=daaee1257c8b",import.meta.url).href;
+    link.href = new URL("./interior.css?v=79501fc024a2",import.meta.url).href;
     document.head.append(link);
 }
 
@@ -355,7 +355,7 @@ export function criarInterior(container, {
         if(nave){informacao.hidden=true;modo(true);return;}
         preparando=true;alternar.disabled=true;
         try{
-            const {criarNave3D}=await import("./nave3d.js?v=daaee1257c8b");if(removida)return;
+            const {criarNave3D}=await import("./nave3d.js?v=79501fc024a2");if(removida)return;
             nave=criarNave3D(vista,{aparencia:aparenciaAtual,carregarFichas,aoQuadro:i=>caminharA(i,vista),
                 aoFalhar:falhou3D,aoCamera:posicionarCamera,ocupado:()=>removida||suspenso||document.hidden||!!document.querySelector("dialog[open]")});
             informacao.hidden=true;modo(true);if(suspenso)nave.suspender(true);

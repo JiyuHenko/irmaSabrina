@@ -1,12 +1,12 @@
-import { etapas, mantos, peles, chapeus } from "./etapas.js?v=daaee1257c8b";
-import { missoes, paginas } from "./missoes.js?v=daaee1257c8b";
-import { criarExploracao } from "./exploracao.js?v=daaee1257c8b";
-import { criarCaderno } from "./caderno.js?v=daaee1257c8b";
-import { criarNarrativa } from "./narrativa.js?v=daaee1257c8b";
-import { criarTrilha } from "./trilha.js?v=daaee1257c8b";
-import { travessias } from "./travessia.js?v=daaee1257c8b";
-import { abrirPartida } from "./partida.js?v=daaee1257c8b";
-import { ligarInterface } from "./interface.js?v=daaee1257c8b";
+import { etapas, mantos, peles, chapeus } from "./etapas.js?v=79501fc024a2";
+import { missoes, paginas } from "./missoes.js?v=79501fc024a2";
+import { criarExploracao } from "./exploracao.js?v=79501fc024a2";
+import { criarCaderno } from "./caderno.js?v=79501fc024a2";
+import { criarNarrativa } from "./narrativa.js?v=79501fc024a2";
+import { criarTrilha } from "./trilha.js?v=79501fc024a2";
+import { travessias } from "./travessia.js?v=79501fc024a2";
+import { abrirPartida } from "./partida.js?v=79501fc024a2";
+import { ligarInterface } from "./interface.js?v=79501fc024a2";
 
 const el = id => document.getElementById(id);
 const aparenciaInicial = {nome:"", capa:mantos[0][1], pele:peles[1][1], chapeu:"viajante"};
@@ -141,7 +141,7 @@ async function personalizar(iniciar=false) {
     el("avatar-preview").replaceChildren(svgViajante(rascunho));
     abrir(el("alfaiate"));
     try {
-        const {criarRetrato}=await import("./retrato3d.js?v=daaee1257c8b");
+        const {criarRetrato}=await import("./retrato3d.js?v=79501fc024a2");
         if(pedido===pedidoRetrato && el("alfaiate").open)retrato=criarRetrato(el("avatar-preview"),rascunho);
     } catch { /* O mesmo viajante pode ser personalizado com o retrato ilustrado. */ }
 }

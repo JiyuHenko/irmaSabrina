@@ -1,7 +1,7 @@
-import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=daaee1257c8b";
-import { peregrino } from "./peregrino.js?v=daaee1257c8b";
-import { travessias } from "./travessia.js?v=daaee1257c8b";
-import { construirCenario } from "./cenarios3d.js?v=daaee1257c8b";
+import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=79501fc024a2";
+import { peregrino } from "./peregrino.js?v=79501fc024a2";
+import { travessias } from "./travessia.js?v=79501fc024a2";
+import { construirCenario } from "./cenarios3d.js?v=79501fc024a2";
 
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const velocidade=4.25, impulso=5.85, gravidade=13.4, margemPes=.12;

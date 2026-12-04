@@ -1,10 +1,10 @@
-import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=daaee1257c8b";
-import { etapas } from "./etapas.js?v=daaee1257c8b";
-import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=daaee1257c8b";
-import { bosque3D, vilas3D } from "./obstaculos.js?v=daaee1257c8b";
-import { peregrino, liberarCena } from "./peregrino.js?v=daaee1257c8b";
-import { criarPaisagem } from "./paisagem.js?v=daaee1257c8b";
-import { revestirPovoado } from "./revestimentos.js?v=daaee1257c8b";
+import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=79501fc024a2";
+import { etapas } from "./etapas.js?v=79501fc024a2";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=79501fc024a2";
+import { bosque3D, vilas3D } from "./obstaculos.js?v=79501fc024a2";
+import { peregrino, liberarCena } from "./peregrino.js?v=79501fc024a2";
+import { criarPaisagem } from "./paisagem.js?v=79501fc024a2";
+import { revestirPovoado } from "./revestimentos.js?v=79501fc024a2";
 
 const modelos = new URL("./modelos/", import.meta.url);
 const porta = {x:7.65,y:-2.42};
@@ -51,7 +51,7 @@ function carregarEstilo() {
     if (document.querySelector("link[data-estilo-diorama]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL("mundo.css?v=daaee1257c8b", modelos).href;
+    link.href = new URL("mundo.css?v=79501fc024a2", modelos).href;
     link.dataset.estiloDiorama = "";
     document.head.append(link);
 }
@@ -74,8 +74,8 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.35:1.65));
     let mapa,trilha;
     try {
-        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=daaee1257c8b",modelos).href),
-            fetch(new URL("trilha.json?v=daaee1257c8b",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
+        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=79501fc024a2",modelos).href),
+            fetch(new URL("trilha.json?v=79501fc024a2",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
     } catch(e){renderer.dispose();renderer.forceContextLoss();throw e;}
     carregarEstilo();
     const cena=new Scene(),camera=new PerspectiveCamera(56,1,.035,105);
@@ -94,7 +94,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const pontos=trilha.pontos.map(p=>new Vector3(...p)),indices=trilha.paradas.slice();
     const marcos=indices.map(i=>pontos[i]);
     const postes=marcos.map(p=>({x:p.x-.48,z:p.z+.38,y:relevo(p.x-.48,p.z+.38)}));
-    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=daaee1257c8b",modelos).href,postes);
+    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=79501fc024a2",modelos).href,postes);
     indices[5]-=7;
     const rota=pontos.map(p=>({x:p.x,y:p.z}));rota.push(porta);
     const livre=terrenoLivre(), paredes=limitesSolidos(1);

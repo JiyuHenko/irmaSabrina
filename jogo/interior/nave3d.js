@@ -1,8 +1,8 @@
-import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=daaee1257c8b";
-import {peregrino,liberarCena} from "../peregrino.js?v=daaee1257c8b";
-import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=daaee1257c8b";
-import {construirGaleria} from "./galeria.js?v=daaee1257c8b";
-import {expositores,locais,porta,transitavel} from "./geometria.js?v=daaee1257c8b";
+import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=79501fc024a2";
+import {peregrino,liberarCena} from "../peregrino.js?v=79501fc024a2";
+import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=79501fc024a2";
+import {construirGaleria} from "./galeria.js?v=79501fc024a2";
+import {expositores,locais,porta,transitavel} from "./geometria.js?v=79501fc024a2";
 
 function dentroDoQuadro(pontos,x,y){
     let sinal=0;

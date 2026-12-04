@@ -1,4 +1,4 @@
-import {CanvasTexture, Color, Float32BufferAttribute, RepeatWrapping, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=daaee1257c8b";
+import {CanvasTexture, Color, Float32BufferAttribute, RepeatWrapping, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=79501fc024a2";
 
 // O GLB une o povoado em uma malha de cores por vértice. Reagrupamos as faces
 // por ofício para que terreno, lajes, ardósia e cantaria tenham escala física.

@@ -1,5 +1,5 @@
-import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=daaee1257c8b";
-import { bosque2D, vilas2D } from "./obstaculos.js?v=daaee1257c8b";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=79501fc024a2";
+import { bosque2D, vilas2D } from "./obstaculos.js?v=79501fc024a2";
 
 // Geometria no mesmo sistema de coordenadas da ilustração em arte/trilha.svg.
 const ns = "http://www.w3.org/2000/svg";

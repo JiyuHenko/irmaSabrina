@@ -1,7 +1,7 @@
 import {
     Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, DoubleSide, BufferGeometry, Float32BufferAttribute,
     BoxGeometry, CylinderGeometry, SphereGeometry, IcosahedronGeometry, TorusGeometry
-} from "./vendor/three-0.187.0.js?v=daaee1257c8b";
+} from "./vendor/three-0.187.0.js?v=79501fc024a2";
 
 const tom = (cor, padrao) => /^#[0-9a-f]{6}$/i.test(cor) ? cor : padrao;
 const tecido = cor => new MeshStandardMaterial({color:cor,roughness:.94,flatShading:true});

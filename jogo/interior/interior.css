@@ -8,6 +8,9 @@
 .ci-vistas { display:flex; flex:none; gap:.3rem; }
 .ci-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; }
 .ci-interior[data-ci-modo="3d"] .ci-mapa { display:none; }
+.ci-interior[data-ci-modo="3d"] .ci-vista { position:absolute; inset:0; }
+.ci-interior[data-ci-modo="3d"] .ci-opcoes { position:absolute; z-index:2; inset:.5rem .45rem auto; margin-bottom:0; background:none; border:0; pointer-events:none; }
+.ci-interior[data-ci-modo="3d"] .ci-opcoes :is(button,select) { pointer-events:auto; background:#211b27e8; box-shadow:0 2px 8px #16131d55; }
 .ci-interior[data-ci-modo="3d"] .ci-ponto.ci-perto { translate:0 0; }
 .ci-interior[data-ci-modo="3d"] .ci-ponto.ci-perto::after { display:none; }
 .ci-informacao { position:absolute; z-index:1; left:50%; top:.7rem; transform:translateX(-50%); margin:0; padding:.45rem .75rem; width:max-content; max-width:90%; text-align:center; border:1px solid #957e5d; border-radius:3px; background:#221c2bef; color:#f5e5c9; font:500 .8rem/1.4 var(--prosa,system-ui); pointer-events:none; }

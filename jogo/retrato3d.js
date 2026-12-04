@@ -1,5 +1,5 @@
-import { Scene, HemisphereLight, DirectionalLight, PerspectiveCamera, WebGLRenderer, Mesh, CylinderGeometry, MeshStandardMaterial, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=daaee1257c8b";
-import { peregrino, liberarCena } from "./peregrino.js?v=daaee1257c8b";
+import { Scene, HemisphereLight, DirectionalLight, PerspectiveCamera, WebGLRenderer, Mesh, CylinderGeometry, MeshStandardMaterial, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=79501fc024a2";
+import { peregrino, liberarCena } from "./peregrino.js?v=79501fc024a2";
 
 export function criarRetrato(host,aparencia) {
     const canvas=document.createElement("canvas");

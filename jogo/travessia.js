@@ -1,4 +1,4 @@
-import { ilustrarCenario } from "./cenarios.js?v=daaee1257c8b";
+import { ilustrarCenario } from "./cenarios.js?v=79501fc024a2";
 
 // As travessias são cenários de aventura inspirados no curso.
 export const travessias = [

@@ -2,8 +2,8 @@ import {
     BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide,
     Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
     MeshStandardMaterial, Object3D, RepeatWrapping, SRGBColorSpace
-} from "../vendor/three-0.187.0.js?v=daaee1257c8b";
-import {locais, porta, pilares} from "./geometria.js?v=daaee1257c8b";
+} from "../vendor/three-0.187.0.js?v=79501fc024a2";
+import {locais, porta, pilares} from "./geometria.js?v=79501fc024a2";
 
 // Uma unidade da planta continua sendo a unidade de colisão e de salvamento.
 export const escala = .118;
@@ -118,7 +118,7 @@ export function construirCatedral(cena,aoTexturizar) {
         }
         contexto.restore();pavimento.map.needsUpdate=true;aoTexturizar();
     };
-    cantaria.src=new URL("../modelos/texturas/cantaria.webp?v=daaee1257c8b",import.meta.url).href;
+    cantaria.src=new URL("../modelos/texturas/cantaria.webp?v=79501fc024a2",import.meta.url).href;
     const pedra=superficie("#ae9f94"), fuste=superficie("#e6d8c8"), sombra=superficie("#746d73"), friso=superficie("#bba68f"), bronze=superficie("#a58550",{metalness:.35});
     const telha=superficie("#817c8c"), vinho=superficie("#7e344a"), forro=superficie("#575367");
     const vela=iluminada({color:"#ffe0a0"}), ardosia=superficie("#504957");
