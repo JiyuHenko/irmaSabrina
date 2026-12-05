@@ -2,11 +2,11 @@ import {
     BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide,
     Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
     MeshStandardMaterial, Object3D, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3
-} from "../vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import {locais, porta, pilares} from "./geometria.js?v=ea98ae4d44f2";
+} from "../vendor/three-0.187.0.js?v=20925268a5a4";
+import {locais, porta, pilares} from "./geometria.js?v=20925268a5a4";
 
-import {capelaMaior} from "./capela-maior.js?v=ea98ae4d44f2";
-import {criarVitrais} from "../vitrais.js?v=ea98ae4d44f2";
+import {capelaMaior} from "./capela-maior.js?v=20925268a5a4";
+import {criarVitrais} from "../vitrais.js?v=20925268a5a4";
 
 // Uma unidade da planta continua sendo a unidade de colisão e de salvamento.
 export const escala = .118;
@@ -160,17 +160,17 @@ export function construirCatedral(cena,aoTexturizar) {
         };
         img.src=url.href;
     }
-    carregarMapa(new URL("../modelos/texturas/granito-compostela.webp?v=ea98ae4d44f2",import.meta.url),t=>{
+    carregarMapa(new URL("../modelos/texturas/granito-compostela.webp?v=20925268a5a4",import.meta.url),t=>{
         parede.map=t;parede.needsUpdate=true;
         const pedraDeArco=guardada(t.clone());pedraDeArco.repeat.set(.14,.16);pedraDeArco.needsUpdate=true;
         pedra.map=pedraDeArco;pedra.needsUpdate=true;friso.map=pedraDeArco;friso.needsUpdate=true;
         const coluna=guardada(t.clone());coluna.repeat.set(1,2.25);coluna.needsUpdate=true;
         fuste.map=coluna;fuste.needsUpdate=true;
     });
-    carregarMapa(new URL("../modelos/texturas/lajes-catedral.webp?v=ea98ae4d44f2",import.meta.url),t=>{
+    carregarMapa(new URL("../modelos/texturas/lajes-catedral.webp?v=20925268a5a4",import.meta.url),t=>{
         t.repeat.set(.78,.78);pavimento.map=t;pavimento.needsUpdate=true;
     });
-    carregarMapa(new URL("../modelos/texturas/talha-capela-maior.webp?v=ea98ae4d44f2",import.meta.url),t=>{
+    carregarMapa(new URL("../modelos/texturas/talha-capela-maior.webp?v=20925268a5a4",import.meta.url),t=>{
         entalhe.map=t;entalhe.bumpMap=t;entalhe.bumpScale=.045;entalhe.needsUpdate=true;
         // O relevo cinzelado do frontal de prata reflete a luz dos castiçais.
         const prata=guardada(textura(512,512,(c,w,h)=>{

@@ -1,7 +1,7 @@
-import {missoes, paginas} from "./missoes.js?v=ea98ae4d44f2";
+import {missoes, paginas} from "./missoes.js?v=20925268a5a4";
 
 // As atividades conservam o próprio tabuleiro enquanto o viajante consulta o texto ou volta ao mapa.
-export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo, idPartida}) {
+export function criarCaderno({aoConcluir, aoJogar, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo, idPartida}) {
     const painel = document.getElementById("caderno");
     const abas = document.getElementById("caderno-abas");
     const area = document.getElementById("caderno-paginas");
@@ -30,6 +30,14 @@ export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPo
     function abrir(slug, doHistorico = false) {
         const indice = paginas.findIndex(lista => lista.some(([p]) => p === slug));
         if (indice < 0) return false;
+        if(missoes[indice]?.pagina===slug && aoJogar){
+            if(doHistorico){
+                const registro={...history.state};delete registro.caderno;delete registro.cadernoPartida;
+                history.replaceState(registro,"");fecharPelaRota();aoJogar(indice);
+            }else if(painel.open)fechar(()=>aoJogar(indice));
+            else aoJogar(indice);
+            return true;
+        }
         const [,titulo] = paginas[indice].find(([p]) => p === slug);
         const jaAberto = painel.open, focoNasAbas = abas.contains(document.activeElement);
         if (!jaAberto) {

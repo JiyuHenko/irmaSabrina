@@ -1,8 +1,8 @@
-import {resolucaoDaCena} from "./resolucao.js?v=ea98ae4d44f2";
-import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import { peregrino } from "./peregrino.js?v=ea98ae4d44f2";
-import { travessias, inicioDoSaltoAssistido, ritmoMaximoNaTravessia } from "./travessia.js?v=ea98ae4d44f2";
-import { construirCenario } from "./cenarios3d.js?v=ea98ae4d44f2";
+import {resolucaoDaCena} from "./resolucao.js?v=20925268a5a4";
+import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=20925268a5a4";
+import { peregrino } from "./peregrino.js?v=20925268a5a4";
+import { travessias, inicioDoSaltoAssistido, ritmoMaximoNaTravessia } from "./travessia.js?v=20925268a5a4";
+import { construirCenario } from "./cenarios3d.js?v=20925268a5a4";
 
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const velocidade=4.25, impulso=5.85, gravidade=13.4, margemPes=.12;

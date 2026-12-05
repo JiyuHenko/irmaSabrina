@@ -41,7 +41,7 @@ function botao(classe, texto) {
     return no;
 }
 
-export function criarNarrativa({aoIniciar, aoFinalizar}) {
+export function criarNarrativa({aoIniciar, aoFinalizar, aoRetomar}) {
     const dialogo = criar("dialog", "narrativa");
     dialogo.id = "narrativa";
     dialogo.setAttribute("aria-labelledby","narrativa-titulo");
@@ -90,7 +90,7 @@ export function criarNarrativa({aoIniciar, aoFinalizar}) {
         titulo.textContent = cena.titulo;
         texto.textContent = cena.texto;
         rubrica.textContent = fim ? "Epílogo · Expedição concluída" : "Prólogo · "+(indice+1)+" de "+prologo.length;
-        pular.hidden = fim;
+        pular.textContent = fim ? "Voltar ao jogo" : "Pular prólogo";
         selos.hidden = !fim;
         passos.hidden = fim;
         anterior.hidden = fim || indice === 0;
@@ -123,10 +123,14 @@ export function criarNarrativa({aoIniciar, aoFinalizar}) {
         document.documentElement.classList.add("lendo-narrativa");
         titulo.focus({preventScroll:true});
     }
-    pular.addEventListener("click",concluir);
+    function sair(){
+        if(!fim){concluir();return;}
+        fechar();aoRetomar();
+    }
+    pular.addEventListener("click",sair);
     avancar.addEventListener("click",seguir);
     anterior.addEventListener("click",voltar);
-    dialogo.addEventListener("cancel",e => { e.preventDefault(); concluir(); });
+    dialogo.addEventListener("cancel",e => { e.preventDefault(); sair(); });
     dialogo.addEventListener("keydown",e => {
         if (e.altKey || e.metaKey || e.ctrlKey) return;
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {

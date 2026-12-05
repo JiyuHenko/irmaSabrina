@@ -1,0 +1,43 @@
+.mesa-dialogo{box-sizing:border-box;width:min(57rem,calc(100vw - 2rem));max-width:100%;max-height:min(88dvh,60rem);padding:0;color:#eee5d4;background:#25212c;border:1px solid #92774e;border-radius:10px;box-shadow:0 2rem 6rem #08060ac9;font:400 1rem/1.5 var(--prosa,system-ui)}
+.mesa-dialogo[open]{display:flex;flex-direction:column}
+.mesa-dialogo::backdrop{background:#100c186b;backdrop-filter:blur(2px)}
+.mesa-cab,.mesa-rodape{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:0 0 auto}
+.mesa-cab{padding:1rem clamp(.85rem,4vw,2.2rem);background:linear-gradient(110deg,#392b36,#28232e);border-bottom:1px solid #796347}
+.mesa-cab .rubrica{color:#ddb87d;letter-spacing:.14em;font-size:.71rem;margin:0}
+.mesa-cab h2{margin:.08rem 0 0;color:#f1dfbd;font:500 clamp(1.4rem,4vw,2.25rem)/1.1 var(--serif,Georgia,serif);text-wrap:balance}
+.mesa-cab .mesa-voltar{white-space:nowrap;font-size:.83rem;min-height:42px}
+.mesa-corpo{padding:1.15rem clamp(.85rem,4vw,2.2rem);overflow:auto;overscroll-behavior:contain;scrollbar-color:#80684c #211b24}
+.mesa-instrucao,.mesa-aviso,.mesa-progresso,.mesa-credito{margin:0}.mesa-instrucao{color:#e1d4bf;margin-bottom:1rem;max-width:60ch}
+.mesa-aviso{color:#eed09d}.mesa-aviso:not(:empty){padding-top:.8rem}
+.mesa-rodape{padding:.75rem clamp(.85rem,4vw,2.2rem);border-top:1px solid #665242;font-size:.86rem;color:#eed8ad;background:#241e29}
+.mesa-dialogo [hidden]{display:none!important}.mesa-dialogo button:focus-visible,.mesa-dialogo select:focus-visible,.mesa-dialogo input:focus-visible,.mesa-dialogo summary:focus-visible{outline:3px solid #e7bc74;outline-offset:2px;z-index:2}
+.mesa-link{color:#edd3a6;background:none;border:0;text-decoration:underline;text-underline-offset:.15em;cursor:pointer}
+.mesa-biblioteca{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.mesa-carta,.mesa-opcao,.mesa-botao,.mesa-select,.mesa-input{font:inherit;color:#f1e3cc;border:1px solid #76614e;border-radius:5px;background:#332c34}
+.mesa-carta,.mesa-opcao,.mesa-botao{cursor:pointer}.mesa-carta:hover,.mesa-opcao:hover:not(:disabled),.mesa-botao:hover,.mesa-botao[aria-pressed=true]{background:#4e3d40;border-color:#c59c63}
+.mesa-carta{display:grid;grid-template-rows:1fr auto auto;justify-items:start;gap:.15rem;text-align:left;padding:1rem;min-height:10.2rem;background-color:#302830;background-image:linear-gradient(to top,#231c24 4%,#271e27ef 34%,#261b2688 62%,#241a2544),var(--arte-mesa);background-size:cover;background-position:center}
+.mesa-carta img{width:2.65rem;margin-bottom:.4rem}.mesa-carta:hover{background-image:linear-gradient(to top,#231c24 4%,#321f2bef 35%,#261b2655 65%,#241a250a),var(--arte-mesa);background-size:cover;background-position:center}.mesa-carta strong{font:600 1.12rem/1.2 Georgia,serif;color:#f7dfb2}.mesa-carta small,.mesa-credito{color:#d1c5b5;font-size:.79rem}
+.mesa-abas,.mesa-fim-acoes{display:flex;flex-wrap:wrap;gap:.5rem}.mesa-botao{padding:.45rem .8rem}
+.mesa-atlas{margin:.8rem 0 .3rem;position:relative;max-width:39rem;margin-inline:auto}.mesa-atlas>img{display:block;width:100%;height:auto}
+.mesa-marco{position:absolute;transform:translate(-50%,-50%);border:2px solid #f0d499;box-shadow:0 1px 4px #000d;width:2rem;height:2rem;border-radius:50%;font-weight:750;cursor:pointer;color:#fff0cc;background:#6f3545}.mesa-marco.encontrado{background:#31554e}
+.mesa-descoberta:not(:empty){display:flex;align-items:center;gap:1rem;margin:.75rem 0 0}.mesa-descoberta img{width:5rem;height:4rem;object-fit:cover;border-radius:3px}.mesa-descoberta .botao{margin-top:.4rem}
+.mesa-escultura{float:right;max-width:25%;max-height:8rem;object-fit:contain;margin:0 0 .5rem .8rem}
+.mesa-pergunta{font:500 clamp(1.15rem,2.6vw,1.5rem)/1.35 Georgia,serif;margin:0 0 1rem;color:#f4dfbc}
+.mesa-opcoes{display:grid;gap:.5rem;clear:both}.mesa-opcao{text-align:left;padding:.65rem 1rem}.mesa-opcao:disabled{opacity:.75}.mesa-opcao.mesa-certa{background:#375249}.mesa-opcao.mesa-erro{background:#663c45}
+.mesa-seguir{margin-top:.8rem}.mesa-mosaico,.mesa-caca,.mesa-cruzadas{display:grid;box-sizing:border-box;padding:.32rem;background:#17141c;border:1px solid #94784e;margin:0 auto}
+.mesa-mosaico{width:min(100%,24rem);aspect-ratio:1;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px}
+.mesa-peca{padding:0;position:relative;border:0;cursor:pointer;background-repeat:no-repeat;background-size:400% 400%;box-shadow:inset 0 0 0 1px #573e27}
+.mesa-peca[aria-pressed=true]{box-shadow:inset 0 0 0 4px #ffdf96}.mesa-numero{position:absolute;bottom:1px;right:1px;color:#ffebcb;padding:0 .24rem;background:#15101bcc;font:bold .67rem/1.35 var(--prosa,system-ui)}
+.mesa-referencia{text-align:center;margin-top:.6rem}.mesa-referencia summary{font-size:.85rem;text-decoration:underline;cursor:pointer}.mesa-referencia img{display:block;max-width:min(100%,14rem);max-height:12rem;object-fit:contain;margin:.5rem auto 0}
+.mesa-caca{grid-template-columns:repeat(10,minmax(0,1fr));width:min(100%,24rem);gap:1px;touch-action:none;user-select:none}
+.mesa-letra,.mesa-casa{background:#e4d4b9;color:#332c2b;font:650 clamp(.85rem,3.5vw,1.15rem)/1 Georgia,serif;border:none;padding:0;cursor:pointer;aspect-ratio:1}
+.mesa-letra.encontrada,.mesa-casa.preenchida{background:#96b5a1}.mesa-letra.selecionada{background:#785263;color:#fff3d4}
+.mesa-palavras{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .9rem;list-style:none;margin:.7rem 0 0;padding:0;font-size:.84rem;color:#eddcc2}.mesa-palavras .encontrada{color:#a9d1ba}
+.mesa-area[data-jogo="5"]{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:1rem;align-items:start}
+.mesa-cruzadas{grid-template-columns:repeat(var(--colunas),minmax(0,1fr));align-self:start;gap:1px;width:100%}
+.mesa-casa{position:relative;min-width:0;display:grid;place-items:center;font-size:clamp(.75rem,2.4vw,1rem)}
+.mesa-casa small{position:absolute;left:1px;top:0;font:.48rem/1.05 var(--prosa,system-ui)}.mesa-casa.selecionada{box-shadow:inset 0 0 0 2px #93723c;background:#f4d28f}
+.mesa-select,.mesa-input{width:100%;box-sizing:border-box;padding:.55rem .6rem;margin-bottom:.7rem}.mesa-pistas .mesa-pergunta{font-size:1.05rem}
+.mesa-final{text-align:center;margin:auto;padding:1rem}.mesa-final>img{width:4.5rem}.mesa-final h3{font:500 1.8rem Georgia,serif;margin:.25rem}.mesa-fim-acoes{justify-content:center}
+@media(max-width:640px){.mesa-dialogo{width:calc(100vw - .7rem);max-height:calc(100dvh - 1rem)}.mesa-biblioteca{grid-template-columns:repeat(2,minmax(0,1fr))}.mesa-carta{min-height:7.7rem;padding:.65rem}.mesa-area[data-jogo="5"]{grid-template-columns:1fr}.mesa-cruzadas{width:min(100%,21rem)}.mesa-cab,.mesa-corpo{padding:.8rem}.mesa-cab h2{font-size:1.4rem}.mesa-cab .mesa-voltar{font-size:.76rem;padding:.4rem .6rem}}
+@media(max-height:540px) and (min-width:641px){.mesa-dialogo{max-height:96dvh}.mesa-cab,.mesa-rodape,.mesa-corpo{padding-block:.44rem}.mesa-caca,.mesa-mosaico{width:min(100%,55vh)}}

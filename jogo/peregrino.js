@@ -1,5 +1,5 @@
-import { CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import { talhar, texturaTraje } from "./talhe.js?v=ea98ae4d44f2";
+import { CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "./vendor/three-0.187.0.js?v=20925268a5a4";
+import { talhar, texturaTraje } from "./talhe.js?v=20925268a5a4";
 
 const la="#686859",linho="#bcb08e",couro="#684532",cera="#b4865c",sola="#352d29",castanho="#45352e",bronze="#b29a60",marfim="#e2d4ad";
 const iniciais={capa:"#a34e55",pele:"#b78063",prega:"#713f46",sombraPele:"#95664f",boca:"#985f54"};
@@ -296,8 +296,12 @@ export function peregrino(){
 export function liberarCena(cena){
     const geometrias=new Set(),materiais=new Set(),texturas=new Set();
     cena.traverse(obj=>{
+        if(obj.isInstancedMesh)obj.dispose();
         if(obj.geometry)geometrias.add(obj.geometry);
-        for(const mat of Array.isArray(obj.material)?obj.material:[obj.material])if(mat){materiais.add(mat);if(mat.map)texturas.add(mat.map);}
+        for(const mat of Array.isArray(obj.material)?obj.material:[obj.material])if(mat){
+            materiais.add(mat);if(mat.map)texturas.add(mat.map);
+            for(const t of mat.userData.mapasDoTerreno??[])texturas.add(t);
+        }
     });
     for(const g of geometrias)g.dispose();for(const m of materiais)m.dispose();for(const t of texturas)t.dispose();
 }

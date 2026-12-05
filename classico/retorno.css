@@ -1,15 +1,24 @@
 .exe-web-site .retorno-ao-jogo {
-    margin: .2rem 0 1.1rem;
-    font-size: .9rem;
+    position:fixed;
+    right:max(.9rem,env(safe-area-inset-right));
+    bottom:max(.9rem,env(safe-area-inset-bottom));
+    z-index:90;
+    margin:0;
 }
-
-.retorno-ao-jogo a {
-    display: inline-block;
-    padding: .25rem 0;
-    text-underline-offset: .17em;
+.exe-web-site .retorno-ao-jogo a {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:.52rem 1.02rem;
+    color:#ffe6b7;
+    background:#35232d;
+    border:1px solid #d3ac72;
+    border-radius:4px;
+    box-shadow:0 3px 12px #1b101a45;
+    font:600 .95rem/1.35 system-ui,sans-serif;
+    text-decoration:none;
 }
-
-.retorno-ao-jogo a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-}
+.exe-web-site .retorno-ao-jogo a:hover {background:#57323d;}
+.exe-web-site .retorno-ao-jogo a:focus-visible {outline:3px solid #dcac62;outline-offset:3px;}
+.exe-web-site .exe-content {padding-bottom:4.2rem;}
+@media print { .exe-web-site .retorno-ao-jogo {display:none;} }

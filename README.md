@@ -2,7 +2,7 @@
 
 Jogo educativo baseado no curso de **Gabriela Araújo de Ávila** sobre a Catedral de Santiago de Compostela e a sociedade medieval. O menu oferece a campanha, a personalização do viajante, o prólogo e o [curso original](classico/index.html). A edição clássica recupera as páginas e a navegação da primeira publicação do repositório, `bbec0b2`.
 
-A campanha começa com um prólogo ilustrado. Em cada fase, salte entre as plataformas, passe pela bandeira e pegue o objeto do relicário. Depois, use as pistas do caderno ou visite a catedral para cumprir a missão. Cada selo abre a fase seguinte. Reúna os seis para ver o epílogo. O navegador guarda as bandeiras alcançadas, a aparência, a posição no mapa, as visitas e as conquistas. Os selos obtidos nas versões anteriores continuam válidos.
+A campanha começa com um prólogo ilustrado. Em cada fase, salte entre as plataformas, passe pela bandeira e pegue o objeto do relicário. Ele abre a atividade da fase ou indica o caminho até a galeria da catedral. Cada selo abre a fase seguinte. Reúna os seis para ver o epílogo. O navegador guarda as bandeiras alcançadas, a aparência, a posição no mapa, as visitas e as conquistas. Os selos obtidos nas versões anteriores continuam válidos.
 
 No computador, **WASD** e as **setas** movem o personagem. Segure **Shift** para correr e solte para voltar a andar. **Espaço** pula, **E** interage e **P** abre a pausa. No celular, arraste um dedo sobre a área do jogo para mover o analógico flutuante e use o outro para pular ou interagir. Há setas alternativas e assistência de salto nas bordas. Na pausa, você também pode ajustar o volume ou salvar e voltar ao menu.
 
@@ -19,6 +19,10 @@ O som dos passos acompanha a distância percorrida e muda entre a terra, a madei
 Cada missão libera a pergunta do selo correspondente. Descubra três pontos nos mapas do Caminho, acerte as cinco afirmações de verdadeiro ou falso, visite os seis espaços da catedral, monte o quebra-cabeça de 16 peças, acerte pelo menos quatro das seis rodadas do quiz do Pórtico e complete a cruzadinha sem revelar a solução. A resposta certa à pergunta final de cada etapa carimba o passaporte.
 
 O [acervo](atlas.html) também dá acesso direto às 15 páginas do curso e às atividades, incluindo a [planta comentada](html/planta.html#planta-interativa).
+
+Na feira, aproxime-se do tabuleiro de madeira e pressione **E** ou toque em **Jogar**. A **Mesa de jogos** reúne as atividades adaptadas do curso e um caça-palavras novo com vocabulário da expedição. Você também pode abrir a mesa pelo diário ou pelo passaporte. Em jogo livre, cada tabuleiro guarda seu próprio andamento. Os selos são conquistados nas missões da campanha.
+
+No passaporte, selecione um dos seis carimbos para consultar sua etapa e a pista correspondente. **Voltar ao jogo** retoma a exploração. O mesmo atalho aparece no epílogo e nas páginas do acervo.
 
 ## GitHub Pages
 
@@ -43,5 +47,7 @@ A fachada jogável toma a praça e a escadaria do Obradoiro como referência. No
 A imagem da concha sobre o caderno e as texturas de cantaria, granito do Obradoiro, lajes da nave e talha dourada foram criadas com ImageGen. As seis travessias e o interior tridimensional são interpretações artísticas inspiradas nos temas e na planta do curso. A trilha instrumental original [Vigília das Estrelas](jogo/audio/vigilia-das-estrelas.mp3) foi composta com ElevenLabs Music para o jogo. Ela começa após o primeiro comando, baixa de volume durante a leitura e acompanha a pausa e a retomada da partida.
 
 A arte do adro ao anoitecer no menu, o panorama que circunda o povoado, as texturas do calçamento e dos ramos de carvalho e o tríptico de vitrais foram criados com ImageGen. Os vitrais, a rosácea e as projeções coloridas compõem a interpretação gótica do jogo. As fotografias do acervo e do álbum trazem a atribuição indicada no curso.
+
+O arco de pedra sobre o rio Iso e o pequeno núcleo de Ribadiso, onde funcionava um hospital de peregrinos, inspiraram a ponte e sua relação com a estrada. As coberturas de lousa remetem às aldeias da serra de O Courel. O povoado combina essas referências em um percurso fictício. As texturas de alvenaria, castanheiro, telha, lousa, casca de carvalho, relva, ervas e margem fluvial foram criadas com ImageGen. [Ribadiso no Turismo de Galicia](https://blog.turismo.gal/ribadiso-e-o-camino-de-santiago/) · [Ponte de Ribadiso no Google Maps](https://www.google.com/maps/search/?api=1&query=Ponte+medieval+de+Ribadiso+Arz%C3%BAa) · [Aldeias de lousa de O Courel](https://blog.turismo.gal/las-aldeas-de-pizarra-de-o-courel-una-galicia-que-parece-de-otro-tiempo/).
 
 O [script de modelagem](jogo/modelos/fontes/modelar.py) produz o [modelo GLB](jogo/modelos/compostela.glb) e as coordenadas da trilha no Blender. As licenças do Three.js e das fontes acompanham os arquivos em `jogo/vendor` e `jogo/fontes`. A jornada, a galeria e as capas dos capítulos respeitam a preferência por movimento reduzido.

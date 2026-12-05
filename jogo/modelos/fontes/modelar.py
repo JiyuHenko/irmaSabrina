@@ -124,23 +124,28 @@ def make_land():
                 face(tri,tint(palette,rng.uniform(.984,1.014)))
     piso_caminhavel.extend(range(inicio,len(faces)))
     rim=rows[0]+[r[-1] for r in rows[1:]]+rows[-1][-2::-1]+[r[0] for r in rows[-2:0:-1]]
-    # O outeiro prolonga-se para além da área jogável. Ao contornar a
-    # cabeceira, a câmera pode recuar sobre a encosta ainda coberta de terra.
+    # Fora da área de jogo a encosta ainda sustenta a vista da câmera. Nas
+    # duas saídas do rio os anéis conservam o leito e a margem do mesmo meandro.
     def encosta(p,t):
-        x,y,z=p
-        peso=max(0,min(1,(x-2.1)/1.65))*max(0,min(1,(2.6-z)/2))
-        d=math.hypot(x,z)
-        x+=x/d*t*peso*4.6
-        z+=z/d*t*peso*4.6
-        nivel=y+(-.22-y)*t*t*(3-2*t)
-        return (x,nivel+.06*math.sin(x*.9+z)*math.sin(math.pi*t)*peso,z)
+        x,y,z=p;d=math.hypot(x,z);boca=max(0,min(1,(abs(z)-6.8)/.7))
+        z1=z+t*((1-boca)*z/d*5.1+boca*math.copysign(4.8,z))
+        x1=x+x/d*t*5.1
+        margem=abs(x-river(z))
+        acompanha=boca*max(0,min(1,(3.55-margem)/1.95))
+        x1+=(river(z1)+x-river(z)-x1)*acompanha
+        terreno_alto=y+(-.21-y)*t*t*(3-2*t)+.095*math.sin(.87*x1+.71*z1)*math.sin(t*math.pi)
+        peso_rio=boca*max(0,min(1,(2.40-margem)/1.27))
+        talude=max(0,min(1,(abs(x1-river(z1))-.52)/.62))
+        margem_y=.06+(.41+.055*math.cos(z1*1.3))*talude
+        nivel=terreno_alto+(margem_y-terreno_alto)*peso_rio*min(1,3*t)
+        if boca==1 and margem<=.53:nivel=.06
+        return x1,nivel,z1
     for i,a in enumerate(rim):
         b=rim[(i+1)%len(rim)]
-        if max(a[0],b[0])>2.1 and min(a[2],b[2])<2.6:
-            for j in range(5):
-                v=[encosta(p,t) for p,t in [(a,j/5),(b,j/5),(b,(j+1)/5),(a,(j+1)/5)]]
-                for tri in ((0,1,2),(0,2,3)):
-                    piso_caminhavel.append(len(faces));face([v[k] for k in tri],'74898c')
+        for j in range(10):
+            v=[encosta(p,t) for p,t in [(a,j/10),(b,j/10),(b,(j+1)/10),(a,(j+1)/10)]]
+            for tri in ((0,1,2),(0,2,3)):
+                piso_caminhavel.append(len(faces));face([v[k] for k in tri],'74898c')
         levels=[(1,None),(.995,-.025),(.97,-.38),(.9,-.88),(.84,-1.05)]
         def level(p,l):
             k,y=l
@@ -153,7 +158,22 @@ def make_land():
 
 
 STAGES=[(-8.55,3.25),(-7.05,-1.75),(-3.95,.72),(.88,3.47),(3.54,-.2),(7.65,-.82)]
-MAP_POINTS=[STAGES[0],(-9.1,1.2),STAGES[1],(-5.4,-2.0),STAGES[2],(-3,1.75),(-1.5,1.93),(.1,1.95),STAGES[3],(2.6,3.45),(3.07,1.53),STAGES[4],(4.55,-1.04),(6.18,-.78),STAGES[5]]
+MAP_POINTS=[STAGES[0],(-9.1,1.2),STAGES[1],(-5.4,-2.0),STAGES[2],(-3,1.75),(-1.5,1.92),(.1,1.92),(1.37,1.92),(1.41,2.16),(.91,2.59),STAGES[3],(2.6,3.45),(3.07,1.53),STAGES[4],(4.55,-1.04),(6.18,-.78),STAGES[5]]
+
+
+# A ponte de um arco e a aldeia compacta seguem o conjunto de Ribadiso, no Caminho Francês.
+Z_PONTE, MEIO_VAO, FIM_RAMPA = 1.92, 1.35, 1.94
+solidos_aldeia = []
+mesa_jogos = {}
+ALVENARIA = ('bcb4a3','ada99b','c3bbab','b2aba1')
+MADEIRA = ('986f4d','8b664b','a07b58','7c6048')
+TELHAS = ('bf8064','ae7059','bb785c')
+LOUSAS = ('8c939a','858d97','899197')
+PONTE = ('aaa89e','a7a598','b4afa1')
+LINHO = ('ba7967','d6c5a0','a69f81')
+MATERIAIS_ALDEIA = {'Alvenaria da aldeia': ALVENARIA, 'Madeira de castanheiro': MADEIRA,
+                     'Telha de barro': TELHAS, 'Lousa galega': LOUSAS,
+                     'Granito da ponte': PONTE, 'Linho da feira': LINHO}
 
 
 def path_samples():
@@ -165,7 +185,12 @@ def path_samples():
         for j in range(12):
             t=j/12
             point=.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3)
-            result.append(tuple(point))
+            x,z=point
+            if 5<=i<=7:
+                # A antiga curva ainda serve a viagem; os encontros da ponte são retos.
+                peso=max(0,min(1,(2.12-abs(x-river(Z_PONTE)))/.45))
+                z+=(Z_PONTE-z)*peso*peso*(3-2*peso)
+            result.append((x,z))
     stops.append(len(result))
     result.append(STAGES[-1])
     return result,stops
@@ -188,30 +213,55 @@ def chao(x,z):
     return elevation(x,z)
 
 
+def altura_ponte(dx):
+    # Dorso contínuo de granito; os encontros se encaixam no aterro dos dois lados.
+    return .79-.15*(dx/MEIO_VAO)**2
+
+
 def road_height(x,z):
-    dx=abs(x-river(1.92))
-    if abs(z-1.92)<.43 and dx<1.32: return .66+.14*(1-(dx/1.28)**2)-.012
-    if abs(z-1.92)<.43 and dx<1.75:
-        t=(dx-1.32)/.43
-        return (.66+.14*(1-(1.32/1.28)**2))*(1-t)+(chao(x,z)+.006)*t
-    return chao(x,z)+.006
+    solo=chao(x,z)+.009
+    d=abs(x-river(Z_PONTE))
+    if abs(z-Z_PONTE)>.75 or d>=FIM_RAMPA:
+        return solo
+    if d<=MEIO_VAO:
+        return altura_ponte(d)
+    t=(d-MEIO_VAO)/(FIM_RAMPA-MEIO_VAO)
+    return (1-t)*altura_ponte(MEIO_VAO)+t*solo
 
 
 def trail():
     route,stops=path_samples()
-    points=[];strip=[]
+    points=[];strip=[];anterior=None
+    cx=river(Z_PONTE)
     for i,(x,z) in enumerate(route):
         before=Vector(route[max(0,i-1)]);after=Vector(route[min(len(route)-1,i+1)])
-        diff=(after-before).normalized(); w=.26
-        side=Vector((-diff.y,diff.x))*w
-        pair=[(x+q*side.x,road_height(x+q*side.x,z+q*side.y),z+q*side.y) for q in [-1,-.67,-.33,0,.33,.67,1]]
-        points.append([round(v,4) for v in (x,road_height(x,z)+.022,z)])
+        diff=(after-before).normalized()
+        side=Vector((-diff.y,diff.x))*.26
+        cruzando=5*12<=i<=8*12
+        def altura(xx,zz):
+            return road_height(xx,zz) if cruzando else chao(xx,zz)+.009
+        pair=[(x+q*side.x,altura(x+q*side.x,z+q*side.y),z+q*side.y) for q in [-1,-.67,-.33,0,.33,.67,1]]
+        points.append([round(v,4) for v in (x,altura(x,z)+.022,z)])
         if strip:
-            col='c7b89c' if abs(x-river(z))>=1.26 else '9e8476'
-            for k in range(len(pair)-1):
-                for tri in [(strip[k],strip[k+1],pair[k+1]),(strip[k],pair[k+1],pair[k])]:
-                    piso_caminhavel.append(len(faces));face(tri,col)
-        strip=pair
+            # O tabuleiro e as duas rampas têm malha própria. Cortar as faixas
+            # exatamente nos encontros evita triângulos concorrentes sob a ponte.
+            lim=FIM_RAMPA
+            atual=pair
+            faixa_anterior=strip
+            ponte=cruzando
+            if ponte and anterior<cx-lim<=x:
+                t=(cx-lim-anterior)/(x-anterior)
+                atual=[(cx-lim,chao(cx-lim,a[2]+t*(b[2]-a[2]))+.009,a[2]+t*(b[2]-a[2])) for a,b in zip(strip,pair)]
+            elif ponte and anterior<=cx+lim<x:
+                t=(cx+lim-anterior)/(x-anterior)
+                faixa_anterior=[(cx+lim,chao(cx+lim,a[2]+t*(b[2]-a[2]))+.009,a[2]+t*(b[2]-a[2])) for a,b in zip(strip,pair)]
+            elif ponte and cx-lim<=x<=cx+lim:
+                atual=None
+            if atual:
+                for k in range(len(pair)-1):
+                    for tri in [(faixa_anterior[k],faixa_anterior[k+1],atual[k+1]),(faixa_anterior[k],atual[k+1],atual[k])]:
+                        piso_caminhavel.append(len(faces));face(tri,'c7b89c')
+        strip=pair;anterior=x
     # A pilgrim starts on an irregular, paved wayside court instead of at a cut ribbon.
     x,z=STAGES[0]
     def ponto_adro(i,r):
@@ -231,35 +281,54 @@ def trail():
 
 
 def ponte_de_pedra():
-    z=1.92
-    cx=river(z)
-    def tabuleiro(dx):
-        return .66+.14*(1-(dx/1.28)**2)
-    def tramo(d,e,baixo_d,baixo_e,alto_d,alto_e,largura,cor):
-        pontos=[(cx+xx,yy,z+lado*largura/2) for lado in (-1,1)
-                for xx,yy in [(d,baixo_d),(e,baixo_e),(e,alto_e),(d,alto_d)]]
-        solid(pontos,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],cor)
-    for i in range(15):
-        a,b=math.pi*i/15,math.pi*(i+1)/15
-        anel=[(.9*math.cos(t),.12+.40*math.sin(t)) for t in (a,b)]
-        extradorso=[(1.035*math.cos(t),.12+.54*math.sin(t)) for t in (b,a)]
-        perfil=anel+extradorso
-        pts=[(cx+dx,y,z+lado*.403) for lado in (-1,1) for dx,y in perfil]
-        cor=['b1a5a7','a3949a','c7b79b','baae9e'][i%4]
-        solid(pts,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],cor)
-        (d,yd),(e,ye)=extradorso
-        tramo(d,e,yd,ye,tabuleiro(d)-.036,tabuleiro(e)-.036,.75,'a3949a')
-    for lado in (-1,1):
-        tramo(lado*1.035,lado*1.31,-.10,-.05,tabuleiro(1.035)-.036,tabuleiro(1.31)-.036,.78,'82798a')
-    for i in range(18):
-        d,e=-1.31+i*2.62/18,-1.31+(i+1)*2.62/18
-        tramo(d,e,tabuleiro(d)-.043,tabuleiro(e)-.043,tabuleiro(d),tabuleiro(e),.805,'c7b89c')
-        piso_caminhavel.append(len(faces)-2)
+    z=Z_PONTE;cx=river(z)
+    def perfil(vertices_2d,prof,cor,centro_z=z):
+        pontos=[(cx+xx,yy,centro_z+lado*prof/2) for lado in (-1,1) for xx,yy in vertices_2d]
+        n=len(vertices_2d)
+        polys=[tuple(range(n)),tuple(range(n,2*n))]
+        polys += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+        solid(pontos,polys,cor)
+    # Intradorso completo por toda a largura, com aduelas de junta fina nas testas.
+    for i in range(21):
+        a,b=math.pi*i/21,math.pi*(i+1)/21
+        p,q=[(.92*math.cos(t),.085+.425*math.sin(t)) for t in (a,b)]
+        perfil([p,q,(q[0],altura_ponte(q[0])-.035),(p[0],altura_ponte(p[0])-.035)],.778,PONTE[0])
         for lado in (-1,1):
-            x=cx+(d+e)/2
-            y=tabuleiro((d+e)/2)-.018
-            box(x,z+lado*.369,y,.147,.092,.151,'a3949a' if i%3 else '82798a')
-            box(x,z+lado*.369,y+.145,.144,.113,.045,'d0c1b2')
+            junta=.0032
+            aro=[(r*math.cos(t),.085+h*math.sin(t)) for r,h,t in
+                 [(.918,.423,a+junta),(.918,.423,b-junta),(1.07,.557,b-junta),(1.07,.557,a+junta)]]
+            perfil(aro,.031,PONTE[i%3],z+lado*.395)
+    for lado in (-1,1):
+        a,b=lado*.918,lado*MEIO_VAO
+        perfil([(a,-.05),(b,-.05),(b,altura_ponte(b)-.035),(a,altura_ponte(a)-.035)],.78,PONTE[0])
+    for i in range(24):
+        a=-MEIO_VAO+i*MEIO_VAO/12;b=a+MEIO_VAO/12
+        ya,yb=altura_ponte(a),altura_ponte(b)
+        perfil([(a,ya-.042),(b,yb-.042),(b,yb),(a,ya)],.824,PONTE[2])
+        piso_caminhavel.append(len(faces)-2)
+        colors[-2]='c7b89c'
+        for lado in (-1,1):
+            eixo=z+lado*.374
+            perfil([(a,ya-.002),(b,yb-.002),(b,yb+.116),(a,ya+.116)],.078,PONTE[0],eixo)
+            t=.0025
+            perfil([(a+t,ya+.116),(b-t,yb+.116),(b-t,yb+.151),(a+t,ya+.151)],.103,PONTE[i%3],eixo)
+    for lado in (-1,1):
+        for j in range(8):
+            t=j/8;u=(j+1)/8
+            a=lado*(MEIO_VAO+(FIM_RAMPA-MEIO_VAO)*t)
+            b=lado*(MEIO_VAO+(FIM_RAMPA-MEIO_VAO)*u)
+            def canto(dx,t,k):
+                xx=cx+dx;zz=z+k*(.412*(1-t)+.265*t)
+                return (xx,road_height(xx,zz),zz)
+            p,q,r,s=canto(a,t,-1),canto(b,u,-1),canto(b,u,1),canto(a,t,1)
+            for tri in [(p,q,r),(p,r,s)]:
+                piso_caminhavel.append(len(faces));face(tri,'c7b89c')
+            for l,h in [(p,q),(s,r)]:
+                fundo=lambda v:(v[0],min(v[1]-.025,chao(v[0],v[2])-.065),v[2])
+                face([l,h,fundo(h),fundo(l)],PONTE[1],(0,0,l[2]-z))
+    # Rodapés tornam visível onde o piso elevado termina; os pés seguem a passagem livre.
+    for lado in (-1,1):
+        solidos_aldeia.append([round(cx,4),round(z+lado*.37,4),MEIO_VAO,.052])
 
 
 # Materiais das peças talhadas: pequenas diferenças de pigmento substituem a
@@ -636,34 +705,298 @@ def cathedral(x,z):
     escadaria(x,z)
 
 
-def house(x,z,yaw=0,scale=1):
-    y=elevation(x,z)-.05; s=scale
-    # Keep roofs axis aligned with the building; villages group around the route.
-    box(x,z,y,.73*s,.77*s,.57*s,rng.choice(['b6a6a5','baae9e','a49aaa']))
-    roof(x,z,y+.57*s,.86*s,.88*s,.35*s,rng.choice(['876575','836373','906875','776a7c']))
-    box(x+.18*s,z-.13*s,y+.67*s,.13*s,.13*s,.36*s,'b19c80')
-    box(x-.11*s,z+.392*s,y,.17*s,.025*s,.34*s,'72664e')
-    for dx in (-.24,.19):
-        box(x+dx*s,z+.395*s,y+.32*s,.105*s,.025*s,.13*s,'f4bf77')
-    box(x+.37*s,z+.04*s,y+.26*s,.017*s,.15*s,.195*s,'db975f')
-    # Recessed shutters, sills and eaves give the stone houses depth at eye level.
-    for dx in (-.24,.19):
-        for lado in (-1,1):
-            box(x+(dx+lado*.076)*s,z+.405*s,y+.308*s,.036*s,.017*s,.151*s,'695543')
-        box(x+dx*s,z+.411*s,y+.302*s,.153*s,.041*s,.018*s,'d0c1b2')
-        box(x+dx*s,z+.410*s,y+.315*s,.013*s,.011*s,.133*s,'584a3f')
-        box(x+dx*s,z+.410*s,y+.375*s,.107*s,.011*s,.012*s,'584a3f')
+def casa_galega(x,z,escala,indice,voltas):
+    # Com a frente para o caminho, os vãos atravessam a espessura real da parede.
+    frente=voltas*math.pi/2
+    co,si=round(math.cos(frente)),round(math.sin(frente))
+    l=.91*escala+.10;d=.72*escala+.10
+    amostras=[chao(x+co*u-si*v,z+si*u+co*v) for u in (-l/2,0,l/2) for v in (-d/2,0,d/2)]
+    base=max(amostras)+.008
+    piso=min(amostras)-.065
+    pe=.69+(.18 if indice in (0,3,5) else .026*(indice%3))
+    cumeeira=pe+.27+.061*(indice%3)
+    parede=ALVENARIA[indice%len(ALVENARIA)]
+    cobertura=(LOUSAS if indice in (1,3,6) else TELHAS)[indice%3]
+    def ponto(u,v,h):
+        return (x+co*u-si*v,base+h,z+si*u+co*v)
+    def caixa(u,v,h,w,depth,hh,col):
+        xx,yy,zz=ponto(u,v,h);box(xx,zz,yy,w,depth,hh,col,frente)
+    def viga(a,b,raio,col):
+        haste(ponto(*a),ponto(*b),raio,col,n=6)
+    # Tanto a pedra quanto o reboco assentam numa sapata contínua até à encosta.
+    caixa(0,0,piso-base,l+.018,d+.018,base-piso+.012,parede)
+    solidos_aldeia.append([x,z,round((l*abs(co)+d*abs(si))*.5+.02,3),round((d*abs(co)+l*abs(si))*.5+.02,3)])
+    esp=.063
+    def fachada(lado,largura,afastamento,aberturas):
+        # Sistema local de cada parede. V sempre aponta do vão para fora da casa.
+        c,s=[(1,0),(0,-1),(-1,0),(0,1)][lado]
+        def p(u,v):
+            return (c*u-s*(afastamento+v),s*u+c*(afastamento+v))
+        def pedaco(u,v,y,w,b,h,cor):
+            a,e=p(u,v);caixa(a,e,y,w if c else b,b if c else w,h,cor)
+        def repartir(u0,u1,y0,y1):
+            if u1-u0>1e-5 and y1-y0>1e-5:
+                pedaco((u0+u1)/2,-esp/2,y0,u1-u0,esp,y1-y0,parede)
+        inicio=-largura/2
+        for centro,w,baixo,alto,tipo in sorted(aberturas):
+            esq,dir=centro-w/2,centro+w/2
+            repartir(inicio,esq,0,pe);repartir(esq,dir,0,baixo);repartir(esq,dir,alto,pe);inicio=dir
+            # Ombreiras chanfradas, verga e peitoril de granito cortado.
+            for extremo in (esq-.020,dir+.020):
+                pedaco(extremo,-.030,baixo,.044,.085,alto-baixo,PONTE[(indice+1)%3])
+            pedaco(centro,-.028,alto,w+.097,.102,.043,PONTE[2])
+            pedaco(centro,-.021,max(0,baixo-.030),w+.089,.137,.034,PONTE[1])
+            if tipo=='porta':
+                pedaco(centro,-.061,0,w,.020,alto,'3d322d')
+                for k in range(5):
+                    pedaco(esq+(k+.5)*w/5,-.044,.008,w/5-.003,.018,alto-.014,MADEIRA[(indice+k)%4])
+                for h in (.13,alto*.82):
+                    pedaco(esq+w*.26,-.029,h,w*.47,.012,.018,'49443d')
+                pedaco(dir-.033,-.017,alto*.47,.021,.024,.023,'725b40')
+                xx,zz=p(centro,.073);wx,_,wz=ponto(xx,zz,0);solo=chao(wx,wz)
+                for k in range(max(1,min(4,math.ceil((base-solo)/.045)))):
+                    largura_deg=w+.095+k*.035
+                    altura_rel=-(k+1)*.04
+                    pedaco(centro,.070+k*.070,altura_rel,largura_deg,.09,.042,PONTE[2])
+            else:
+                pedaco(centro,-.055,baixo+.009,w-.012,.014,alto-baixo-.018,('ad8b5b','7c7661','655e51')[(indice+lado)%3])
+                pedaco(centro,-.037,baixo+.004,.015,.024,alto-baixo-.008,MADEIRA[3])
+                pedaco(centro,-.037,(alto+baixo)/2,w,.024,.014,MADEIRA[3])
+                for k in (-1,1):
+                    u=centro+k*(w*.72+.027)
+                    pedaco(u,.017,baixo,w*.41,.022,alto-baixo,MADEIRA[(indice+2)%4])
+                    for hh in (baixo+.029,alto-.036):
+                        pedaco(u,.032,hh,w*.40,.014,.013,'4a4037')
+        repartir(inicio,largura/2,0,pe)
+    janela_frente=(l*.245,.15,.285,.485,'janela')
+    entrada=(-l*.165,.205,0,.510,'porta')
+    fachada(0,l,d/2,[entrada,janela_frente])
+    fachada(1,d-2*esp,l/2,[(0,.14,.29,.50,'janela')])
+    fachada(2,l,d/2,[(l*.10,.13,.35,.54,'janela')])
+    fachada(3,d-2*esp,l/2,[(-.03,.14,.30,.49,'janela')])
+    # Paredes de empena e recobrimento da cobertura, com pequenos beirais.
     for lado in (-1,1):
-        box(x-.11*s+lado*.096*s,z+.405*s,y,.026*s,.055*s,.345*s,'d0c1b2')
-    box(x-.11*s,z+.409*s,y+.331*s,.226*s,.063*s,.039*s,'d0c1b2')
-    box(x-.11*s,z+.427*s,y,.232*s,.095*s,.021*s,'a3949a')
-    box(x+.18*s,z-.13*s,y+.99*s,.171*s,.171*s,.055*s,'a3949a')
-    box(x,z+.439*s,y+.555*s,.79*s,.024*s,.031*s,'645447')
+        u=lado*l/2;dentro=u-lado*.06
+        pts=[ponto(a,v,h) for a in [u,dentro] for v,h in [(-d/2,pe),(d/2,pe),(0,cumeeira)]]
+        solid(pts,[(0,1,2),(3,4,5),(0,3,4,1),(1,4,5,2),(2,5,3,0)],parede)
+    av=.077;largura=l/2+.05
+    for lado in (-1,1):
+        beiral=lado*(d/2+av)
+        beiral_y=pe-(cumeeira-pe)*av/(d/2)
+        pts=[ponto(u,v,h+dh) for dh in (0,.029) for u,v,h in
+             [(-largura,0,cumeeira),(largura,0,cumeeira),(largura,beiral,beiral_y),(-largura,beiral,beiral_y)]]
+        solid(pts,[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],cobertura)
+        caixa(0,beiral,beiral_y-.025,l+.101,.034,.036,MADEIRA[1])
+        for i in range(7):
+            u=(-.45+i*.15)*l
+            viga((u,lado*(d/2-.02),pe-.051),(u,beiral,beiral_y-.031),.013,MADEIRA[1])
+    for j in range(11):
+        u=-largura+j*2*largura/11
+        viga((u,0,cumeeira+.031),(u+2*largura/11-.002,0,cumeeira+.031),.030,cobertura)
+    # Molduras de esquina e chaminé atravessam a cobertura até a alvenaria.
+    for a in (-1,1):
+        for b in (-1,1):
+            for k in range(3):
+                caixa(a*(l/2-.03),b*(d/2-.028),.032+k*(pe-.1)/3,.088,.083,.067,PONTE[(k+indice)%3])
+    u=.20*l;v=-d*.21
+    caixa(u,v,pe-.06,.126,.135,cumeeira-pe+.186,parede)
+    caixa(u,v,cumeeira+.103,.159,.163,.031,PONTE[2])
+    caixa(u,v,cumeeira+.135,.108,.112,.013,'413c35')
+
+
+def feira(x,z,indice):
+    # Bancas de madeira com tábuas vazadas, cestos, pães, bilhas e pano tensionado.
+    largura=.89;prof=.45
+    ys=[chao(x+dx,z+dz) for dx in [-.41,.41] for dz in [-.21,.21]]
+    y=max(ys);tampo=y+.319
+    def ripado(a,b,r,cor):
+        haste((x+a[0],y+a[1],z+a[2]),(x+b[0],y+b[1],z+b[2]),r,cor,n=6)
+    for u in [-.405,.405]:
+        for v in [-.196,.196]:
+            base=chao(x+u,z+v)-.037;topo=y+(.87 if v<0 else .73)
+            box(x+u,z+v,base,.039,.041,topo-base,MADEIRA[1])
+            ripado((u,.51,v),(u-(.105 if u>0 else -.105),.69,v),.013,MADEIRA[2])
+    for i in range(5):
+        box(x,z-.184+i*.092,tampo,largura,.089,.031,MADEIRA[(i+indice)%4])
+    for lado in (-1,1):
+        box(x,z+lado*.191,tampo-.082,.85,.035,.085,MADEIRA[3])
+        box(x+lado*.39,z,tampo-.077,.04,.42,.079,MADEIRA[2])
+    ripado((-.42,.15,-.196),(.42,.15,-.196),.025,MADEIRA[3])
+    ripado((-.423,.865,-.196),(.423,.865,-.196),.023,MADEIRA[3])
+    ripado((-.423,.73,.196),(.423,.73,.196),.023,MADEIRA[1])
+    def pano(u,v):
+        t=(v+.287)/.59
+        flecha=.032*(1-(2*u/.99)**2)+.019*math.sin(t*math.pi)
+        return (x+u,y+.88-.147*t-flecha,z+v)
+    for i in range(9):
+        a=-.495+i*.11;b=a+.11
+        cor=LINHO[1] if i%2 else LINHO[indice*2]
+        for j in range(5):
+            c=-.287+j*.118;d=c+.118
+            p,q,r,s=pano(a,c),pano(b,c),pano(b,d),pano(a,d)
+            face((p,q,r,s),cor);face([(xx,yy-.0015,zz) for xx,yy,zz in [p,q,r,s]],cor,(0,-1,0))
+        p=pano(a,.303);q=pano(b,.303);meio=pano((a+b)/2,.303)
+        contorno=[p,q,(q[0],q[1]-.034,q[2]),(meio[0],meio[1]-.051,meio[2]),(p[0],p[1]-.034,p[2])]
+        face(contorno,cor,(0,0,1));face(contorno,cor,(0,0,-1))
+    def cesto(u,v,cor):
+        yy=tampo+.031
+        torneado(x+u,z+v,yy,[(0,.071),(.013,.078),(.052,.092),(.064,.093),(.071,.086)],cor,14)
+        for i in range(2):
+            taper(x+u,z+v,yy+.025+i*.027,.088+i*.005,.088+i*.005,.007,'ab8860',14)
+        return yy+.052
+    for i,(u,v) in enumerate([(-.275,.06),(-.015,.035)]):
+        b=cesto(u,v,MADEIRA[0])
+        for j in range(7):
+            a=j*TAU/6;xx=x+u+(0 if j==6 else .051)*math.cos(a);zz=z+v+(0 if j==6 else .050)*math.sin(a)
+            if indice==0:
+                col=('ab613f','a66d38','86905b')[(i+j)%3]
+                torneado(xx,zz,b+(.035 if j==6 else 0),[(0,.017),(.012,.029),(.038,.028),(.048,.013)],col,8)
+            else:
+                torneado(xx,zz,b+(.017 if j==6 else 0),[(0,.024),(.012,.041),(.032,.033),(.047,.013)],'c79560',8)
+    if indice==0:
+        # Alquerque de doze: linhas incisas em madeira e fichas de duas cores.
+        centro_x,centro_z=x+.235,z+.018
+        nivel=tampo+.055
+        mesa_jogos.update(ponto=[round(centro_x,4),round(nivel+.021,4),round(centro_z,4)],
+                          acesso=[round(x+.26,4),round(z+.37,4)])
+        box(centro_x,centro_z,tampo+.031,.313,.313,.023,MADEIRA[2])
+        box(centro_x,centro_z,nivel-.002,.283,.283,.004,'bf9f6e')
+        def traço(i,j,k,l):
+            a=(centro_x+(i-2)*.057,nivel+.003,centro_z+(j-2)*.057)
+            b=(centro_x+(k-2)*.057,nivel+.003,centro_z+(l-2)*.057)
+            haste(a,b,.0022,'504437',n=4)
+        for i in range(5):
+            traço(i,0,i,4);traço(0,i,4,i)
+        for i in (0,2):
+            for j in (0,2):
+                traço(i,j,i+2,j+2);traço(i+2,j,i,j+2)
+        for i,j in [(0,0),(2,0),(3,1),(1,2),(4,4),(2,3),(0,4),(3,3)]:
+            taper(centro_x+(i-2)*.057,centro_z+(j-2)*.057,nivel+.006,
+                  .016,.014,.013,'ded1ab' if j<3 else '5d3734',10)
+    else:
+        for i in range(3):
+            u=.135+i*.091;v=.05 if i%2 else -.04
+            torneado(x+u,z+v,tampo+.031,[(0,.027),(.015,.034),(.044,.047),(.075,.032),(.091,.020),(.103,.022)],
+                     ['a97459','c89875','95846a'][i],12)
+        for i in range(2):
+            xx=x+.22+i*.085;zz=z+.07
+            torneado(xx,zz,tampo+.032,[(0,.024),(.025,.039),(.033,.041)],'b8a086',10)
+    # Uma barrica de aduelas com aros e uma caixa apoiam no mesmo piso que o jogador.
+    xx=x-largura/2-.11;zz=z+.064;solo=chao(xx,zz)-.014
+    torneado(xx,zz,solo,[(0,.078),(.035,.089),(.133,.098),(.235,.083),(.249,.079)],MADEIRA[0],12)
+    for t,r in [(.036,.091),(.18,.094),(.224,.088)]:
+        taper(xx,zz,solo+t,r,r,.011,'5e5c52',12)
+    for xx in [x-.15,x+.12]:
+        zz=z-.023;ay=chao(xx,zz)-.005
+        for i in range(3):
+            for v in [-.1,.1]:box(xx,zz+v,ay+i*.049,.213,.018,.038,MADEIRA[(i+1)%4])
+            for u in [-.098,.098]:box(xx+u,zz,ay+i*.049,.018,.20,.038,MADEIRA[i%4])
+    solidos_aldeia.extend([[x,z,.453,.23],[x-largura/2-.11,z+.064,.10,.10]])
+
+
+def penedo(x,z,raio,altura,semente):
+    # Bloco rolado: os anéis irregulares enterram a base e quebram o contorno da coroa.
+    local=random.Random(semente);n=8
+    eixo=local.uniform(0,TAU);alongamento=local.uniform(.59,.85)
+    y=chao(x,z)-altura*.35
+    vertices_rocha=[]
+    for fila,(rr,h) in enumerate([(.73,-.14),(1,.20),(.83,.68),(.44,.91)]):
+        for i in range(n):
+            a=TAU*i/n+.05*fila+local.uniform(-.067,.067)
+            r=rr*raio*local.uniform(.91,1.09);u=r*math.cos(a);v=r*math.sin(a)*alongamento
+            vertices_rocha.append((x+u*math.cos(eixo)-v*math.sin(eixo),y+altura*(h+local.uniform(-.09,.09)),
+                                   z+v*math.cos(eixo)+u*math.sin(eixo)))
+    cume=(x+.12*raio,y+altura,z-.09*raio)
+    paleta=('97958a','a09c8d','9a978c','a59e90','888879')
+    for k in range(3):
+        for i in range(n):
+            a=k*n+i;b=k*n+(i+1)%n;c=b+n;d=a+n
+            normal=(vertices_rocha[a][0]-x,.1*k,vertices_rocha[a][2]-z)
+            for v in ((a,b,c),(a,c,d)):
+                face([vertices_rocha[t] for t in v],paleta[local.randrange(len(paleta))],normal)
+    for i in range(n):face([vertices_rocha[3*n+i],vertices_rocha[3*n+(i+1)%n],cume],paleta[i%len(paleta)])
+
+
+def capela_do_caminho(x,z):
+    y=max(chao(x+xx,z+zz) for xx in [-.35,.35] for zz in [-.46,.46])+.006
+    frente=x-.35
+    box(x,z,y-.31,.706,.926,.32,ALVENARIA[1])
+    box(x+.318,z,y,.064,.92,.64,ALVENARIA[0])
+    for lado in (-1,1):
+        box(x,z+lado*.434,y,.64,.054,.64,ALVENARIA[0])
+        box(frente+.034,z+lado*.295,y,.068,.330,.64,ALVENARIA[0])
+    raio=.13;nasc=.36
+    # Verga em arco e tímpano de pedra. O portal recua para dentro da nave.
+    for j in range(14):
+        a,b=j*math.pi/14,(j+1)*math.pi/14
+        a1,ya=raio*math.cos(a),nasc+raio*math.sin(a);b1,yb=raio*math.cos(b),nasc+raio*math.sin(b)
+        face([(frente,y+ya,z+a1),(frente,y+yb,z+b1),(frente,y+.64,z+b1),(frente,y+.64,z+a1)],ALVENARIA[0],(-1,0,0))
+    for b in (-1,1):box(frente,z+b*.147,y,.087,.039,nasc,PONTE[2])
+    arco_talhado(frente,z,y+nasc,raio,.047,.094,PONTE[1],rot=math.pi/2)
+    arch(frente+.049,z,y,.266,nasc+raio,'514439',-1)
+    for j in range(6):
+        u=(j-2.5)*.042
+        h=nasc+math.sqrt(max(0,(raio-.016)**2-u*u))
+        box(frente+.039,z+u,y,.013,.0396,h,MADEIRA[(j+1)%4])
+    for b in (-1,1):
+        for h in [.155,.325]:box(frente+.028,z+b*.075,y+h,.013,.086,.014,'4a4944')
+    for j in range(2):
+        xx=frente-.035-.075*j
+        base=min(y-.062*j-.033,chao(xx,z)-.010)
+        box(xx,z,base,.107,.358+j*.040,max(.021,y+.019-j*.035-base),PONTE[2])
+    # As duas empenas sustentam a armação longitudinal e as duas águas.
+    for xx in [frente,x+.35]:
+        pts=[(a,y+h,z+v) for a in [xx,xx+(.046 if xx==frente else -.046)]
+             for v,h in [(-.46,.64),(.46,.64),(0,.92)]]
+        solid(pts,[(0,1,2),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)],ALVENARIA[0])
+    for b in (-1,1):
+        pts=[(x+u,y+h+dy,z+v) for dy in [0,.03] for u,v,h in
+             [(-.38,0,.92),(.39,0,.92),(.39,b*.506,.61),(-.38,b*.506,.61)]]
+        solid(pts,[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],TELHAS[1])
+    # Espadaña: dois sinos modelados dentro dos vãos, sob um remate com cruz.
+    f=frente+.052;nivel=y+.85
+    box(f,z,nivel-.055,.14,.49,.092,PONTE[1])
+    for i in (-1,0,1):box(f,z+i*.18,nivel+.025,.106,.055,.176,PONTE[0])
+    for i in [-1,1]:
+        v=z+i*.09
+        arco_talhado(f,v,nivel+.192,.062,.030,.107,PONTE[1],rot=math.pi/2,partes=9)
+        box(f,v,nivel+.162,.029,.133,.019,MADEIRA[3])
+        torneado(f,v,nivel+.058,[(0,.039),(.011,.046),(.029,.032),(.057,.023),(.076,.018),(.10,.011)],'8a7756',12)
+        taper(f,v,nivel+.047,.011,.010,.021,'5e4c3e',8)
+    box(f,z,nivel+.263,.134,.437,.028,PONTE[2])
+    pts=[(a,nivel+h,z+v) for a in [f-.066,f+.066] for v,h in [(-.208,.29),(.208,.29),(0,.385)]]
+    solid(pts,[(0,1,2),(3,4,5),(0,3,4,1),(1,4,5,2),(2,5,3,0)],PONTE[0])
+    box(f,z,nivel+.37,.022,.018,.123,'554f45');box(f,z,nivel+.438,.020,.089,.017,'554f45')
+    for b in [-1,1]:
+        zz=z+b*.463
+        arch(x+.05,zz,y+.268,.138,.27,'55564d')
+        for i in (-1,1):box(x+.05+i*.079,zz,y+.25,.029,.047,.22,PONTE[1])
+        arco_talhado(x+.05,zz,y+.465,.072,.025,.046,PONTE[2],partes=9)
+
+
+def lampiao(x,z):
+    solo=chao(x,z)-.026
+    # Sapata de granito, fuste de ferro torneado e lanterna de seis vidraças.
+    torneado(x,z,solo,[(0,.084),(.023,.096),(.048,.095),(.069,.073),(.094,.064)],PONTE[1],8)
+    torneado(x,z,solo+.083,[(0,.050),(.037,.051),(.057,.034),(.11,.030),(.14,.022),
+             (.406,.017),(.426,.033),(.445,.033),(.466,.023)],'4d4c48',10)
+    base=solo+.549
+    torneado(x,z,base,[(0,.030),(.013,.044),(.039,.065),(.051,.067)],'58554e',6)
+    taper(x,z,base+.047,.054,.073,.141,'cb9c61',6)
+    for j in range(6):
+        a=TAU*j/6
+        p=(x+.059*math.cos(a),base+.043,z+.059*math.sin(a))
+        q=(x+.077*math.cos(a),base+.193,z+.077*math.sin(a))
+        haste(p,q,.0048,'484641',n=5)
+    torneado(x,z,base+.184,[(0,.081),(.011,.087),(.025,.085),(.039,.068),(.070,.032),(.084,.017)],'55534d',6)
+    taper(x,z,base+.265,.014,.003,.032,'756a55',8)
+    solidos_aldeia.append([x,z,.074,.074])
+
 
 
 def tree(x,z,h,pine=True):
     inicio=len(faces)
-    y=elevation(x,z)-.025
+    y=chao(x,z)-.025
     taper(x,z,y,.087*h,.048*h,.48*h,'786647',6)
     if pine:
         co=rng.choice(['3f645d','365d5b','496d63','486966','476c68'])
@@ -679,28 +1012,12 @@ def tree(x,z,h,pine=True):
 
 def dress(route):
     houses=[(-8.35,-1.72,.90),(-9.0,-1.1,.78),(-7.9,-2.8,.95),(-6.76,-3.12,.90),
-            (-5.65,-3.43,.76),(1.1,1.51,.83),(2.12,1.36,.68),(8.1,1.1,.83),(8.85,.19,.70)]
-    for x,z,s in houses:house(x,z,scale=s)
+            (-5.65,-3.43,.76),(1.1,1.23,.83),(2.12,1.36,.68),(8.1,1.1,.83),(8.85,.19,.70)]
+    for i,(x,z,scale) in enumerate(houses):
+        casa_galega(x,z,scale,i,[3,3,0,0,0,0,0,1,1][i])
     for x,z in postes_trilha():
-        y=chao(x,z)-.012
-        taper(x,z,y,.088,.072,.071,'8f8792',8)
-        taper(x,z,y+.071,.026,.018,.428,'5a5361',8)
-        taper(x,z,y+.499,.050,.072,.026,'6e6268',4,angle=math.pi/4)
-        taper(x,z,y+.525,.061,.072,.112,'f4bf77',4,angle=math.pi/4)
-        for a in [math.pi/4+j*math.pi/2 for j in range(4)]:
-            taper(x+.049*math.cos(a),z+.049*math.sin(a),y+.521,.005,.005,.122,'584a3f',5)
-        taper(x,z,y+.637,.09,.018,.065,'64565d',4,angle=math.pi/4)
-        taper(x,z,y+.700,.013,0,.04,'64565d',6)
-    # Pilgrimage chapel with campanile beside the first bend.
-    x,z=-8.09,1.15;y=elevation(x,z)
-    box(x,z,y,.70,.92,.56,'d9c6a4');roof(x,z,y+.56,.83,1.04,.4,'b97755')
-    box(x-.27,z+.39,y+.5,.30,.30,.6,'d8c3a3');arch(x-.27,z+.55,y+.8,.14,.23,'675f50')
-    taper(x-.27,z+.39,y+1.08,.24,.025,.27,'8b8674',4,angle=math.pi/4)
-    arch(x-.352,z+.015,y+.02,.215,.385,'504758',-1)
-    arch(x-.356,z+.015,y+.033,.165,.325,'72664e',-1)
-    arch(x-.425,z+.375,y+.80,.145,.231,'504758',-1)
-    for lado in (-1,1):
-        box(x-.361,z+.015+lado*.118,y+.015,.041,.035,.27,'d0c1b2')
+        lampiao(x,z)
+    capela_do_caminho(-8.09,1.15)
     # Stone cruceiro and a half-ruined arch (the sculpture stage).
     x,z=4.57,.3;y=elevation(x,z)
     for i in range(3):box(x,z,y+i*.10,.71-i*.14,.71-i*.14,.105,'aa9f82')
@@ -708,21 +1025,16 @@ def dress(route):
     for x,z in [(-4.3,-.46),(.25,4.32),(3.0,-1.68)]:
         y=elevation(x,z);box(x,z,y,.09,.09,.62,'745b3f');box(x+.06,z,y+.49,.34,.075,.115,'ba9362')
     # A wayside market, walled garden and stone gates give each bend a landmark.
-    for x,z,col in [(1.75,2.62,'985c69'),(-5.27,-2.93,'8c7e90')]:
-        y=elevation(x,z)
-        box(x,z,y+.1,.65,.40,.26,'796859')
-        for dx in (-.30,.30):
-            for dz in (-.18,.18):box(x+dx,z+dz,y+.22,.04,.04,.49,'64565d')
-        for stripe in range(5):
-            box(x-.30+stripe*.15,z,y+.69,.153,.53,.045,col if stripe%2==0 else 'c8b9ac')
+    feira(1.75,2.62,0)
+    feira(-5.27,-2.93,1)
     for x,z in [(-4.4,4.18)]:
         for i in range(6):
             ax=x+i*.20;ay=elevation(ax,z)
             box(ax,z,ay-.02,.19,.11,.29 if i in (0,5) else .17,'8b8385')
     for x,z in [(-7.1,-5.20),(-3.17,-4.62),(8.35,4.51),(5.90,3.85),(3.20,-4.70)]:
         for _ in range(4):
-            ax=x+rng.uniform(-.35,.35);az=z+rng.uniform(-.30,.30);ay=elevation(ax,az)
-            taper(ax,az,ay-.07,.27,.16,rng.uniform(.24,.53),'88828e',5,stretch=.76,angle=rng.uniform(0,3))
+            ax=x+rng.uniform(-.35,.35);az=z+rng.uniform(-.30,.30)
+            penedo(ax,az,.27,rng.uniform(.24,.48),int(rng.random()*100000))
     for cx,cz,radius,n in [(-7.4,-4.4,2.3,33),(-3.6,-4.85,1.3,18),(.8,-4.55,1.85,31),(7.35,3.65,2.15,29),(-5.6,4.55,1.6,21),(-9.4,.2,1.15,11)]:
         grown=[]
         for _ in range(n*3):
@@ -741,8 +1053,8 @@ def dress(route):
         if abs(x-river(z))>.78 and any((x-a)**2+(z-b)**2<.43**2 for a,b in route):continue
         if 5.33<x<9.97 and -7.18<z<-.12:
             continue
-        y=elevation(x,z);s=rng.uniform(.09,.29)
-        taper(x,z,y-.04,s,s*.70,s*.65,rng.choice(['a7aa8e','afa88c','b4ac91']),5,stretch=.68,angle=rng.random())
+        tamanho=rng.uniform(.09,.29)
+        penedo(x,z,tamanho,tamanho*.79,i+444)
 
 
 def postes_trilha():
@@ -750,6 +1062,55 @@ def postes_trilha():
     pontos[0]=(STAGES[0][0]+.63,STAGES[0][1]+.41)
     pontos[-1]=(6.23,-.57)
     return [(round(x,4),round(z,4)) for x,z in pontos]
+
+
+def compactar_atributos_glb(arquivo):
+    """Empacota normais e cores em inteiros normalizados sem alterar a geometria."""
+    import struct
+    import numpy as np
+
+    bruto=arquivo.read_bytes()
+    tamanho_json=struct.unpack_from('<I',bruto,12)[0]
+    doc=json.loads(bruto[20:20+tamanho_json])
+    origem=memoryview(bruto)[28+tamanho_json:]
+    destino=bytearray()
+    usos={}
+    for malha in doc['meshes']:
+        for primitiva in malha['primitives']:
+            for tipo in ('NORMAL','COLOR_0'):
+                a=doc['accessors'][primitiva['attributes'][tipo]]
+                usos[a['bufferView']]=(a,tipo)
+    for i,view in enumerate(doc['bufferViews']):
+        inicio=view.get('byteOffset',0)
+        dados=origem[inicio:inicio+view['byteLength']]
+        if i in usos:
+            acessor,tipo=usos[i]
+            if (acessor['type'],acessor['componentType'],acessor.get('byteOffset',0))!=('VEC3',5126,0) or 'byteStride' in view:
+                raise ValueError('O formato de atributos exportado pelo Blender mudou.')
+            valores=np.frombuffer(dados,dtype='<f4').reshape(acessor['count'],3)
+            # Alinhar o início de cada vértice a quatro bytes, inclusive VEC3.
+            normal=tipo=='NORMAL'
+            codificado=np.zeros((len(valores),4),dtype='i1' if normal else '<u2')
+            codificado[:,:3]=np.rint(np.clip(valores,-1 if normal else 0,1)*(127 if normal else 65535))
+            dados=codificado.tobytes()
+            view['byteStride']=4 if normal else 8
+            acessor['componentType']=5120 if normal else 5123
+            acessor['normalized']=True
+        view['byteOffset']=len(destino)
+        view['byteLength']=len(dados)
+        destino.extend(dados)
+        destino.extend(b'\0'*(-len(destino)%4))
+    doc['buffers'][0]['byteLength']=len(destino)
+    for campo in ['extensionsUsed','extensionsRequired']:
+        if 'KHR_mesh_quantization' not in doc.setdefault(campo,[]):
+            doc[campo].append('KHR_mesh_quantization')
+    header=json.dumps(doc,ensure_ascii=False,separators=(',',':')).encode('utf8')
+    header+=b' '*(-len(header)%4)
+    with arquivo.open('wb') as f:
+        f.write(struct.pack('<4sIIII',b'glTF',2,28+len(header)+len(destino),len(header),0x4e4f534a))
+        f.write(header)
+        f.write(struct.pack('<II',len(destino),0x004e4942));f.write(destino)
+
 
 
 def export():
@@ -762,6 +1123,8 @@ def export():
     dados=json.loads((OUT/'trilha.json').read_text(encoding='utf-8'))
     dados['catedral']={'paredes':paredes_catedral,'guardas':guardas_escadas,'subida':rota_escada,
                       'porta':rota_escada[-1]}
+    dados['aldeia']=solidos_aldeia
+    dados['mesaJogos']=mesa_jogos
     dados['bosque']=bosque
     dados['postes']=postes_trilha()
     (OUT/'trilha.json').write_text(json.dumps(dados,separators=(',',':')),encoding='utf-8')
@@ -777,13 +1140,17 @@ def export():
     obj=bpy.data.objects.new('Expedição Compostela',mesh);bpy.context.collection.objects.link(obj);mesh.materials.append(mat)
     # Self-lit stained glass and lanterns keep their amber/ruby color at moonrise.
     glass_indices={}
-    for pigment,kind in [('f4bf77','Lanterna de âmbar'),('bc6c79','Vitral rubi'),('db975f','Vitral dourado')]:
+    for pigment,kind in [('f4bf77','Lanterna de âmbar'),('cb9c61','Lamparina de azeite'),('bc6c79','Vitral rubi'),('db975f','Vitral dourado')]:
         glass=bpy.data.materials.new(kind);glass.use_nodes=True
         glass_bsdf=glass.node_tree.nodes.get('Principled BSDF')
         rgb=tuple((int(pigment[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
         glass_bsdf.inputs['Base Color'].default_value=(0,0,0,1)
         glass_bsdf.inputs['Emission Color'].default_value=rgb
         glass_bsdf.inputs['Emission Strength'].default_value=1.
+        if kind=='Lamparina de azeite':
+            glass_bsdf.inputs['Base Color'].default_value=rgb
+            glass_bsdf.inputs['Emission Strength'].default_value=.40
+            glass_bsdf.inputs['Roughness'].default_value=.30
         glass_indices[pigment]=len(mesh.materials);mesh.materials.append(glass)
     for poly,col in zip(mesh.polygons,colors):
         if col in glass_indices:poly.material_index=glass_indices[col]
@@ -795,9 +1162,19 @@ def export():
         material=mat.copy();material.name=nome;mesh.materials.append(material)
         for i in range(inicio_catedral,fim_catedral):
             if colors[i] in pigmentos:mesh.polygons[i].material_index=len(mesh.materials)-1
+    materiais_aldeia={}
+    for nome,paleta in MATERIAIS_ALDEIA.items():
+        material=mat.copy();material.name=nome;mesh.materials.append(material)
+        for col in paleta:materiais_aldeia[col]=len(mesh.materials)-1
+    granito=next(i for i,m in enumerate(mesh.materials) if m.name=='Granito esculpido')
+    for col in ('97958a','a09c8d','9a978c','a59e90','888879'):
+        materiais_aldeia[col]=granito
+    for i,col in enumerate(colors):
+        if col in materiais_aldeia:mesh.polygons[i].material_index=materiais_aldeia[col]
     solo=mat.copy();solo.name="Piso percorrivel";mesh.materials.append(solo)
     for i in piso_caminhavel:mesh.polygons[i].material_index=len(mesh.materials)-1
     bpy.ops.export_scene.gltf(filepath=str(OUT/'compostela.glb'),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
+    compactar_atributos_glb(OUT/'compostela.glb')
     print(f'Diorama: {len(faces)} faces. Blender {bpy.app.version_string}')
 
 

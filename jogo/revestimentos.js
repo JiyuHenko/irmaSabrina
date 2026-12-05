@@ -1,134 +1,132 @@
-import {CanvasTexture, Color, Float32BufferAttribute, RepeatWrapping, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import {CanvasTexture, Color, Float32BufferAttribute, RepeatWrapping, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=20925268a5a4";
 
-// O GLB une o povoado em uma malha de cores por vértice. Reagrupamos as faces
-// por ofício para que terreno, lajes, ardósia e cantaria tenham escala física.
+import {desgasteDaAldeia,mesclarTerreno} from "./terreno.js?v=20925268a5a4";
+
 const rocha=new Set(["b1a5a7","d0c1b2","a3949a","82798a","d9c6a4","d8c3a3","b6a6a5","baae9e","a49aaa","c4b191","aa9f82","c7b79b","b9ac8e","c9b99e","8b8385","8f8792"]);
 const telha=new Set(["876575","836373","906875","776a7c","776576","605c72","827081","b97755","8b8674"]);
-function telaMaterial(pintar) {
-    const canvas=document.createElement("canvas");canvas.width=canvas.height=256;
-    const ctx=canvas.getContext("2d");pintar(ctx);
-    const mapa=new CanvasTexture(canvas);mapa.colorSpace=SRGBColorSpace;mapa.wrapS=mapa.wrapT=RepeatWrapping;mapa.anisotropy=4;
+
+async function carregar(url) {
+    const imagem=new Image();
+    imagem.src=url;
+    try { await imagem.decode(); } catch { return null; }
+    const mapa=new CanvasTexture(imagem);
+    mapa.colorSpace=SRGBColorSpace;mapa.wrapS=mapa.wrapT=RepeatWrapping;mapa.anisotropy=4;
     return mapa;
 }
-function grao(ctx,rng,total,tons,comprimento){
-    for(let i=0;i<total;i++){
-        ctx.fillStyle=tons[i%tons.length];
-        ctx.fillRect(rng()*256,rng()*256,.55+rng()*comprimento,.55+rng()*1.8);
+
+// A trama continua a cor do tecido do próprio modelo. Nos capitéis usamos
+// uma amostra do interior do silhar, sem as juntas entre os blocos.
+function detalhe(granito,linho) {
+    const tela=document.createElement("canvas");tela.width=tela.height=128;
+    const c=tela.getContext("2d");
+    if(linho){
+        c.fillStyle="#e2d8bf";c.fillRect(0,0,128,128);
+        for(let i=0;i<128;i+=4){
+            c.fillStyle="#b3a58b";c.fillRect(i,0,1,128);c.fillRect(0,i,128,1);
+            c.fillStyle="#fff7e5";
+            for(let j=(i%8 ? 4 : 0);j<128;j+=8)c.fillRect(i+1,j+1,2,3);
+        }
+    }else{
+        if(!granito)return null;
+        c.drawImage(granito.image,410,24,100,100,0,0,128,128);
+        c.fillStyle="rgba(250,246,235,.55)";c.fillRect(0,0,128,128);
     }
+    const mapa=new CanvasTexture(tela);mapa.colorSpace=SRGBColorSpace;
+    mapa.wrapS=mapa.wrapT=RepeatWrapping;mapa.anisotropy=4;return mapa;
 }
-export async function revestirPovoado(cena,url){
-    let estado=3150;
-    const rng=()=>{estado=(Math.imul(estado,1664525)+1013904223)>>>0;return estado/4294967296;};
-    const relva=telaMaterial(ctx=>{
-        ctx.fillStyle="#9ca48e";ctx.fillRect(0,0,256,256);
-        for(let i=0;i<160;i++){
-            const x=rng()*256,y=rng()*256,r=5+12*rng(),grad=ctx.createRadialGradient(x,y,0,x,y,r);
-            grad.addColorStop(0,i%3?"#b9b98e81":"#68796866");grad.addColorStop(1,"#97978000");ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,2*r,2*r);
-        }
-        grao(ctx,rng,6000,["#b0b29b8a","#65765e5b","#e3d8ab59"],3);
-    });
-    const pedras=telaMaterial(ctx=>{
-        ctx.fillStyle="#82786f";ctx.fillRect(0,0,256,256);
-        for(let j=-1;j<9;j++)for(let i=-1;i<8;i++){
-            const x=i*42.667+(j%2)*21.333,y=j*32,c=160+Math.floor(rng()*41);
-            ctx.beginPath();ctx.roundRect(x+1.5,y+1.5,39.7,29,[5,4,6,3]);ctx.fillStyle=`rgb(${c+15},${c+7},${c})`;ctx.fill();
-            ctx.beginPath();ctx.moveTo(x+4,y+25);ctx.lineTo(x+5,y+6);ctx.lineTo(x+13,y+3.5);ctx.lineTo(x+35,y+3.5);ctx.strokeStyle="#f5e7d458";ctx.stroke();
-        }
-        grao(ctx,rng,5800,["#6a5d573b","#e4d7c948"],2.8);
-    });
-    const ardosia=telaMaterial(ctx=>{
-        ctx.fillStyle="#777078";ctx.fillRect(0,0,256,256);
-        for(let j=-1;j<9;j++)for(let i=-1;i<8;i++){
-            const x=i*42.667+(j%2)*21.333,y=j*32,c=149+Math.floor(rng()*42);
-            ctx.beginPath();ctx.roundRect(x+1,y-4,40.5,35,[0,0,8,5]);ctx.fillStyle=`rgb(${c},${c-6},${c-3})`;ctx.fill();
-            ctx.fillStyle="#f1dfd532";ctx.fillRect(x+7,y+29,24,1.5);
-        }
-        grao(ctx,rng,2600,["#4b4b5537","#eddcd838"],2.6);
-    });
-    const imagem=new Image(),calcada=new Image(),silhares=new Image();imagem.src=url;
-    calcada.src=new URL("./modelos/texturas/calcada-galega.webp?v=ea98ae4d44f2",import.meta.url).href;
-    silhares.src=new URL("./modelos/texturas/granito-compostela.webp?v=ea98ae4d44f2",import.meta.url).href;
-    await Promise.allSettled([imagem.decode(),calcada.decode(),silhares.decode()]);
-    if(calcada.naturalWidth){
-        const tela=pedras.image;tela.width=tela.height=512;
-        tela.getContext("2d").drawImage(calcada,0,0,512,512);pedras.needsUpdate=true;
+
+function projetar(uv,v,pos,normal,tamanho,telhado=false) {
+    const x=pos.getX(v),y=pos.getY(v),z=pos.getZ(v);
+    const nx=normal.getX(v),ny=normal.getY(v),nz=normal.getZ(v);
+    const horizontal=Math.abs(ny)>=Math.max(Math.abs(nx),Math.abs(nz));
+    let u=horizontal||Math.abs(nz)>=Math.abs(nx)?x:z, altura=horizontal?z:y;
+    if(telhado && ny>.12){
+        // A direção de máxima inclinação muda com cada água do telhado.
+        const h=Math.hypot(nx,nz);
+        if(h>.15){u=(nz*x-nx*z)/h;altura=h*y-ny*(nx*x+nz*z)/h;}
     }
-    const cantaria=imagem.naturalWidth?telaMaterial(ctx=>{
-        ctx.drawImage(imagem,0,0,256,256);ctx.fillStyle="#f4eadd30";ctx.fillRect(0,0,256,256);
-    }):pedras;
-    const obradoiro=silhares.naturalWidth?new CanvasTexture(silhares):cantaria;
-    obradoiro.colorSpace=SRGBColorSpace;obradoiro.wrapS=obradoiro.wrapT=RepeatWrapping;
-    obradoiro.anisotropy=4;obradoiro.needsUpdate=true;
-    // A talha e os capitéis saem do interior de um bloco, sem juntas de argamassa.
-    const talhada=silhares.naturalWidth?telaMaterial(ctx=>{
-        ctx.drawImage(silhares,410,24,100,100,0,0,256,256);
-        ctx.fillStyle="rgba(250,246,235,.55)";ctx.fillRect(0,0,256,256);
-    }):null;
-    const pedraClara=new Color("#e9e5dc");
-    const cor=new Color(), granito=1,grama=2,estrada=3,telhado=4;
+    uv[v*2]=u/tamanho;uv[v*2+1]=altura/tamanho;
+}
+
+export async function revestirPovoado(cena,urlCantaria,pontos,casas){
+    const [cantaria,calcada,granito,alvenaria,madeira,lousa,barro,prado,sedimento]=await Promise.all([
+        urlCantaria,new URL("./modelos/texturas/calcada-galega.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/granito-compostela.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/alvenaria-ribadiso.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/castanheiro.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/lousa-courel.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/telha-curva.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/prado-atlantico.webp?v=20925268a5a4",import.meta.url),
+        new URL("./modelos/texturas/margem-do-iso.webp?v=20925268a5a4",import.meta.url)
+    ].map(carregar));
+    const desgaste=desgasteDaAldeia(pontos,casas);
+    const materiais=new Map([
+        ["Cantaria do Obradoiro",{mapa:granito,tamanho:.95,clarear:.68,relevo:.010}],
+        ["Granito esculpido",{mapa:detalhe(granito,false),tamanho:.143}],
+        ["Alvenaria da aldeia",{mapa:alvenaria,tamanho:.84,clarear:.82,relevo:.011}],
+        ["Madeira de castanheiro",{mapa:madeira,tamanho:.45,clarear:.64,relevo:.003}],
+        ["Telha de barro",{mapa:barro,tamanho:.55,clarear:.82,telhado:true,relevo:.008}],
+        ["Lousa galega",{mapa:lousa,tamanho:.62,clarear:.82,telhado:true,relevo:.007}],
+        ["Granito da ponte",{mapa:granito,tamanho:.78,clarear:.68,relevo:.012}],
+        ["Linho da feira",{mapa:detalhe(null,true),tamanho:.12}]
+    ]);
+    const cor=new Color(),neutro=new Color("#ebe5d9");
     cena.traverse(mesh=>{
-        if(mesh.material?.name==="Bosque simplificado"){mesh.visible=false;return;}
-        const fachada=mesh.material?.name==="Cantaria do Obradoiro";
-        if(mesh.material?.name==="Granito esculpido"){
-            mesh.material.map=talhada;mesh.material.roughness=.86;
-            mesh.receiveShadow=true;mesh.castShadow=true;
-            if(talhada){
-                const pos=mesh.geometry.attributes.position,uv=new Float32Array(pos.count*2);
-                const n=mesh.geometry.attributes.normal;
-                for(let i=0;i<pos.count;i++){
-                    const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
-                    uv[i*2]=(nx>ny && nx>nz ? pos.getZ(i) : pos.getX(i))*7;
-                    uv[i*2+1]=(ny>nx && ny>nz ? pos.getZ(i) : pos.getY(i))*7;
+        if(!mesh.isMesh)return;
+        const base=mesh.material;
+        if(base.name==="Bosque simplificado"){mesh.visible=false;return;}
+        const geo=mesh.geometry,{position:pos,normal,color:cores}=geo.attributes;
+        const oficio=materiais.get(base.name);
+        if(oficio){
+            const uv=new Float32Array(2*pos.count);
+            for(let i=0;i<pos.count;i++){
+                projetar(uv,i,pos,normal,oficio.tamanho,oficio.telhado);
+                if(oficio.clarear && oficio.mapa){
+                    cor.fromBufferAttribute(cores,i).lerp(neutro,oficio.clarear);
+                    cores.setXYZ(i,cor.r,cor.g,cor.b);
                 }
-                mesh.geometry.setAttribute("uv",new Float32BufferAttribute(uv,2));
             }
-            return;
+            geo.setAttribute("uv",new Float32BufferAttribute(uv,2));cores.needsUpdate=true;
+            base.map=oficio.mapa;base.roughness=.90;
+            if(oficio.relevo){base.bumpMap=oficio.mapa;base.bumpScale=oficio.relevo;}
+            base.needsUpdate=true;mesh.receiveShadow=mesh.castShadow=true;return;
         }
-        if(!mesh.isMesh || (!fachada && !["Pigmentos do diorama","Piso percorrivel"].includes(mesh.material?.name)))return;
-        const geo=mesh.geometry, base=mesh.material, pos=geo.attributes.position, normal=geo.attributes.normal, cores=geo.attributes.color;
-        const grupos=[[],[],[],[],[]],uv=new Float32Array(2*pos.count), ix=geo.index;
+        const piso=base.name==="Piso percorrivel";
+        if(!piso && base.name!=="Pigmentos do diorama")return;
+        const mapas=[null,cantaria,prado,calcada,lousa],tamanhos=[1,.89,.88,.64,.62];
+        const grupos=mapas.map(()=>[]),uv=new Float32Array(2*pos.count),ix=geo.index;
         for(let t=0;t<ix.count;t+=3){
             const a=ix.getX(t),b=ix.getX(t+1),c=ix.getX(t+2);
-            cor.fromBufferAttribute(cores,a);
-            const pigmento=cor.getHexString(), hex=Number.parseInt(pigmento,16), r=hex>>16,g=hex>>8&255,bl=hex&255;
+            const pigmento=cor.fromBufferAttribute(cores,a).getHexString();
             let tipo=0;
-            if(fachada||rocha.has(pigmento))tipo=granito;
-            else if(telha.has(pigmento))tipo=telhado;
-            else if(pigmento==="c7b89c"||pigmento==="9e8476")tipo=estrada;
-            else if(base.name==="Piso percorrivel" || (normal.getY(a)>.55&&pos.getY(a)>.12&&r>=104&&r<=133&&g>=130&&g<=153&&bl>=126&&bl<=154&&g>r&&Math.abs(g-bl)<7))tipo=grama;
+            if(rocha.has(pigmento))tipo=1;
+            else if(telha.has(pigmento))tipo=4;
+            else if(pigmento==="c7b89c"||pigmento==="9e8476")tipo=3;
+            else if(piso)tipo=2;
             grupos[tipo].push(a,b,c);
             if(!tipo)continue;
-            const nx=Math.abs(normal.getX(a)),ny=Math.abs(normal.getY(a)),nz=Math.abs(normal.getZ(a));
-            const tamanho=fachada ? .95 : [1,.89,.94,.58,.72][tipo];
             for(const v of [a,b,c]){
-                const x=pos.getX(v),y=pos.getY(v),z=pos.getZ(v);
-                if(tipo===grama){
-                    // As duas metades de um painel encontram a mesma terra úmida.
-                    const beira=Math.abs(x-(-1.6+.14*z+.62*Math.sin(.67*z)));
-                    const seco=Math.min(1,Math.max(0,(beira-.56)/.59));
-                    const luz=.91+.055*Math.sin(x*1.4+z*.38)+.043*Math.cos(z*1.43-x*.52);
-                    cor.setRGB((.27-.043*seco)*luz,(.22+.087*seco)*luz,(.165+.052*seco)*luz);
+                projetar(uv,v,pos,normal,tamanhos[tipo],tipo===4);
+                if(tipo===2){
+                    const x=pos.getX(v),z=pos.getZ(v),margem=Math.abs(x-(-1.6+.14*z+.62*Math.sin(.67*z)));
+                    const seco=Math.min(1,Math.max(0,(margem-.56)/.8));
+                    const luz=.91+.075*Math.sin(x*1.4+z*.38)+.055*Math.cos(z*1.43-x*.52);
+                    if(prado)cor.setRGB((.87-.15*seco)*luz,(.63+.16*seco)*luz,(.49+.16*seco)*luz);
+                    else cor.setRGB(.18*luz,.23*luz,.12*luz);
                     cores.setXYZ(v,cor.r,cor.g,cor.b);
                 }
-                const horizontal=ny>nx&&ny>nz;
-                uv[v*2]=(horizontal||nz>nx?x:z)/tamanho;
-                uv[v*2+1]=(horizontal?z:y)/tamanho;
             }
         }
-        if(fachada){
-            for(let i=0;i<cores.count;i++){
-                cor.fromBufferAttribute(cores,i).lerp(pedraClara,.68);
-                cores.setXYZ(i,cor.r,cor.g,cor.b);
-            }
-        }
-        const materiais=[base,...[fachada?obradoiro:cantaria,relva,pedras,ardosia].map(mapa=>{
-            const m=base.clone();m.map=mapa;m.roughness=1;
-            if(fachada && mapa===obradoiro){m.bumpMap=mapa;m.bumpScale=.010;m.roughness=.89;}
-            return m;
-        })];
-        geo.setAttribute("uv",new Float32BufferAttribute(uv,2));geo.setIndex(grupos.flat());geo.clearGroups();
-        cores.needsUpdate=true;
-        let inicio=0;grupos.forEach((g,i)=>{geo.addGroup(inicio,g.length,i);inicio+=g.length;});
-        mesh.material=materiais;mesh.castShadow=true;mesh.receiveShadow=true;
+        geo.setIndex(grupos.flat());geo.clearGroups();
+        const acabamentos=[];let inicio=0;
+        grupos.forEach((g,i)=>{
+            if(!g.length)return;
+            const m=i?base.clone():base;
+            if(i){m.map=mapas[i];m.roughness=.96;}
+            if(i===2)mesclarTerreno(m,sedimento,desgaste);
+            geo.addGroup(inicio,g.length,acabamentos.length);inicio+=g.length;acabamentos.push(m);
+        });
+        geo.setAttribute("uv",new Float32BufferAttribute(uv,2));cores.needsUpdate=true;
+        mesh.material=acabamentos;mesh.castShadow=mesh.receiveShadow=true;
     });
 }

@@ -1,4 +1,4 @@
-import { Color } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import { Color } from "./vendor/three-0.187.0.js?v=20925268a5a4";
 
 // O próprio Blender marca as faces que recebem os pés: terreno, estrada,
 // escadaria e tabuleiro. A procura fica restrita ao quadrado ocupado pelo pé.

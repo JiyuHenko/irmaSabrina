@@ -1,4 +1,4 @@
-import {CanvasTexture, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import {CanvasTexture, SRGBColorSpace} from "./vendor/three-0.187.0.js?v=20925268a5a4";
 
 const tau=2*Math.PI;
 const joias=[["#173a75","#3568af","#90244a","#daac50","#678a89"],["#7c2944","#ab4a54","#2b486c","#e7b86c","#578d9a"],["#384379","#445ea8","#79569a","#d6ac67","#7a9aa8"]];
@@ -93,6 +93,6 @@ export function criarVitrais(aoCarregar=()=>{}){
     function pintar(fonte){lancetas.forEach((t,i)=>{lanceta(t,i,fonte);projecao(projecoes[i],t);});}
     pintar(null);desenharRosa(rosa);
     imagem.onload=()=>{pintar(imagem);aoCarregar();};
-    imagem.src=new URL("./modelos/texturas/vitrais-da-peregrinacao.webp?v=ea98ae4d44f2",import.meta.url).href;
+    imagem.src=new URL("./modelos/texturas/vitrais-da-peregrinacao.webp?v=20925268a5a4",import.meta.url).href;
     return {lancetas,projecoes,rosa,destruir(){imagem.onload=null;todas.forEach(t=>t.dispose());}};
 }

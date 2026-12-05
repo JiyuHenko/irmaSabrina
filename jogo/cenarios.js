@@ -1,4 +1,4 @@
-const atlas = new URL("./arte/cenarios.svg?v=ea98ae4d44f2", import.meta.url).href;
+const atlas = new URL("./arte/cenarios.svg?v=20925268a5a4", import.meta.url).href;
 const interiores = new Set([2,3,4]);
 
 // As ilustrações ficam atrás do piso e deslocam-se mais devagar que o viajante.

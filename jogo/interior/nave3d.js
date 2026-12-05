@@ -1,9 +1,9 @@
-import {resolucaoDaCena} from "../resolucao.js?v=ea98ae4d44f2";
-import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import {peregrino,liberarCena} from "../peregrino.js?v=ea98ae4d44f2";
-import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=ea98ae4d44f2";
-import {construirGaleria} from "./galeria.js?v=ea98ae4d44f2";
-import {expositores,locais,porta,transitavel} from "./geometria.js?v=ea98ae4d44f2";
+import {resolucaoDaCena} from "../resolucao.js?v=20925268a5a4";
+import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=20925268a5a4";
+import {peregrino,liberarCena} from "../peregrino.js?v=20925268a5a4";
+import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=20925268a5a4";
+import {construirGaleria} from "./galeria.js?v=20925268a5a4";
+import {expositores,locais,porta,transitavel} from "./geometria.js?v=20925268a5a4";
 
 function dentroDoQuadro(pontos,x,y){
     let sinal=0;

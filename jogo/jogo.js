@@ -1,16 +1,17 @@
-import {definirResolucao} from "./resolucao.js?v=ea98ae4d44f2";
-import { etapas, mantos, peles, chapeus } from "./etapas.js?v=ea98ae4d44f2";
-import { missoes, paginas } from "./missoes.js?v=ea98ae4d44f2";
-import { criarExploracao } from "./exploracao.js?v=ea98ae4d44f2";
-import { criarCaderno } from "./caderno.js?v=ea98ae4d44f2";
-import { criarNarrativa } from "./narrativa.js?v=ea98ae4d44f2";
-import { criarTrilha } from "./trilha.js?v=ea98ae4d44f2";
-import { travessias } from "./travessia.js?v=ea98ae4d44f2";
-import { abrirPartida } from "./partida.js?v=ea98ae4d44f2";
-import { ligarInterface } from "./interface.js?v=ea98ae4d44f2";
+import {definirResolucao} from "./resolucao.js?v=20925268a5a4";
+import { etapas, mantos, peles, chapeus } from "./etapas.js?v=20925268a5a4";
+import { missoes, paginas } from "./missoes.js?v=20925268a5a4";
+import { criarExploracao } from "./exploracao.js?v=20925268a5a4";
+import {criarOficina} from "./oficina.js?v=20925268a5a4";
+import { criarCaderno } from "./caderno.js?v=20925268a5a4";
+import { criarNarrativa } from "./narrativa.js?v=20925268a5a4";
+import { criarTrilha } from "./trilha.js?v=20925268a5a4";
+import { travessias } from "./travessia.js?v=20925268a5a4";
+import { abrirPartida } from "./partida.js?v=20925268a5a4";
+import { ligarInterface } from "./interface.js?v=20925268a5a4";
 
-import {criarPedidos,pedidos} from "./pedidos.js?v=ea98ae4d44f2";
-import {criarSomDoCaminho} from "./som-do-caminho.js?v=ea98ae4d44f2";
+import {criarPedidos,pedidos} from "./pedidos.js?v=20925268a5a4";
+import {criarSomDoCaminho} from "./som-do-caminho.js?v=20925268a5a4";
 const el = id => document.getElementById(id);
 const aparenciaInicial = {nome:"", capa:mantos[0][1], pele:peles[1][1], chapeu:"viajante"};
 const memoriaInicial = {iniciou:false, etapa:0, selos:[], aparencia:aparenciaInicial, som:true, modo:"3D"};
@@ -92,10 +93,24 @@ function atualizarPassaporte() {
     el("selos-mapa").textContent = `${n} / 6 selos`;
     el("barra-selos").style.width = (n / etapas.length * 100) + "%";
     el("fim").hidden = n !== etapas.length;
+    el("cred-titular").textContent = estado.aparencia.nome || "Peregrino de Compostela";
+    el("voltar-partida").lastElementChild.textContent = estado.iniciou || naJornada ? "Voltar ao jogo" : "Começar a jogar";
+    const seguinte=proximaFase();
+    el("cred-etiqueta").textContent = seguinte<0 ? "Expedição concluída" : "Próximo selo · "+etapas[seguinte].selo;
+    let pista="Você pode continuar explorando o caminho.";
+    if(seguinte>=0){
+        pista=missoes[seguinte].objetivo;
+        if(!estado.travessias.includes(seguinte))pista="Percorra a fase “"+etapas[seguinte].nome+"”.";
+        else if(estado.missoes.includes(seguinte))pista="A pergunta do selo está disponível no diário.";
+    }else if(estado.folios.length<pedidos.length)pista="Converse com os moradores para completar seu álbum.";
+    el("cred-passagem").textContent=pista;
     for (const btn of document.querySelectorAll("[data-selo]")) {
         const i = Number(btn.dataset.selo), tem = estado.selos.includes(i);
+        const situacao=tem ? "Carimbado" : i===seguinte ? "A caminho" : "Por conquistar";
+        btn.querySelector(".selo-status").textContent=situacao;
         btn.classList.toggle("conquistado", tem);
-        btn.setAttribute("aria-label", `${etapas[i].selo}, ${tem ? "conquistado" : "por conquistar"}. Ver etapa.`);
+        btn.classList.toggle("proximo-selo",i===seguinte);
+        btn.setAttribute("aria-label", `${etapas[i].selo}, ${situacao}. Ver etapa.`);
     }
     el("iniciar").querySelector("span").textContent = estado.iniciou ? "Continuar jogo" : "Novo jogo";
     el("novo-jogo").hidden = !estado.iniciou;
@@ -153,7 +168,7 @@ async function personalizar(iniciar=false) {
     el("avatar-preview").replaceChildren(svgViajante(rascunho));
     abrir(el("alfaiate"));
     try {
-        const {criarRetrato}=await import("./retrato3d.js?v=ea98ae4d44f2");
+        const {criarRetrato}=await import("./retrato3d.js?v=20925268a5a4");
         if(pedido===pedidoRetrato && el("alfaiate").open)retrato=criarRetrato(el("avatar-preview"),rascunho);
     } catch { /* O mesmo viajante pode ser personalizado com o retrato ilustrado. */ }
 }
@@ -179,7 +194,7 @@ const botoesEtapa = etapas.map((etapa,i) => {
     texto.append(num,nome); btn.append(img,texto); li.append(btn); el("lista-etapas").append(li);
     btn.addEventListener("click", () => mover(i)); return btn;
 });
-let atual = estado.etapa, naJornada = false, visitandoGaleria=false;
+let atual = estado.etapa, naJornada = false, visitandoGaleria=false, retornoPassaporte=null;
 function proximaFase(){return etapas.findIndex((_,i)=>!estado.selos.includes(i));}
 function faseAcessivel(i){return estado.selos.includes(i)||i===proximaFase()||(estado.missoes.includes(i)&&estado.travessias.includes(i));}
 function liberada(i) { return faseAcessivel(i)&&estado.travessias.includes(i)&&estado.missoes.includes(i); }
@@ -227,7 +242,8 @@ function visita(i) {
 }
 function aoAchado(i){
     gravar({travessias:[i]}); ficha(i);exploracao.atualizar();tocar([293.66,392,493.88]);
-    caderno.abrir(etapas[i].pagina);
+    if(i===2){if(!exploracao.dentro)exploracao.rumoPorta();}
+    else oficina.abrir(i,true);
 }
 function selecionar(i,dentro) {
     atual = i; if (!visitandoGaleria && estado.etapa !== i) gravar({etapa:i});
@@ -261,9 +277,15 @@ const exploracao = criarExploracao({memoria:() => estado, gravar:m=>{if(!visitan
         el("morador-carta").textContent=pedidos[i].morador;encontros.conversa(i,el("conversa-carta"));abrir(el("encontro-carta"));
     },
     podeResponder:i=>!visitandoGaleria && liberada(i),
-    aoResponder:abrirDesafio, aoAchado, podeJogar:faseAcessivel,
+    aoResponder:abrirDesafio, aoAchado, podeJogar:faseAcessivel, aoAbrirJogos:()=>oficina.abrir(),
     abrirPagina:slug => caderno.abrir(slug), entrar:entrarNaCatedral, sair:sairDaCatedral, aoChegar:() => tocar([293.66,392])});
-const caderno = criarCaderno({aoConcluir:concluirMissao, podeResponder:liberada, aoResponder:abrirDesafio,
+const oficina=criarOficina({idPartida:()=>partida.id,aoConcluir:concluirMissao,
+    podeResponder:liberada,responder:abrirDesafio,
+    aoAbrir(){if(naJornada)exploracao.interromper();trilha.cena("caderno");},
+    aoFechar(){ficha(atual);trilha.cena("mapa");}
+});
+const caderno = criarCaderno({aoConcluir:concluirMissao,
+    aoJogar:i=>oficina.abrir(i,naJornada&&!visitandoGaleria&&faseAcessivel(i)&&estado.travessias.includes(i)), podeResponder:liberada, aoResponder:abrirDesafio,
     idPartida:()=>partida.id,
     aoPausar:abrirPausa,
     objetivo:i=>{
@@ -349,7 +371,8 @@ const narrativa=criarNarrativa({
     aoIniciar:()=>{
         gravar({prologo:true});trilha.despertar();navegar("jogar");
     },
-    aoFinalizar:()=>navegar("passaporte")
+    aoFinalizar:()=>navegar("passaporte"),
+    aoRetomar:voltarAoJogo
 });
 el("rever-prologo").addEventListener("click",()=>{el("opcoes-menu").close();narrativa.prologo();});
 el("extras-menu").addEventListener("click",()=>abrir(el("opcoes-menu")));
@@ -363,7 +386,7 @@ for(const id of ["diario-campo","opcoes-menu"]){
 el("novo-jogo").addEventListener("click",()=>abrir(el("confirmar-novo")));
 el("confirmar-reinicio").addEventListener("click",()=>{
     if(naJornada){exploracao.terminar();naJornada=false;}
-    caderno.reiniciar();narrativa.fechar();
+    caderno.reiniciar();oficina.reiniciar();narrativa.fechar();
     for(const d of document.querySelectorAll("dialog[open]"))d.close();
     estado=partida.nova({som:estado.som,volume:estado.volume,saltoAssistido:estado.saltoAssistido,resolucao:estado.resolucao});
     atual=0;history.replaceState(null,"","#inicio");aplicarRota();atualizarPassaporte();ficha(0);personalizar(true);
@@ -395,7 +418,14 @@ el("menu-partida").addEventListener("click",()=>{
     navegar("inicio");
 });
 window.addEventListener("keydown",e=>{
-    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!naJornada)return;
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+    if(document.body.classList.contains("em-passaporte")){
+        if(e.key==="Escape"&&!document.querySelector("dialog[open]")){
+            e.preventDefault();if(estado.iniciou||naJornada)voltarAoJogo();else navegar("inicio");
+        }
+        return;
+    }
+    if(!naJornada)return;
     if(e.code==="KeyP" && !e.target.closest?.("input,textarea,select,[contenteditable=true]")){
         e.preventDefault();if(el("pausa").open)fecharPausa();else abrirPausa();
     }else if(e.key==="Escape"&&!document.querySelector("dialog[open]")){e.preventDefault();abrirPausa();}
@@ -410,13 +440,40 @@ document.querySelectorAll("[data-selo]").forEach(btn => btn.addEventListener("cl
 }));
 el("selo-ir").addEventListener("click", () => { el("selo-info").close(); navegar("jogar/"+(seloSelecionado+1)); });
 function navegar(rota) { if (location.hash === "#"+rota) aplicarRota(true); else location.hash = rota; }
+function rotaSalva(){return estado.local==="interior" ? "jogar/3/catedral" : "jogar/"+(estado.etapa+1);}
+function voltarAoJogo(){
+    if(naJornada && !retornoPassaporte && !visitandoGaleria){
+        el("area-exploravel").focus({preventScroll:true});return;
+    }
+    if(!estado.iniciou && !retornoPassaporte){navegar("inicio");return;}
+    navegar(retornoPassaporte || rotaSalva());
+}
+el("voltar-partida").addEventListener("click",e=>{
+    if(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+    e.preventDefault();
+    if(estado.iniciou || naJornada)voltarAoJogo();else personalizar(true);
+});
 function aplicarRota(focar = false) {
-    const hash = location.hash.slice(1);
-    if (hash === "atividades") { location.replace("atlas.html#atividades"); return; }
+    let hash = location.hash.slice(1);
+    if(hash==="retomar"){
+        hash=estado.iniciou ? rotaSalva() : "inicio";
+        history.replaceState(null,"","#"+hash);
+    }
+    if (hash === "atividades") { history.replaceState(null,"","#inicio");aplicarRota();oficina.abrir();return; }
     const galeria=hash==="galeria";
     const jogo = galeria ? ["galeria","jogar","3","catedral"] : /^(jogar|percurso)(?:\/([1-6]))?(?:\/(catedral|porta))?$/.exec(hash), passaporte = hash === "passaporte";
-    if(naJornada && galeria!==visitandoGaleria){exploracao.terminar();naJornada=false;}
-    visitandoGaleria=galeria;el("abrir-diario").hidden=galeria;
+    if(passaporte && naJornada && !retornoPassaporte){
+        retornoPassaporte=visitandoGaleria?"galeria":rotaSalva();
+        exploracao.pausar();
+    }else if(!passaporte && retornoPassaporte){
+        retornoPassaporte=null;
+        if(jogo && galeria===visitandoGaleria)exploracao.retomar();
+    }
+    if(!passaporte && naJornada && galeria!==visitandoGaleria){exploracao.terminar();naJornada=false;}
+    if(!passaporte)visitandoGaleria=galeria;
+    el("abrir-diario").hidden=galeria;
+    el("sair-galeria").hidden=!galeria;
+    el("sair-galeria").textContent=estado.iniciou?"Voltar ao jogo":"Menu inicial";
     if(el("pausa").open)fecharPausa(false);
     if(focar)narrativa.fechar();
     el("tela-inicio").hidden = !!jogo; el("tela-mapa").hidden = !jogo;
@@ -454,10 +511,12 @@ function aplicarRota(focar = false) {
             if(!jogo[2] && !history.state?.caderno)caderno.abrir(pagina);
         }
     } else {
-        if (naJornada) { caderno.fecharPelaRota(); exploracao.terminar(); naJornada = false; }
+        if (naJornada && !passaporte) { caderno.fecharPelaRota(); exploracao.terminar(); naJornada = false; }
         if (passaporte) {
+            atualizarPassaporte();
+            window.scrollTo(0,0);
             el("passaporte").scrollIntoView({block:"start"});
-            if (focar) el("passaporte").focus({preventScroll:true});
+            if (focar) el("voltar-partida").focus({preventScroll:true});
         } else window.scrollTo(0,0);
     }
 }
@@ -490,3 +549,4 @@ ligarInterface({
 });
 atualizarPassaporte(); aplicarRota();
 caderno.restaurar();
+oficina.restaurar();

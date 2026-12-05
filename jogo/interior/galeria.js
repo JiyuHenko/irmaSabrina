@@ -1,6 +1,6 @@
-import {Group,BoxGeometry,PlaneGeometry,Mesh,MeshStandardMaterial,CanvasTexture,SRGBColorSpace,Vector3} from "../vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import {locais,expositores} from "./geometria.js?v=ea98ae4d44f2";
-import {mundoX,mundoZ} from "./arquitetura.js?v=ea98ae4d44f2";
+import {Group,BoxGeometry,PlaneGeometry,Mesh,MeshStandardMaterial,CanvasTexture,SRGBColorSpace,Vector3} from "../vendor/three-0.187.0.js?v=20925268a5a4";
+import {locais,expositores} from "./geometria.js?v=20925268a5a4";
+import {mundoX,mundoZ} from "./arquitetura.js?v=20925268a5a4";
 
 const largura=1.48,altura=1.17,centro=1.30;
 

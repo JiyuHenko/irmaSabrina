@@ -1,12 +1,12 @@
-import {resolucaoDaCena} from "./resolucao.js?v=ea98ae4d44f2";
-import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import { etapas } from "./etapas.js?v=ea98ae4d44f2";
-import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=ea98ae4d44f2";
-import { vilas3D } from "./obstaculos.js?v=ea98ae4d44f2";
-import { peregrino, liberarCena } from "./peregrino.js?v=ea98ae4d44f2";
-import { criarPaisagem } from "./paisagem.js?v=ea98ae4d44f2";
-import { revestirPovoado } from "./revestimentos.js?v=ea98ae4d44f2";
-import { lerPiso } from "./chao.js?v=ea98ae4d44f2";
+import {resolucaoDaCena} from "./resolucao.js?v=20925268a5a4";
+import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=20925268a5a4";
+import { etapas } from "./etapas.js?v=20925268a5a4";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=20925268a5a4";
+import { vilas3D } from "./obstaculos.js?v=20925268a5a4";
+import { peregrino, liberarCena } from "./peregrino.js?v=20925268a5a4";
+import { criarPaisagem } from "./paisagem.js?v=20925268a5a4";
+import { revestirPovoado } from "./revestimentos.js?v=20925268a5a4";
+import { lerPiso } from "./chao.js?v=20925268a5a4";
 
 const modelos = new URL("./modelos/", import.meta.url);
 const rio = z => -1.6+.14*z+.62*Math.sin(.67*z);
@@ -22,15 +22,13 @@ function relevo(x,z){
     const nivel=.94+.42*Math.max(0,Math.min(1,(-2.71-z)/.83));
     return natural+(nivel-natural)*peso*peso*(3-2*peso);
 }
-function terrenoLivre(catedral,bosque){
+function terrenoLivre(catedral,bosque,aldeia){
     const solidos=limitesSolidos(1);
     for(const [x,z] of bosque)solidos.retangulo(x,z,.16,.16);
-    for(const [x,z] of vilas3D)solidos.retangulo(x,z,.41,.42);
+    for(const obstaculo of aldeia)solidos.retangulo(...obstaculo);
     solidos.retangulo(-8.09,1.15,.46,.51);
     for(const obstaculo of [...catedral.paredes,...catedral.guardas])solidos.retangulo(...obstaculo);
     solidos.retangulo(4.57,.30,.40,.40);
-    solidos.retangulo(1.75,2.62,.38,.25);
-    solidos.retangulo(-5.27,-2.93,.38,.25);
     return (x,z)=>{
         if(z< -7.23||z>7.23||solidos.bloqueado(x,z))return false;
         const metade=11.8*Math.sqrt(Math.max(.06,1-(z/7.8)**2));
@@ -45,7 +43,7 @@ function carregarEstilo() {
     if (document.querySelector("link[data-estilo-diorama]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL("mundo.css?v=ea98ae4d44f2", modelos).href;
+    link.href = new URL("mundo.css?v=20925268a5a4", modelos).href;
     link.dataset.estiloDiorama = "";
     document.head.append(link);
 }
@@ -61,15 +59,15 @@ const habitantes = [
 const limitar=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()=>{},onChegar=()=>{},
-    onPerto=()=>{},onRumoPorta=()=>{},onSemRota,onConversar,posicaoLivre}={}) {
+    onPerto=()=>{},onRumoPorta=()=>{},onSemRota,onConversar,onMesa,posicaoLivre}={}) {
     const canvas=document.createElement("canvas");
     const renderer=new WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
     renderer.outputColorSpace=SRGBColorSpace;
 
     let mapa,trilha;
     try {
-        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=ea98ae4d44f2",modelos).href),
-            fetch(new URL("trilha.json?v=ea98ae4d44f2",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
+        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=20925268a5a4",modelos).href),
+            fetch(new URL("trilha.json?v=20925268a5a4",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
     } catch(e){renderer.dispose();renderer.forceContextLoss();throw e;}
     carregarEstilo();
     const cena=new Scene(),camera=new PerspectiveCamera(56,1,.035,105);
@@ -90,15 +88,16 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const piso=lerPiso(mapa.scene),alturaDoPiso=(x,z)=>piso(x,z)??relevo(x,z);
     const ancoras=trilha.postes??marcos.map(p=>[p.x-.48,p.z+.38]);
     const postes=ancoras.map(([x,z])=>({x,z,y:alturaDoPiso(x,z)}));
-    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=ea98ae4d44f2",modelos).href);
+    const aldeia=trilha.aldeia ?? [...vilas3D.map(([x,z])=>[x,z,.41,.42]),[1.75,2.62,.38,.25],[-5.27,-2.93,.38,.25]];
+    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=20925268a5a4",modelos).href,pontos,aldeia);
     const catedral=trilha.catedral;
     const porta={x:catedral.porta[0],y:catedral.porta[1]};
     const rota=pontos.map(p=>({x:p.x,y:p.z})).concat(catedral.subida.map(([x,y])=>({x,y})));
-    const livre=terrenoLivre(catedral,trilha.bosque), paredes=limitesSolidos(1);
+    const livre=terrenoLivre(catedral,trilha.bosque,aldeia), paredes=limitesSolidos(1);
     const ambientar=criarPaisagem(cena,postes,alturaDoPiso,pontos,livre,trilha.bosque,rio,()=>{
         renderer.shadowMap.needsUpdate=true;atualizar();
     });
-    for(const [x,z] of vilas3D)paredes.retangulo(x,z,.43,.44);
+    for(const obstaculo of aldeia)paredes.retangulo(...obstaculo);
     for(const obstaculo of catedral.paredes)paredes.retangulo(...obstaculo);
     paredes.retangulo(-8.09,1.15,.50,.52);
     const raiz=document.createElement("div");raiz.className="mundo-diorama mundo-terceira-pessoa";
@@ -126,6 +125,18 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     botaoPorta.append(document.createElement("span"));cartelas.append(botaoPorta);
     botaoPorta.addEventListener("click",()=>{onRumoPorta();guia.irPorta();});
     alvos.push({botao:botaoPorta,ponto:new Vector3(porta.x,alturaDoPiso(porta.x,porta.y)+.70,porta.y),alcance:10});
+    const mesa=trilha.mesaJogos;
+    function distanciaDaBanca(){
+        const p=visitante.grupo.position;
+        return mesa?Math.hypot(p.x-mesa.acesso[0],p.z-mesa.acesso[1]):Infinity;
+    }
+    if(mesa && onMesa){
+        const botao=criarBotao("Jogar na banca da feira","mundo-morador");
+        botao.textContent="Mesa de jogos";cartelas.append(botao);
+        botao.addEventListener("click",()=>{if(distanciaDaBanca()<1.4)onMesa();});
+        const ponto=new Vector3(...mesa.ponto);ponto.y+=.14;
+        alvos.push({botao,ponto,alcance:1.12});
+    }
     const moradores=habitantes.map((h,i)=>{
         const p=pontos[indices[h.etapa]],candidatos=h.etapa===5?
             [[1.07,.16],[-1.13,.17]]:[[.65,-.91],[.94,.51],[-.9,.68],[-.75,-.84],[1.17,0],[0,1.08]];
@@ -166,7 +177,8 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
         if(!pertoTrilha){
             for(const m of moradores){const p=m.ator.grupo.position;if(Math.hypot(hero.x-p.x,hero.z-p.z)<.72){moradorAtual=m;break;}}
         }
-        const zona=pertoTrilha || (moradorAtual ? {tipo:"morador",indice:moradorAtual.indice,nome:moradorAtual.nome}:null);
+        const banca=onMesa && distanciaDaBanca()<.55;
+        const zona=pertoTrilha || (banca ? {tipo:"banca"} : moradorAtual ? {tipo:"morador",indice:moradorAtual.indice,nome:moradorAtual.nome}:null);
         const chave=zona?zona.tipo+String(zona.indice??""):"fora";
         if(forcarAviso||chave!==ultimoPerto){ultimoPerto=chave;onPerto(zona);}
     }

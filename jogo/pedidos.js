@@ -54,7 +54,8 @@ export function criarPedidos({memoria,gravar,viajar,local,premiar}){
             const legenda=no("figcaption");legenda.append(no("small",p.morador),no("h3",p.nome),no("p",p.registro),no("small",p.credito));
             pagina.append(foto,legenda);album.append(pagina);
         }
-        document.getElementById("album").hidden=!total;
+        document.getElementById("album-vazio").hidden=total>0;
+        document.getElementById("album-contagem").textContent=total+" de "+pedidos.length+" fólios";
         document.getElementById("album-titulo").textContent=total===3?"Álbum de um cronista de Compostela":"Álbum do viajante";
     }
     function conversa(i,painel){

@@ -1,10 +1,10 @@
 import {
     Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, BackSide, DoubleSide, CanvasTexture,
     Sprite, SpriteMaterial, AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points,
-    PointsMaterial, Color, SRGBColorSpace, CylinderGeometry, Group
-} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import { criarBosque } from "./bosque.js?v=ea98ae4d44f2";
-import { criarRibeira } from "./ribeira.js?v=ea98ae4d44f2";
+    PointsMaterial, Color, SRGBColorSpace, CylinderGeometry, Group, InstancedMesh, Object3D, PlaneGeometry
+} from "./vendor/three-0.187.0.js?v=20925268a5a4";
+import { criarBosque } from "./bosque.js?v=20925268a5a4";
+import { criarRibeira } from "./ribeira.js?v=20925268a5a4";
 
 function gerador(semente) {
     return ()=>{semente=(Math.imul(1664525,semente)+1013904223)>>>0;return semente/4294967296;};
@@ -51,7 +51,7 @@ function pintarCeu(random,atualizar) {
         c.globalCompositeOperation="destination-in";c.fillStyle=mascara;c.fillRect(0,topo,w,faixa);
         ctx.drawImage(camada,0,0);tex.needsUpdate=true;atualizar();
     };
-    panorama.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=ea98ae4d44f2",import.meta.url).href;
+    panorama.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=20925268a5a4",import.meta.url).href;
     tex.addEventListener("dispose",()=>{panorama.onload=null;});
     return tex;
 }
@@ -92,27 +92,37 @@ function estandarte(cena,x,y,z,angulo,escala,vinho) {
     haste.rotation.z=Math.PI/2;haste.position.y=.026;grupo.add(haste);
 }
 
-function plantarFlores(cena,random,rota,alturaDoPiso,livre){
-    const pos=[],cor=[],folha=new Color(),paleta=["#55634c","#667354","#6f7b58","#605f4c","#707353"];
-    for(let i=0;i<3300;i++){
+function plantarErvas(cena,random,rota,alturaDoPiso,livre,atualizar){
+    const quadros=[],cor=new Color(),molde=new Object3D();
+    for(let i=0;i<3400;i++){
         const x=random()*22-11,z=random()*14-7;
-        if(!livre(x,z)||rota.some(p=>(x-p.x)**2+(z-p.z)**2<.113))continue;
-        if(x>5.46&&x<9.84&&z> -2.61&&z<.36)continue;
-        if(Math.hypot((x+8.55)/.76,(z-3.25)/.54)<1)continue;
-        const y=alturaDoPiso(x,z)-.005,flor=random()<.075;
-        for(let j=0;j<4;j++){
-            const sx=x+(random()-.5)*.095,sz=z+(random()-.5)*.095,a=random()*Math.PI*2,h=.021+random()*.052,dx=Math.cos(a)*.005,dz=Math.sin(a)*.005;
-            const ponta=[sx+Math.sin(a+.6)*.038,y+h,sz+Math.cos(a+.6)*.038];
-            pos.push(sx-dx,y,sz-dz,sx+dx,y,sz+dz,...ponta);
-            folha.set(paleta[(i+j)%paleta.length]);cor.push(folha.r*.7,folha.g*.7,folha.b*.7,folha.r,folha.g,folha.b,folha.r*1.23,folha.g*1.23,folha.b*1.23);
-            if(flor&&j===0){
-                pos.push(ponta[0]-.014,ponta[1],ponta[2],ponta[0]+.014,ponta[1],ponta[2],ponta[0],ponta[1]+.038,ponta[2]);
-                folha.set(i%2?"#ddc59a":"#bb91ac");for(let k=0;k<3;k++)cor.push(folha.r,folha.g,folha.b);
-            }
+        if(!livre(x,z)||rota.some(p=>(x-p.x)**2+(z-p.z)**2<.16))continue;
+        if(x>5.35&&x<9.94&&z> -2.68&&z<.40)continue;
+        if(Math.hypot((x+8.55)/.78,(z-3.25)/.55)<1)continue;
+        const mancha=.49+.24*Math.sin(x*2.7+z*1.9)+.22*Math.cos(z*2.6-x*.8);
+        if(random()>mancha)continue;
+        const altura=.051+.115*random()**2,largura=altura*(1.32+.52*random());
+        const tom=.79+random()*.21;
+        cor.setRGB(tom,tom*.97,tom*(.86+.09*random()));
+        molde.position.set(x,alturaDoPiso(x,z)-.012,z);
+        molde.scale.set(largura,altura,1);const angulo=random()*Math.PI;
+        for(const lado of [0,Math.PI*.5]){
+            molde.rotation.y=angulo+lado;molde.updateMatrix();
+            quadros.push([molde.matrix.clone(),cor.clone()]);
         }
     }
-    const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(pos,3));geo.setAttribute("color",new Float32BufferAttribute(cor,3));
-    cena.add(new Mesh(geo,new MeshBasicMaterial({side:DoubleSide,vertexColors:true})));
+    const plano=new PlaneGeometry(1,1);plano.translate(0,.5,0);
+    const mat=new MeshStandardMaterial({side:DoubleSide,alphaTest:.37,roughness:1});
+    const tufos=new InstancedMesh(plano,mat,quadros.length);
+    quadros.forEach(([m,c],i)=>{tufos.setMatrixAt(i,m);tufos.setColorAt(i,c);});
+    tufos.visible=false;tufos.receiveShadow=true;cena.add(tufos);
+    const imagem=new Image();
+    imagem.onload=()=>{
+        const t=new CanvasTexture(imagem);t.colorSpace=SRGBColorSpace;t.anisotropy=2;
+        mat.map=t;mat.needsUpdate=true;tufos.visible=true;atualizar();
+    };
+    mat.addEventListener("dispose",()=>{imagem.onload=null;});
+    imagem.src=new URL("./modelos/texturas/ervas-da-beira.webp?v=20925268a5a4",import.meta.url).href;
 }
 
 export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,atualizar){
@@ -138,14 +148,14 @@ export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,a
     geo.setAttribute("position",new Float32BufferAttribute(em,3));geo.setAttribute("color",new Float32BufferAttribute(cores,3));geo.computeVertexNormals();
     cena.add(new Mesh(geo,new MeshBasicMaterial({vertexColors:true,side:DoubleSide})));
     criarBosque(cena,bosque,random,atualizar);
-    const agua=criarRibeira(cena,curso,alturaDoPiso,random);
-    plantarFlores(cena,random,rota,alturaDoPiso,livre);
-    estandarte(cena,-8.45,alturaDoPiso(-8.09,1.15)+.48,1.07,-Math.PI/2,.44,"#864152");
+    const agua=criarRibeira(cena,curso,alturaDoPiso,random,ceu.material.map);
+    plantarErvas(cena,random,rota,alturaDoPiso,livre,atualizar);
+    estandarte(cena,-8.462,alturaDoPiso(-8.09,1.15)+.60,1.45,-Math.PI/2,.27,"#864152");
     const materialFacho=new SpriteMaterial({map:disco("chama"),blending:AdditiveBlending,transparent:true,depthWrite:false});
     const luzes=[];
     for(const p of postes){
-        const luz=new Sprite(materialFacho);luz.position.set(p.x,p.y+.58,p.z);
-        luz.scale.setScalar(.63);cena.add(luz);luzes.push(luz);
+        const luz=new Sprite(materialFacho);luz.position.set(p.x,p.y+.65,p.z);
+        luz.scale.setScalar(.29);cena.add(luz);luzes.push(luz);
     }
     const moscas=[];
     for(let i=0;i<60;i++){

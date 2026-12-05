@@ -1,12 +1,13 @@
-import {criarCarta} from "./cartografia.js?v=ea98ae4d44f2";
-import {criarInterior} from "./interior/interior.js?v=ea98ae4d44f2";
-import {ligarComandos} from "./comandos.js?v=ea98ae4d44f2";
-import {etapas} from "./etapas.js?v=ea98ae4d44f2";
-import {criarTravessia,travessias} from "./travessia.js?v=ea98ae4d44f2";
+import {criarCarta} from "./cartografia.js?v=20925268a5a4";
+import {criarInterior} from "./interior/interior.js?v=20925268a5a4";
+import {ligarComandos} from "./comandos.js?v=20925268a5a4";
+import {missoes} from "./missoes.js?v=20925268a5a4";
+import {etapas} from "./etapas.js?v=20925268a5a4";
+import {criarTravessia,travessias} from "./travessia.js?v=20925268a5a4";
 
 const el = id => document.getElementById(id);
 const zonas = ["Nave central","Naves laterais","Cruzeiro","Transepto","Girola","Ábside"];
-export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoConversar, aoEncontroNaCarta, moradores, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar, podeResponder}) {
+export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoVisitar, aoConversar, aoAbrirJogos, aoEncontroNaCarta, moradores, aoResponder, abrirPagina, entrar, sair, aoChegar, aoAchado, podeJogar, podeResponder}) {
     let ativo = false, dentro = false, selecionada = 0, modo = "2D", perto = null;
     let carta, mundo, interior, versao = 0, carregando = false;
     let destino = null, paginaNaChegada = null;
@@ -35,10 +36,14 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         if (perto?.tipo === "etapa") { texto = "Parada "+(perto.indice+1)+" · "+etapas[perto.indice].nome; acao = "Abrir caderno"; }
         if (perto?.tipo === "porta") { texto = "Porta da catedral"; acao = "Entrar na catedral"; }
         if (perto?.tipo === "zona") { texto = zonas[perto.indice]; acao = "Examinar espaço"; }
+        if (perto?.tipo === "banca") { texto = "Banca da feira"; acao = "Abrir mesa de jogos"; }
         if (perto?.tipo === "morador") { texto = perto.nome; acao = "Conversar"; }
         if (perto?.tipo === "saida") { texto = "Porta oeste · Interior"; acao = "Sair da catedral"; }
         if (destino !== null) texto = destino === "porta" ? "A caminho da porta da catedral…" : "A caminho de "+etapas[destino].nome+"…";
-        if (perto?.tipo === "etapa" && precisaTravessia(perto.indice) && destino === null) acao = "Iniciar travessia";
+        if (perto?.tipo === "etapa" && destino === null) {
+            if(precisaTravessia(perto.indice))acao="Iniciar travessia";
+            else if(memoria().travessias.includes(perto.indice)&&missoes[perto.indice].pagina)acao="Jogar atividade";
+        }
         if (fase !== null) {
             texto = travessias[fase].nome;
             acao = juntoDoObjeto ? rotuloObjeto || "Recolher "+travessias[fase].objeto.toLowerCase() : null;
@@ -49,9 +54,9 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         const toque=el("acoes-toque").querySelector('[data-acao="interagir"]');
         toque.disabled=el("interagir").disabled; toque.setAttribute("aria-label",acao || "Interagir");
         toque.querySelector("span").textContent=acao?.startsWith("Recolher") ? "Recolher" :
-            acao==="Iniciar travessia" ? "Iniciar" : acao==="Entrar na catedral" ? "Entrar" :
+            acao==="Jogar atividade" ? "Jogar" : acao==="Iniciar travessia" ? "Iniciar" : acao==="Entrar na catedral" ? "Entrar" :
             acao==="Sair da catedral" ? "Sair" : acao==="Examinar espaço" ? "Examinar" :
-            acao==="Abrir caderno" ? "Ler" : acao==="Conversar" ? "Conversar" : "Interagir";
+            acao==="Abrir mesa de jogos" ? "Jogar" : acao==="Abrir caderno" ? "Ler" : acao==="Conversar" ? "Conversar" : "Interagir";
         el("rumo-porta").textContent = fase !== null ? "Voltar ao mapa" : dentro ? "Caminhar até a saída" : "Caminhar até a catedral";
     }
     function precisaTravessia(i){ return podeJogar(i) && !memoria().travessias.includes(i); }
@@ -89,14 +94,20 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     function interagir() {
         if (!disponivel() || destino !== null) return;
         if (fase!==null) travessia?.interagir();
+        else if (perto?.tipo === "banca") abrirBanca();
         else if (perto?.tipo === "morador") mundo?.interagirMorador();
         else if (perto?.tipo === "porta") { interromper(); entrar(); }
         else if (perto?.tipo === "saida") sair();
         else if (perto?.tipo === "zona") interior?.interagir();
         else if (perto?.tipo === "etapa") {
             if (precisaTravessia(perto.indice)) jogarFase(perto.indice);
+            else if(memoria().travessias.includes(perto.indice)&&missoes[perto.indice].pagina)abrirPagina(missoes[perto.indice].pagina);
             else abrirPagina(etapas[perto.indice].pagina);
         }
+    }
+    function abrirBanca(){
+        if(!disponivel() || dentro || fase!==null || destino!==null)return;
+        interromper();aoAbrirJogos?.();
     }
     function pular(){if(disponivel()) (travessia || renderizador())?.pular?.();}
     const comandos = ligarComandos({disponivel,direcao:caminhar,aoParar:guardar,interagir,pular});
@@ -158,7 +169,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         else {
             el("modo-status").textContent="Preparando a travessia…";
             try{
-                const {criarTravessia3D}=await import("./travessia3d.js?v=ea98ae4d44f2");
+                const {criarTravessia3D}=await import("./travessia3d.js?v=20925268a5a4");
                 if(pedido!==pedidoFase)return;
                 travessia=criarTravessia3D(host,opcoesFase);
                 comandos.reaplicar();
@@ -189,7 +200,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     function opcoes(tipo,gate) {
         return {
             etapa:selecionada, aparencia:memoria().aparencia, criarAvatar, etapas,
-            onSelecionar:irPara, onChegar:chegou, onConversar:aoConversar,
+            onSelecionar:irPara, onChegar:chegou, onConversar:aoConversar, onMesa:abrirBanca,
             onSemRota:() => {
                 destino = null; paginaNaChegada = null; legenda();
                 el("modo-status").textContent = "Aproxime-se da trilha para seguir até essa parada.";
@@ -214,7 +225,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         const pedido = ++versao;
         carregando = true; el("tela-mapa").classList.add("carregando-exterior");el("modo-status").textContent = "Entrando na Galícia…";
         try {
-            const {criarMundo} = await import("./mundo.js?v=ea98ae4d44f2");
+            const {criarMundo} = await import("./mundo.js?v=20925268a5a4");
             if (pedido !== versao) return;
             const host = el("mundo-3d"); host.classList.add("preparando"); host.hidden = false;
             let localInicial = null, pronto = false;

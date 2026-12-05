@@ -1,10 +1,10 @@
-import { Scene, HemisphereLight, DirectionalLight, PerspectiveCamera, WebGLRenderer, Mesh, CylinderGeometry, MeshStandardMaterial, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
-import { peregrino, liberarCena } from "./peregrino.js?v=ea98ae4d44f2";
+import { Scene, HemisphereLight, DirectionalLight, PerspectiveCamera, WebGLRenderer, Mesh, CylinderGeometry, MeshStandardMaterial, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=20925268a5a4";
+import { peregrino, liberarCena } from "./peregrino.js?v=20925268a5a4";
 
 function estiloDoRetrato(){
     if(document.querySelector("link[data-estilo-retrato]"))return;
     const link=document.createElement("link");link.dataset.estiloRetrato="";link.rel="stylesheet";
-    link.href=new URL("./retrato.css?v=ea98ae4d44f2",import.meta.url).href;document.head.append(link);
+    link.href=new URL("./retrato.css?v=20925268a5a4",import.meta.url).href;document.head.append(link);
 }
 export function criarRetrato(host,aparencia){
     const canvas=document.createElement("canvas");

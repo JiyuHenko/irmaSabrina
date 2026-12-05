@@ -1,0 +1,100 @@
+/* Credencial aberta, com a capa encadernada e a página dos carimbos. */
+.em-passaporte {background:radial-gradient(ellipse at 50% 12%,#382d33 0,#1f1b25 53%,#14131c 95%);}
+.com-jogo.em-passaporte #passaporte {
+  display:block;width:min(100%,1180px);min-height:100svh;padding:0 clamp(1rem,4vw,3.4rem) 3.2rem;
+  border:0;background:transparent;
+}
+.cred-navegacao {
+  position:sticky;z-index:3;top:0;display:flex;align-items:center;justify-content:space-between;
+  gap:.8rem;padding:max(.75rem,env(safe-area-inset-top)) 0 .85rem;
+  background:linear-gradient(to bottom,#211d26 82%,transparent);
+}
+.cred-navegacao .botao {min-height:44px;padding:.48rem 1rem;}
+.cred-navegacao .botao span:first-child {font:1.55rem/.8 Georgia;}
+.cred-navegacao .voltar-menu {padding:.7rem .2rem;font-size:.88rem;}
+.cred-livro {
+  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.6fr);margin-top:clamp(.6rem,2.6vh,2rem);
+  border-radius:5px 10px 9px 5px;background:#d2bb8c;box-shadow:0 3px #bda67e,0 5px #ecd8ac,0 7px #a48b64,0 10px 0 1px #492b33,0 23px 44px #08070b70;
+}
+.cred-capa {
+  position:relative;isolation:isolate;overflow:hidden;min-height:390px;display:flex;align-items:flex-start;flex-direction:column;
+  border-radius:5px 0 0 4px;padding:clamp(2rem,4vw,3.8rem) clamp(1.4rem,3.2vw,3.1rem);
+  color:#ffebbe;background:#481f2a;box-shadow:inset -8px 0 12px #130b1370;
+}
+.cred-capa::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(165deg,#4b2530e8 4%,#3c1f299c 32%,#301a2270 57%,#281822f2 95%),url("arte/caderno-do-viajante.webp") 65% 55%/cover;
+}
+.cred-capa::after {content:"";position:absolute;inset:.75rem;border:1px solid #d6ae695c;outline:1px solid #d6ae6930;outline-offset:4px;pointer-events:none;}
+.cred-inscricao {display:flex;align-items:center;gap:.55rem;font:600 .68rem/1.4 var(--romana);letter-spacing:.12em;color:#f1d5a1;}
+.cred-inscricao svg {width:19px;height:26px;fill:none;stroke:currentColor;}
+#passaporte .cred-capa h2 {font:400 clamp(3.15rem,5.3vw,5.25rem)/1 var(--letra);letter-spacing:-.025em;margin:.95rem 0 3.2rem;color:#ffe7b7;text-shadow:0 2px 4px #180d13;}
+.cred-titular {margin:auto 0 0;color:#f3dfb9;}
+.cred-titular small,.cred-proxima small {display:block;margin:0 0 .28rem;font:700 .65rem/1.5 var(--prosa);text-transform:uppercase;letter-spacing:.13em;}
+.cred-titular strong {display:block;overflow-wrap:anywhere;font:italic 1.32rem/1.25 Georgia,serif;}
+.cred-folha {
+  position:relative;min-width:0;border-radius:0 8px 7px 0;padding:clamp(1.4rem,3.2vw,3rem);
+  background:linear-gradient(90deg,#ab916d -3%,#e6d1a7 4%,#f7e9c9 14%,#f6e9ce 83%,#eddbb6);
+  color:#35252a;
+}
+.cred-titulo {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:.8rem;}
+.cred-titulo h3 {margin:0;color:#43262c;font:600 clamp(1.45rem,2.3vw,2.08rem)/1.15 var(--romana);letter-spacing:-.03em;}
+#passaporte #saldo {margin:.35rem 0 0;color:#5a4840;font:500 .83rem var(--prosa);}
+.cred-titulo .regua {width:4.5rem;height:4px;border-radius:4px;overflow:hidden;background:#c9b895;}
+.cred-titulo .regua span {background:#82414a;}
+#passaporte .selos {grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:parada;border-block:1px solid #8067485c;}
+#passaporte .selos li {counter-increment:parada;min-width:0;}
+#passaporte .selos li:nth-child(-n+3) {border-bottom:1px dashed #aa9776;}
+#passaporte .selos li:not(:nth-child(3n)) {border-right:1px dashed #aa9776;}
+#passaporte .selo {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:137px;gap:.17rem;
+  padding:.8rem .16rem;word-break:normal;color:#45312f;border-radius:0;transition:background-color .15s;
+}
+#passaporte .selo::before {content:"Parada " counter(parada,decimal-leading-zero);text-transform:uppercase;font:600 .6rem/1.4 var(--prosa);letter-spacing:.11em;color:#665247;}
+#passaporte .selo img {width:clamp(38px,4.75vw,67px);height:auto;margin:.15rem 0;filter:grayscale(1) sepia(.7) contrast(.88);opacity:.45;mix-blend-mode:multiply;}
+#passaporte .selo strong {font:600 clamp(.88rem,1.3vw,1.14rem)/1.24 var(--romana);}
+#passaporte .selo-status {font:500 .69rem/1.3 var(--prosa);color:#615344;}
+#passaporte .selo:hover,#passaporte .selo:focus-visible {background:#a4804b19;outline-offset:-4px;}
+#passaporte .selo:focus-visible {outline-color:#80414b;}
+#passaporte .conquistado img {filter:drop-shadow(0 1px 2px #51352638);mix-blend-mode:normal;opacity:1;}
+#passaporte .proximo-selo img {filter:sepia(.6);opacity:.72;}
+#passaporte .conquistado .selo-status {color:#694235;}
+#passaporte .conquistado .selo-status::before {content:"✓ ";font-weight:800;}
+#passaporte .proximo-selo .selo-status {color:#813b41;font-weight:700;}
+.cred-proxima {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem;margin-top:1rem;}
+.cred-proxima small {color:#85474a;}
+.cred-proxima p {margin:0;font:italic 1rem/1.4 Georgia;color:#503b33;}
+.cred-celebrar {display:inline-flex;align-items:center;gap:.4rem;font:650 .82rem/1.5 var(--prosa);color:#733843;padding:.5rem .08rem;}
+#passaporte #album {margin:2.45rem 0 .7rem;}
+.cred-album-topo {display:flex;align-items:baseline;gap:.45rem 1.1rem;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #8f775d66;padding-bottom:.5rem;}
+#passaporte #album-titulo {font-size:clamp(1.16rem,2vw,1.6rem);color:#efdcbc;letter-spacing:-.025em;}
+.cred-album-topo small {color:#c7b79e;font-size:.8rem;}
+#album-vazio {color:#cfc3bf;font-size:.88rem;margin:.7rem 0;}
+#album-folios:not(:empty){margin-top:.85rem;}
+@media(min-width:721px){
+  #album-folios figure:only-child {display:grid;grid-template-columns:minmax(185px,.68fr) minmax(0,1.4fr);align-items:center;}
+  #album-folios figure:only-child img {height:180px;}
+  #album-folios figure:only-child figcaption {padding:1.15rem 1.6rem;}
+}
+.cred-jogos {display:inline-flex;gap:.55rem;align-items:center;margin:.8rem 0 .2rem;border:1px solid #ae8d6699;border-radius:3px;background:#322934;color:#f3dbb4;font:600 .9rem var(--prosa);min-height:44px;padding:.55rem .9rem;}
+.cred-jogos:hover {background:#4a3440;}
+#sair-galeria {text-decoration:none;min-height:40px;}
+@media(max-width:720px){
+  .cred-livro {grid-template-columns:1fr;margin-top:.35rem;}
+  .cred-capa {min-height:140px;border-radius:5px 7px 0 0;padding:1.45rem 1.5rem;}
+  .cred-capa::before {background-position:center,66% 58%;}
+  #passaporte .cred-capa h2 {font-size:2.92rem;margin:.4rem 0 .6rem;}
+  .cred-titular {display:flex;align-items:baseline;gap:.55rem;}
+  .cred-titular strong {font-size:1rem;}
+  .cred-titular small {font-size:.59rem;}
+  .cred-folha {padding:1.15rem 1rem 1.35rem;border-radius:0 0 5px 5px;background:linear-gradient(#d1b990 -3%,#f3e2bc 7%,#f6e8cc 70%,#ecdbb9);}
+  #passaporte .selo {min-height:107px;}
+  .cred-inscricao svg {width:13px;height:18px;}
+  .cred-inscricao {font-size:.6rem;}
+  #passaporte #album {margin-top:2rem;}
+}
+@media(max-width:370px){
+  .com-jogo.em-passaporte #passaporte {padding-inline:.6rem;}
+  .cred-folha {padding-inline:.67rem;}
+  .cred-titulo .regua {width:2.7rem;}
+}
