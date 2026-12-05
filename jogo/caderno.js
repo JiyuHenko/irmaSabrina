@@ -1,4 +1,4 @@
-import {missoes, paginas} from "./missoes.js?v=6a29d2ebbbc4";
+import {missoes, paginas} from "./missoes.js?v=ea98ae4d44f2";
 
 // As atividades conservam o próprio tabuleiro enquanto o viajante consulta o texto ou volta ao mapa.
 export function criarCaderno({aoConcluir, podeResponder, aoResponder, aoIrParaPorta, dentroDaCatedral, aoAbrir, aoFechar, aoPausar, objetivo, idPartida}) {

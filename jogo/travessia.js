@@ -1,4 +1,4 @@
-import { ilustrarCenario } from "./cenarios.js?v=6a29d2ebbbc4";
+import { ilustrarCenario } from "./cenarios.js?v=ea98ae4d44f2";
 
 // As travessias são cenários de aventura inspirados no curso.
 export const travessias = [
@@ -11,6 +11,13 @@ export const travessias = [
 ];
 const ns = "http://www.w3.org/2000/svg";
 const limite = (n,a,b) => Math.max(a,Math.min(b,n));
+// Nas passarelas estreitas a corrida é mais contida. O salto mantém a mesma altura.
+export const ritmoMaximoNaTravessia = 1.35;
+export function inicioDoSaltoAssistido(borda, inicio, fim, desnivel, velocidade, impulso, gravidade) {
+    const tempoNoAr=(impulso+Math.sqrt(Math.max(0,impulso*impulso-2*gravidade*desnivel)))/gravidade;
+    const pouso=inicio+(fim-inicio)/3;
+    return Math.min(borda,pouso-velocidade*tempoNoAr);
+}
 function no(tag, attrs = {}) {
     const node = document.createElementNS(ns,tag);
     for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
@@ -27,7 +34,7 @@ export function criarTravessia(host,{indice,aparencia,criarAvatar,marcoInicial,a
     const meio = Math.floor(pisos.length/2), ultimo = pisos.at(-1);
     const chegada = ultimo.b-66, marco = pisos[meio].a+35;
     let salvo = !!marcoInicial, x = salvo ? marco : 50, y = salvo ? pisos[meio].y : pisos[0].y;
-    let vx=0, vy=0, pe=salvo?meio:0, graca=.09, pedido=0, face=1, tempo=0, largura=680, cam=0;
+    let vx=0, vy=0, ritmoManual=1, pe=salvo?meio:0, graca=.09, pedido=0, face=1, tempo=0, largura=680, cam=0;
     let frame=0,anterior=0,pausada=false,encerrada=false, perto=false;
     const reduz=matchMedia("(prefers-reduced-motion: reduce)");
     const svg=no("svg",{class:"tr-palco",role:"img","aria-label":fase.nome+" · Cenário de plataformas"});
@@ -84,9 +91,13 @@ export function criarTravessia(host,{indice,aparencia,criarAvatar,marcoInicial,a
         dica.textContent=salvo?"De volta à bandeira. Tente o próximo salto.":"De volta à trilha. Salte perto da borda.";
     }
     function fisica(dt){
-        tempo+=dt;const antesY=y, atual=pe===null?null:pisos[pe];
-        const velocidade=vx*200;
-        if(atual && ajudaSalto() && vx>.15 && atual!==ultimo && x>=atual.b-12) pedido=.13;
+        tempo+=dt*ritmoManual;const antesY=y, atual=pe===null?null:pisos[pe];
+        const velocidade=vx*200*ritmoManual;
+        if(atual && ajudaSalto() && vx>.15 && atual!==ultimo){
+            const proxima=pisos[pe+1];
+            const partida=ritmoManual===1 ? atual.b-12 : inicioDoSaltoAssistido(atual.b-12,proxima.a,proxima.b,atual.y-proxima.y,velocidade,404,960);
+            if(x>=partida)pedido=.13;
+        }
         if(pedido>0 && graca>0){vy=-404;pe=null;graca=0;pedido=0;}
         x=limite(x+velocidade*dt,10,chegada+12);
         if(pe!==null && (x<pisos[pe].a || x>pisos[pe].b)){pe=null;graca=.09;}
@@ -107,9 +118,13 @@ export function criarTravessia(host,{indice,aparencia,criarAvatar,marcoInicial,a
         if(vx||pe===null||pedido>0) frame=requestAnimationFrame(passo);
     }
     function agendar(){if(!frame&&!pausada&&!encerrada){anterior=performance.now();frame=requestAnimationFrame(passo);}}
-    function direcao(dx){if(pausada||encerrada)return;vx=limite(dx,-1,1);if(vx)face=Math.sign(vx);agendar();}
+    function direcao(dx,dy,ritmo=1){
+        if(pausada||encerrada)return;
+        vx=limite(dx,-1,1);ritmoManual=vx ? Math.min(ritmo,ritmoMaximoNaTravessia) : 1;
+        if(vx)face=Math.sign(vx);agendar();
+    }
     function pular(){if(pausada||encerrada)return;pedido=.14;agendar();}
-    function suspender(){pausada=true;vx=0;pedido=0;cancelAnimationFrame(frame);frame=0;}
+    function suspender(){pausada=true;vx=0;ritmoManual=1;pedido=0;cancelAnimationFrame(frame);frame=0;}
     function retomar(){pausada=false;agendar();}
     function interagir(){if(perto&&!pausada&&!encerrada){aoFim(indice);}}
     function destruir(){encerrada=true;suspender();tamanho.disconnect();host.replaceChildren();}

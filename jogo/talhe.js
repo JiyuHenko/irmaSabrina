@@ -1,4 +1,4 @@
-import { BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Mesh, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+import { BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Mesh, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
 
 const volta=2*Math.PI;
 const quadrantes={la:[0,0],couro:[1,0],pele:[0,1],liso:[1,1],olho:[2,1]};

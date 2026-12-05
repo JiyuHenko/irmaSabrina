@@ -82,7 +82,7 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
     const destinos=indices.map(i=>rota[i]);
     const reduzir=matchMedia("(prefers-reduced-motion: reduce)");
     const salto=criarSalto();
-    let p={...destinos[etapa]}, ultimoPerto, xManual=0, yManual=0, caminho=[], meta=null;
+    let p={...destinos[etapa]}, ultimoPerto, xManual=0, yManual=0, ritmoManual=1, caminho=[], meta=null;
     let frame=0,anterior=0,velAssistida=velocidade,encerrado=false,suspenso=false,olhar=0;
     function perto(forcar=false){
         let zona=null;
@@ -105,7 +105,7 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
         aoMover(p,olhar,movendo&&!reduzir.matches,delta,reduzir.matches ? altura*.22 : altura);perto();
     }
     function parar(){
-        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;caminho=[];meta=null;salto.pousar();
+        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;ritmoManual=1;caminho=[];meta=null;salto.pousar();
         if(!encerrado) pintar(false);
     }
     function agendar(){
@@ -115,7 +115,7 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
     function suspender(){
         if(suspenso||encerrado)return;
         suspenso=true;salto.suspender(anterior);
-        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;
+        cancelAnimationFrame(frame);frame=0;xManual=0;yManual=0;ritmoManual=1;
     }
     function retomar(){
         if(!suspenso||encerrado)return;
@@ -128,7 +128,8 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
         const inicio={...p};
         if(xManual||yManual){
             const rumo=orientar(xManual,yManual);
-            const dx=rumo[0]*velocidade*delta,dy=rumo[1]*velocidade*delta;
+            const passo=velocidade*ritmoManual*delta;
+            const dx=rumo[0]*passo,dy=rumo[1]*passo;
             const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(celula*.4)));
             for(let i=0;i<n;i++){
                 const x=p.x+dx/n,y=p.y+dy/n;
@@ -147,7 +148,7 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
         const ativo=!!(xManual||yManual||caminho.length);
         const andou=distancia(p,inicio)>1e-6;
         if(andou)olhar=Math.atan2(p.x-inicio.x,p.y-inicio.y);
-        pintar(andou&&ativo,delta,salto.altura(agora));
+        pintar(andou&&ativo,delta*ritmoManual,salto.altura(agora));
         if(!caminho.length && meta!==null){
             const concluida=meta;meta=null;
             if(concluida==="porta")perto(true);else onChegar(concluida);
@@ -158,10 +159,11 @@ export function criarCaminhada({rota,indices,porta,livre,celula,velocidade,raioE
         if(encerrado||suspenso||!salto.iniciar())return false;
         agendar();return true;
     }
-    function direcao(dx,dy){
+    function direcao(dx,dy,ritmo=1){
         if(encerrado||suspenso)return;
         const n=Math.hypot(dx,dy);
         if(!Number.isFinite(n))return;
+        ritmoManual=n ? ritmo : 1;
         if(n===0){
             // Soltar uma tecla que nunca moveu o viajante não cancela a viagem por clique.
             if(xManual||yManual){

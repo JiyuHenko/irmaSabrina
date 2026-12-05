@@ -1,8 +1,8 @@
-import {Group,BoxGeometry,PlaneGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,CanvasTexture,SRGBColorSpace,Vector3} from "../vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import {locais,expositores} from "./geometria.js?v=6a29d2ebbbc4";
-import {mundoX,mundoZ} from "./arquitetura.js?v=6a29d2ebbbc4";
+import {Group,BoxGeometry,PlaneGeometry,Mesh,MeshStandardMaterial,CanvasTexture,SRGBColorSpace,Vector3} from "../vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import {locais,expositores} from "./geometria.js?v=ea98ae4d44f2";
+import {mundoX,mundoZ} from "./arquitetura.js?v=ea98ae4d44f2";
 
-const largura=1.92,altura=1.52,centro=1.63;
+const largura=1.48,altura=1.17,centro=1.30;
 
 function quebra(c,texto,max) {
     const linhas=[];let linha="";
@@ -15,17 +15,17 @@ function quebra(c,texto,max) {
 function imprimir(canvas,nome,credito,imagem) {
     const c=canvas.getContext("2d");
     const w=canvas.width,h=canvas.height;
-    c.fillStyle="#ece2cd";c.fillRect(0,0,w,h);
-    c.strokeStyle="#ae9471";c.lineWidth=2;c.strokeRect(15,15,w-30,h-30);
+    c.fillStyle="#322e2b";c.fillRect(0,0,w,h);
+    c.strokeStyle="#a48855";c.lineWidth=2;c.strokeRect(15,15,w-30,h-30);
     const margem=32,alto=28,hFoto=h-147,disponivel=w-2*margem;
-    c.fillStyle="#2a2730";c.fillRect(margem,alto,disponivel,hFoto);
+    c.fillStyle="#272522";c.fillRect(margem,alto,disponivel,hFoto);
     if(imagem){
         const s=Math.min(disponivel/imagem.naturalWidth,hFoto/imagem.naturalHeight);
         const fw=imagem.naturalWidth*s,fh=imagem.naturalHeight*s;
         c.drawImage(imagem,margem+(disponivel-fw)/2,alto+(hFoto-fh)/2,fw,fh);
     }
-    c.fillStyle="#302636";c.font="bold 36px Georgia";c.fillText(nome,margem,h-72);
-    c.fillStyle="#554a48";c.font="24px Georgia";
+    c.fillStyle="#fff1cd";c.font="bold 36px Georgia";c.fillText(nome,margem,h-72);
+    c.fillStyle="#e2d7bf";c.font="24px Georgia";
     for(const [i,linha] of quebra(c,credito,w-margem*2).entries())c.fillText(linha,margem,h-42+i*25);
 }
 export function construirGaleria(cena,carregarFichas,atualizar) {
@@ -40,20 +40,19 @@ export function construirGaleria(cena,carregarFichas,atualizar) {
     }
     expositores.forEach((e,i)=>{
         const g=new Group();g.position.set(mundoX(e.x),0,mundoZ(e.y));g.rotation.y=e.angulo;raiz.add(g);
-        madeira(g,carvalho,0,centro,0,largura+.13,altura+.13,.13);
-        for(const x of [-.72,.72]){
-            madeira(g,carvalho,x,.52,0,.115,1.02,.15);madeira(g,ouro,x,.10,0,.21,.14,.43);
-        }
-        for(const y of [centro-altura*.5-.015,centro+altura*.5+.015])madeira(g,ouro,0,y,0,largura+.095,.032,.151);
-        for(const x of [-largura*.5-.015,largura*.5+.015])madeira(g,ouro,x,centro,0,.032,altura+.035,.151);
+        madeira(g,carvalho,0,.075,-.12,.65,.15,.51);
+        madeira(g,ouro,0,.16,-.12,.47,.036,.34);
+        madeira(g,carvalho,0,.68,-.12,.16,1.05,.15);
+        const mesa=new Group();mesa.position.y=centro;mesa.rotation.x=-.48;g.add(mesa);
+        madeira(mesa,carvalho,0,0,0,largura+.09,altura+.09,.12);
+        for(const y of [-altura*.5-.012,altura*.5+.012])madeira(mesa,ouro,0,y,.063,largura+.06,.023,.024);
+        for(const x of [-largura*.5-.012,largura*.5+.012])madeira(mesa,ouro,x,0,.063,.023,altura+.046,.024);
         const papel=document.createElement("canvas");papel.width=768;papel.height=608;
         imprimir(papel,locais[i].nome,"",null);
         const textura=new CanvasTexture(papel);textura.colorSpace=SRGBColorSpace;texturas.push(textura);
-        const m=new MeshBasicMaterial({map:textura});materiais.push(m);
-        for(const lado of [1,-1]){
-            const tela=new Mesh(plano,m);tela.position.set(0,centro,.078*lado);if(lado<0)tela.rotation.y=Math.PI;g.add(tela);
-        }
-        obras.push({grupo:g,papel,textura,carregada:false});
+        const m=new MeshStandardMaterial({map:textura,roughness:.92});materiais.push(m);
+        const tela=new Mesh(plano,m);tela.position.z=.069;mesa.add(tela);
+        obras.push({mesa,papel,textura,carregada:false});
     });
     // Imagens e autoria vêm do mesmo acervo que alimenta as fichas ampliadas.
     async function carregar() {
@@ -72,9 +71,9 @@ export function construirGaleria(cena,carregarFichas,atualizar) {
     }
     function projetar(i,camera,w,h){
         const obra=obras[i];if(!obra)return null;
-        obra.grupo.updateWorldMatrix(true,false);
-        const pontos=[[-largura/2,centro-altura/2],[largura/2,centro-altura/2],[largura/2,centro+altura/2],[-largura/2,centro+altura/2]].map(([x,y])=>{
-            const v=new Vector3(x,y,.01).applyMatrix4(obra.grupo.matrixWorld).project(camera);
+        obra.mesa.updateWorldMatrix(true,false);
+        const pontos=[[-largura/2,-altura/2],[largura/2,-altura/2],[largura/2,altura/2],[-largura/2,altura/2]].map(([x,y])=>{
+            const v=new Vector3(x,y,.069).applyMatrix4(obra.mesa.matrixWorld).project(camera);
             return {x:(v.x+1)*w*.5,y:(1-v.y)*h*.5,z:v.z};
         });
         return pontos.every(p=>p.z>-1 && p.z<1)?pontos:null;

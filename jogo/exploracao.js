@@ -1,8 +1,8 @@
-import {criarCarta} from "./cartografia.js?v=6a29d2ebbbc4";
-import {criarInterior} from "./interior/interior.js?v=6a29d2ebbbc4";
-import {ligarComandos} from "./comandos.js?v=6a29d2ebbbc4";
-import {etapas} from "./etapas.js?v=6a29d2ebbbc4";
-import {criarTravessia,travessias} from "./travessia.js?v=6a29d2ebbbc4";
+import {criarCarta} from "./cartografia.js?v=ea98ae4d44f2";
+import {criarInterior} from "./interior/interior.js?v=ea98ae4d44f2";
+import {ligarComandos} from "./comandos.js?v=ea98ae4d44f2";
+import {etapas} from "./etapas.js?v=ea98ae4d44f2";
+import {criarTravessia,travessias} from "./travessia.js?v=ea98ae4d44f2";
 
 const el = id => document.getElementById(id);
 const zonas = ["Nave central","Naves laterais","Cruzeiro","Transepto","Girola","Ábside"];
@@ -15,7 +15,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
     let passoPendente=null, rotaPendente=null;
     const renderizador = () => dentro ? interior : modo === "3D" ? mundo : carta;
     const local = () => dentro ? "interior" : modo;
-    const disponivel = () => ativo && !document.hidden && !document.querySelector("dialog[open]");
+    const disponivel = () => ativo && !emPausa && !document.hidden && !document.querySelector("dialog[open]");
     function guardar() {
         const p = renderizador()?.obterPosicao?.();
         if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
@@ -79,12 +79,12 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         comandos.limpar(); travessia?.direcao(0,0); renderizador()?.parar?.();
         destino = null; paginaNaChegada = null; guardar(); legenda();
     }
-    function caminhar(x,y) {
+    function caminhar(x,y,ritmo=1) {
         if (!disponivel() && (x || y)) return;
-        if (fase!==null) {travessia?.direcao(x,y);return;}
-        if (carregando && !dentro) {passoPendente=[x,y];if(x||y)rotaPendente=null;return;}
+        if (fase!==null) {travessia?.direcao(x,y,ritmo);return;}
+        if (carregando && !dentro) {passoPendente=[x,y,ritmo];if(x||y)rotaPendente=null;return;}
         if (x || y) { destino = null; paginaNaChegada = null; legenda(); }
-        renderizador()?.direcao?.(x,y);
+        renderizador()?.direcao?.(x,y,ritmo);
     }
     function interagir() {
         if (!disponivel() || destino !== null) return;
@@ -152,15 +152,16 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         function ilustrada(){
             if(pedido!==pedidoFase)return;
             travessia?.destruir();opcoesFase.marcoInicial=memoria().bandeiraAtual;
-            travessia=criarTravessia(host,opcoesFase);sincronizarCenas();
+            travessia=criarTravessia(host,opcoesFase);sincronizarCenas();comandos.reaplicar();
         }
         if(salvo.modo==="2D")ilustrada();
         else {
             el("modo-status").textContent="Preparando a travessia…";
             try{
-                const {criarTravessia3D}=await import("./travessia3d.js?v=6a29d2ebbbc4");
+                const {criarTravessia3D}=await import("./travessia3d.js?v=ea98ae4d44f2");
                 if(pedido!==pedidoFase)return;
                 travessia=criarTravessia3D(host,opcoesFase);
+                comandos.reaplicar();
                 host.addEventListener("travessia-sem-contexto",ilustrada,{once:true});
             } catch {ilustrada();}
         }
@@ -213,7 +214,7 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         const pedido = ++versao;
         carregando = true; el("tela-mapa").classList.add("carregando-exterior");el("modo-status").textContent = "Entrando na Galícia…";
         try {
-            const {criarMundo} = await import("./mundo.js?v=6a29d2ebbbc4");
+            const {criarMundo} = await import("./mundo.js?v=ea98ae4d44f2");
             if (pedido !== versao) return;
             const host = el("mundo-3d"); host.classList.add("preparando"); host.hidden = false;
             let localInicial = null, pronto = false;
@@ -303,7 +304,9 @@ export function criarExploracao({memoria, gravar, criarAvatar, aoSelecionar, aoV
         interior = mundo = carta = null; mostrarModo();
     }
     function sincronizarCenas(){
-        const visivel=disponivel()&&!emPausa ? fase!==null ? travessia : renderizador() : null;
+        const disponivelAgora=disponivel();
+        if (!disponivelAgora) comandos.limpar();
+        const visivel=disponivelAgora ? fase!==null ? travessia : renderizador() : null;
         for(const cena of [carta,mundo,interior,travessia]){
             if(cena){if(cena===visivel)cena.retomar();else cena.suspender();}
         }

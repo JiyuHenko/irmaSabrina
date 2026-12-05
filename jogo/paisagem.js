@@ -2,9 +2,9 @@ import {
     Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, BackSide, DoubleSide, CanvasTexture,
     Sprite, SpriteMaterial, AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points,
     PointsMaterial, Color, SRGBColorSpace, CylinderGeometry, Group
-} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import { criarBosque } from "./bosque.js?v=6a29d2ebbbc4";
-import { criarRibeira } from "./ribeira.js?v=6a29d2ebbbc4";
+} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import { criarBosque } from "./bosque.js?v=ea98ae4d44f2";
+import { criarRibeira } from "./ribeira.js?v=ea98ae4d44f2";
 
 function gerador(semente) {
     return ()=>{semente=(Math.imul(1664525,semente)+1013904223)>>>0;return semente/4294967296;};
@@ -51,7 +51,7 @@ function pintarCeu(random,atualizar) {
         c.globalCompositeOperation="destination-in";c.fillStyle=mascara;c.fillRect(0,topo,w,faixa);
         ctx.drawImage(camada,0,0);tex.needsUpdate=true;atualizar();
     };
-    panorama.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    panorama.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=ea98ae4d44f2",import.meta.url).href;
     tex.addEventListener("dispose",()=>{panorama.onload=null;});
     return tex;
 }
@@ -97,6 +97,7 @@ function plantarFlores(cena,random,rota,alturaDoPiso,livre){
     for(let i=0;i<3300;i++){
         const x=random()*22-11,z=random()*14-7;
         if(!livre(x,z)||rota.some(p=>(x-p.x)**2+(z-p.z)**2<.113))continue;
+        if(x>5.46&&x<9.84&&z> -2.61&&z<.36)continue;
         if(Math.hypot((x+8.55)/.76,(z-3.25)/.54)<1)continue;
         const y=alturaDoPiso(x,z)-.005,flor=random()<.075;
         for(let j=0;j<4;j++){
@@ -114,56 +115,7 @@ function plantarFlores(cena,random,rota,alturaDoPiso,livre){
     cena.add(new Mesh(geo,new MeshBasicMaterial({side:DoubleSide,vertexColors:true})));
 }
 
-function portal(cena,base) {
-    function revestimento(x,y,z,w,h,porta=false){
-        const t=document.createElement("canvas");t.width=160;t.height=256;const c=t.getContext("2d");
-        if(porta){
-            c.fillStyle="#633f35";c.fillRect(0,0,160,256);
-            for(let i=0;i<8;i++){
-                const u=i*20;c.fillStyle=i%2?"#9b6750":"#875540";c.fillRect(u+2,0,17,256);
-                c.strokeStyle="#633d35";c.lineWidth=1;
-                for(let j=0;j<3;j++){c.beginPath();c.moveTo(u+5+j*4,0);c.bezierCurveTo(u+j*3,74,u+23-j*2,126,u+6+j*3,256);c.stroke();}
-            }
-            c.fillStyle="#432f36";c.fillRect(78,0,4,256);
-            for(const altura of [98,197])for(const s of [-1,1]){
-                const ox=s<0?0:160;c.beginPath();c.moveTo(ox,altura);c.lineTo(ox-s*54,altura+2);c.lineTo(ox-s*66,altura+5);
-                c.lineTo(ox-s*55,altura+9);c.lineTo(ox,altura+11);c.fill();
-                for(let j=1;j<4;j++){c.beginPath();c.arc(ox-s*j*14,altura+5,2,0,2*Math.PI);c.fillStyle="#d2ad71";c.fill();c.fillStyle="#432f36";}
-            }
-            for(const xx of [66,94]){c.beginPath();c.arc(xx,155,6,0,2*Math.PI);c.strokeStyle="#e5bb72";c.lineWidth=3;c.stroke();}
-        }else{
-            c.fillStyle="#3e3443";c.fillRect(0,0,160,256);
-            for(let j=-1;j<8;j++)for(let i=-1;i<6;i++){
-                const xx=i*38+(j%2)*19,yy=j*31;
-                c.beginPath();c.moveTo(xx,yy-24);c.lineTo(xx+14,yy);c.lineTo(xx,yy+24);c.lineTo(xx-14,yy);c.closePath();
-                c.fillStyle=["#cd9182","#976778","#d6ae6f","#a7bcc1","#d9a361"][(i+2*j+15)%5];c.fill();
-                c.strokeStyle="#5c4550";c.lineWidth=2;c.stroke();
-            }
-            for(let k=0;k<6;k++){
-                c.save();c.translate(80,86);c.rotate(k*Math.PI/3);c.beginPath();c.ellipse(0,-22,12,20,0,0,Math.PI*2);
-                c.fillStyle=k%2?"#b76972":"#d29a73";c.fill();c.strokeStyle="#654a4d";c.lineWidth=3;c.stroke();c.restore();
-            }
-            c.beginPath();c.arc(80,86,11,0,2*Math.PI);c.fillStyle="#f6d68f";c.fill();
-        }
-        const mapa=new CanvasTexture(t);mapa.colorSpace=SRGBColorSpace;
-        // A soleira e a janela têm um contorno em arco, separado da moldura de pedra.
-        const perfil=[[-.5,0],[.5,0],[.5,.7]];
-        for(let i=1;i<=12;i++){const a=Math.PI*i/12;perfil.push([.5*Math.cos(a),.7+.3*Math.sin(a)]);}
-        const pos=[],uv=[];
-        for(let i=1;i<perfil.length-1;i++)for(const [u,v] of [perfil[0],perfil[i],perfil[i+1]]){
-            pos.push(u*w,v*h,0);uv.push(u+.5,v);
-        }
-        const geo=new BufferGeometry();geo.setAttribute("position",new Float32BufferAttribute(pos,3));geo.setAttribute("uv",new Float32BufferAttribute(uv,2));geo.computeVertexNormals();
-        const material=porta?new MeshStandardMaterial({map:mapa,roughness:.93}):new MeshBasicMaterial({map:mapa});
-        const vitral=new Mesh(geo,material);vitral.position.set(x,y,z);cena.add(vitral);
-    }
-    revestimento(7.65,base+.14,-2.456,.36,.57,true);
-    revestimento(7.65,base+1.015,-2.448,.29,.49);
-    for(const lado of [-1,1])revestimento(7.65+lado*.52,base+1.09,-2.471,.14,.37);
-    for(const lado of [-1,1])revestimento(7.65+lado*1.27,base+.85,-2.467,.15,.45);
-}
-
-export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,baseFachada,atualizar){
+export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,atualizar){
     const random=gerador(1981);
     const ceu=new Mesh(new SphereGeometry(77,64,32),new MeshBasicMaterial({map:pintarCeu(random,atualizar),side:BackSide,depthWrite:false,fog:false}));
     ceu.renderOrder=-10;cena.add(ceu);
@@ -189,8 +141,6 @@ export function criarPaisagem(cena,postes,alturaDoPiso,rota,livre,bosque,curso,b
     const agua=criarRibeira(cena,curso,alturaDoPiso,random);
     plantarFlores(cena,random,rota,alturaDoPiso,livre);
     estandarte(cena,-8.45,alturaDoPiso(-8.09,1.15)+.48,1.07,-Math.PI/2,.44,"#864152");
-    for(const lado of [-1,1])estandarte(cena,7.65+lado*1.27,baseFachada+.76,-2.45,0,.71,"#7b364d");
-    portal(cena,baseFachada);
     const materialFacho=new SpriteMaterial({map:disco("chama"),blending:AdditiveBlending,transparent:true,depthWrite:false});
     const luzes=[];
     for(const p of postes){

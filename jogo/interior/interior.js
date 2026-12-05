@@ -1,9 +1,9 @@
-import { locais, porta, expositores, transitavel, vizinhanca, rotaEntre } from "./geometria.js?v=6a29d2ebbbc4";
-import { criarSalto } from "../caminhada.js?v=6a29d2ebbbc4";
+import { locais, porta, expositores, transitavel, vizinhanca, rotaEntre, retomarNaPlanta } from "./geometria.js?v=ea98ae4d44f2";
+import { criarSalto } from "../caminhada.js?v=ea98ae4d44f2";
 
 const ns = "http://www.w3.org/2000/svg";
-const planta = new URL("../planta/tracado.svg?v=6a29d2ebbbc4", import.meta.url).href;
-const acervo = new URL("../../html/planta.html?v=6a29d2ebbbc4", import.meta.url);
+const planta = new URL("../planta/tracado.svg?v=ea98ae4d44f2", import.meta.url).href;
+const acervo = new URL("../../html/planta.html?v=ea98ae4d44f2", import.meta.url);
 let fichas;
 function carregarFichas() {
     if (!fichas) {
@@ -52,7 +52,7 @@ function estilo() {
     if (document.querySelector("link[data-estilo-interior]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet"; link.dataset.estiloInterior = "";
-    link.href = new URL("./interior.css?v=6a29d2ebbbc4",import.meta.url).href;
+    link.href = new URL("./interior.css?v=ea98ae4d44f2",import.meta.url).href;
     document.head.append(link);
 }
 
@@ -108,10 +108,8 @@ export function criarInterior(container, {
     blocoFoto.append(foto,credito); corpo.append(blocoFoto,texto);
     ficha.append(fechar,legenda,titulo,aviso,repetir,corpo,selo);
     vista.append(informacao);raiz.append(ferramentas,vista,ficha); container.replaceChildren(raiz);
-    const restauravel = Number.isFinite(posicaoLivre?.x) && Number.isFinite(posicaoLivre?.y)
-        && transitavel(posicaoLivre.x,posicaoLivre.y);
-    let p = restauravel ? {...posicaoLivre} : {...porta};
-    let frame = 0, ultimo = 0, dx = 0, dy = 0, rota = [], meta = null, amplitude = 0;
+    let p = retomarNaPlanta(posicaoLivre);
+    let frame = 0, ultimo = 0, dx = 0, dy = 0, ritmoManual = 1, rota = [], meta = null, amplitude = 0;
     let suspenso = false, alturaDaFigura = 0;
     const pulo = criarSalto();
     let perto, chavePerto = "_", vertical = false, ampliada = false, unidade = 1;
@@ -183,13 +181,13 @@ export function criarInterior(container, {
     }
     function parar() {
         cancelAnimationFrame(frame); frame = 0;
-        dx = 0; dy = 0; rota = []; meta = null; pulo.pousar();saltoAtual=0;
+        dx = 0; dy = 0; ritmoManual = 1; rota = []; meta = null; pulo.pousar();saltoAtual=0;
         if (!removida) desenhar(0);
     }
     function suspender() {
         if (removida || suspenso) return;
         suspenso = true; pulo.suspender(ultimo);nave?.suspender(true);
-        cancelAnimationFrame(frame); frame = 0; dx = dy = 0;
+        cancelAnimationFrame(frame); frame = 0; dx = dy = 0; ritmoManual = 1;
     }
     function retomar() {
         if (removida || !suspenso) return;
@@ -228,7 +226,7 @@ export function criarInterior(container, {
         if (removida || ficha.open) return;
         parar(); aberta = indice;
         if(em3D){
-            const e=expositores[indice];
+            const e=locais[indice].olhar ?? expositores[indice];
             rumo=Math.atan2(e.x-p.x,e.y-p.y);
             desenhar(0);nave.olharExpositor(indice);origemFoco=vista;
         }
@@ -263,14 +261,18 @@ export function criarInterior(container, {
             if (!rota.length) { concluir(); return; }
         } else if (dx || dy) {
             const vetor=em3D?nave.movimento(dx,dy):{x:vertical?dx:dy,y:vertical?dy:-dx};
-            const rapidez=em3D?37:94;
+            const rapidez=(em3D?37:94)*ritmoManual;
             const sx = vetor.x*rapidez*dt, sy = vetor.y*rapidez*dt;
-            if (transitavel(p.x+sx,p.y+sy)) { p.x+=sx; p.y+=sy; }
-            else if (transitavel(p.x+sx,p.y)) p.x+=sx;
-            else if (transitavel(p.x,p.y+sy)) p.y+=sy;
+            const passos=Math.max(1,Math.ceil(Math.hypot(sx,sy)/3));
+            for(let i=0;i<passos;i++){
+                const x=p.x+sx/passos,y=p.y+sy/passos;
+                if(transitavel(x,y)){p.x=x;p.y=y;}
+                else if(transitavel(x,p.y))p.x=x;
+                else if(transitavel(p.x,y))p.y=y;
+            }
         }
         if(Math.abs(p.x-anteriorX)+Math.abs(p.y-anteriorY)>.001)rumo=Math.atan2(p.x-anteriorX,p.y-anteriorY);
-        amplitude += dt*11;
+        amplitude += dt*11*ritmoManual;
         saltoAtual=pulo.altura(agora)*(reduzido.matches ? .23 : 1);
         const balanco = (dx || dy || meta !== null) && !reduzido.matches ? Math.abs(Math.sin(amplitude))*.95 : 0;
         desenhar(balanco + saltoAtual*15);
@@ -284,9 +286,10 @@ export function criarInterior(container, {
         iniciarFrame();
         return true;
     }
-    function direcao(x,y) {
+    function direcao(x,y,ritmo=1) {
         if (removida || suspenso || ficha.open || !Number.isFinite(x) || !Number.isFinite(y)) return;
         const d = Math.hypot(x,y);
+        ritmoManual = d ? ritmo : 1;
         if (!d) {
             if (dx || dy) {
                 dx = 0; dy = 0;
@@ -357,7 +360,7 @@ export function criarInterior(container, {
         if(nave){informacao.hidden=true;modo(true);return;}
         preparando=true;alternar.disabled=true;
         try{
-            const {criarNave3D}=await import("./nave3d.js?v=6a29d2ebbbc4");if(removida)return;
+            const {criarNave3D}=await import("./nave3d.js?v=ea98ae4d44f2");if(removida)return;
             nave=criarNave3D(vista,{aparencia:aparenciaAtual,carregarFichas,aoQuadro:i=>caminharA(i,vista),
                 aoFalhar:falhou3D,aoCamera:posicionarCamera,ocupado:()=>removida||suspenso||document.hidden||!!document.querySelector("dialog[open]")});
             informacao.hidden=true;modo(true);if(suspenso)nave.suspender(true);

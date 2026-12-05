@@ -1,7 +1,7 @@
 import {
     BufferGeometry, Color, Float32BufferAttribute, InstancedMesh, IcosahedronGeometry,
     Mesh, MeshStandardMaterial, Object3D, ShaderMaterial
-} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
 
 export function criarRibeira(cena,curso,altura,random){
     const pos=[],uv=[],tri=[], fatias=100,faixa=12;

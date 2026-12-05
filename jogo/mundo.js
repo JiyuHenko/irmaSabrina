@@ -1,15 +1,14 @@
-import {resolucaoDaCena} from "./resolucao.js?v=6a29d2ebbbc4";
-import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import { etapas } from "./etapas.js?v=6a29d2ebbbc4";
-import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=6a29d2ebbbc4";
-import { bosque3D, vilas3D } from "./obstaculos.js?v=6a29d2ebbbc4";
-import { peregrino, liberarCena } from "./peregrino.js?v=6a29d2ebbbc4";
-import { criarPaisagem } from "./paisagem.js?v=6a29d2ebbbc4";
-import { revestirPovoado } from "./revestimentos.js?v=6a29d2ebbbc4";
-import { lerPiso } from "./chao.js?v=6a29d2ebbbc4";
+import {resolucaoDaCena} from "./resolucao.js?v=ea98ae4d44f2";
+import { Scene, Vector3, PerspectiveCamera, HemisphereLight, DirectionalLight, FogExp2, GLTFLoader, WebGLRenderer, SRGBColorSpace } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import { etapas } from "./etapas.js?v=ea98ae4d44f2";
+import { criarCaminhada, limitesSolidos } from "./caminhada.js?v=ea98ae4d44f2";
+import { vilas3D } from "./obstaculos.js?v=ea98ae4d44f2";
+import { peregrino, liberarCena } from "./peregrino.js?v=ea98ae4d44f2";
+import { criarPaisagem } from "./paisagem.js?v=ea98ae4d44f2";
+import { revestirPovoado } from "./revestimentos.js?v=ea98ae4d44f2";
+import { lerPiso } from "./chao.js?v=ea98ae4d44f2";
 
 const modelos = new URL("./modelos/", import.meta.url);
-const porta = {x:7.65,y:-2.42};
 const rio = z => -1.6+.14*z+.62*Math.sin(.67*z);
 const morros = [[-8,-4.9,3.7,2.2,1.12],[7,-4.7,4.2,2.8,1.47],[1,-6,2,2,1.15],[-9,4,2.8,2,.35],[7.7,3.6,3,2,.6]];
 // Mesma superfície e ponte do gerador Blender em modelos/fontes/modelar.py.
@@ -17,22 +16,27 @@ function relevo(x,z){
     let base=.49+.09*Math.cos(.97*x+.35*z)+.055*Math.sin(1.5*z+.33*x);
     for(const [cx,cz,rx,rz,h] of morros)base+=h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
     const t=Math.max(0,Math.min(1,(Math.abs(x-rio(z))-.52)/.6));
-    return .06+(base-.06)*t;
+    const natural=.06+(base-.06)*t;
+    const afastamento=Math.max(5.22-x,x-10.08,-7.20-z,z-.39,0);
+    const peso=Math.max(0,1-afastamento/.87);
+    const nivel=.94+.42*Math.max(0,Math.min(1,(-2.71-z)/.83));
+    return natural+(nivel-natural)*peso*peso*(3-2*peso);
 }
-const pisoCatedral=relevo(7.65,-4.2)-.09;
-function terrenoLivre(){
+function terrenoLivre(catedral,bosque){
     const solidos=limitesSolidos(1);
-    for(const [x,z] of bosque3D)solidos.retangulo(x,z,.16,.16);
+    for(const [x,z] of bosque)solidos.retangulo(x,z,.16,.16);
     for(const [x,z] of vilas3D)solidos.retangulo(x,z,.41,.42);
     solidos.retangulo(-8.09,1.15,.46,.51);
-    solidos.retangulo(7.65,-4.42,2.09,1.95); // Fachada e corpo da catedral; o adro fica livre.
+    for(const obstaculo of [...catedral.paredes,...catedral.guardas])solidos.retangulo(...obstaculo);
     solidos.retangulo(4.57,.30,.40,.40);
     solidos.retangulo(1.75,2.62,.38,.25);
     solidos.retangulo(-5.27,-2.93,.38,.25);
     return (x,z)=>{
         if(z< -7.23||z>7.23||solidos.bloqueado(x,z))return false;
         const metade=11.8*Math.sqrt(Math.max(.06,1-(z/7.8)**2));
-        if(x< -metade+.32*Math.sin(z*1.4)+.3||x>metade+.38*Math.cos(z*1.14)-.3)return false;
+        let direita=metade+.38*Math.cos(z*1.14);
+        if(z< -3.8)direita=Math.max(direita,10.78-.23*Math.abs(z+5.2)-1.16*Math.max(0,-6.95-z));
+        if(x< -metade+.32*Math.sin(z*1.4)+.3||x>direita-.3)return false;
         return Math.abs(x-rio(z))>.91 || (z>=1.63&&z<=2.21);
     };
 }
@@ -41,7 +45,7 @@ function carregarEstilo() {
     if (document.querySelector("link[data-estilo-diorama]")) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL("mundo.css?v=6a29d2ebbbc4", modelos).href;
+    link.href = new URL("mundo.css?v=ea98ae4d44f2", modelos).href;
     link.dataset.estiloDiorama = "";
     document.head.append(link);
 }
@@ -64,8 +68,8 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
 
     let mapa,trilha;
     try {
-        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=6a29d2ebbbc4",modelos).href),
-            fetch(new URL("trilha.json?v=6a29d2ebbbc4",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
+        [mapa,trilha]=await Promise.all([new GLTFLoader().loadAsync(new URL("compostela.glb?v=ea98ae4d44f2",modelos).href),
+            fetch(new URL("trilha.json?v=ea98ae4d44f2",modelos)).then(r=>{if(!r.ok)throw Error("Trilha indisponível");return r.json();})]);
     } catch(e){renderer.dispose();renderer.forceContextLoss();throw e;}
     carregarEstilo();
     const cena=new Scene(),camera=new PerspectiveCamera(56,1,.035,105);
@@ -86,15 +90,17 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const piso=lerPiso(mapa.scene),alturaDoPiso=(x,z)=>piso(x,z)??relevo(x,z);
     const ancoras=trilha.postes??marcos.map(p=>[p.x-.48,p.z+.38]);
     const postes=ancoras.map(([x,z])=>({x,z,y:alturaDoPiso(x,z)}));
-    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=6a29d2ebbbc4",modelos).href);
-    indices[5]-=7;
-    const rota=pontos.map(p=>({x:p.x,y:p.z}));rota.push(porta);
-    const livre=terrenoLivre(), paredes=limitesSolidos(1);
-    const ambientar=criarPaisagem(cena,postes,alturaDoPiso,pontos,livre,trilha.bosque??[],rio,pisoCatedral+.28,()=>{
+    await revestirPovoado(mapa.scene,new URL("texturas/cantaria.webp?v=ea98ae4d44f2",modelos).href);
+    const catedral=trilha.catedral;
+    const porta={x:catedral.porta[0],y:catedral.porta[1]};
+    const rota=pontos.map(p=>({x:p.x,y:p.z})).concat(catedral.subida.map(([x,y])=>({x,y})));
+    const livre=terrenoLivre(catedral,trilha.bosque), paredes=limitesSolidos(1);
+    const ambientar=criarPaisagem(cena,postes,alturaDoPiso,pontos,livre,trilha.bosque,rio,()=>{
         renderer.shadowMap.needsUpdate=true;atualizar();
     });
     for(const [x,z] of vilas3D)paredes.retangulo(x,z,.43,.44);
-    paredes.retangulo(7.65,-4.42,2.14,2.0);paredes.retangulo(-8.09,1.15,.50,.52);
+    for(const obstaculo of catedral.paredes)paredes.retangulo(...obstaculo);
+    paredes.retangulo(-8.09,1.15,.50,.52);
     const raiz=document.createElement("div");raiz.className="mundo-diorama mundo-terceira-pessoa";
     canvas.setAttribute("aria-label","Galícia em terceira pessoa");
     const cartelas=document.createElement("div");cartelas.className="mundo-cartelas";
@@ -119,9 +125,10 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const botaoPorta=criarBotao("Caminhar até a porta da catedral","mundo-porta");
     botaoPorta.append(document.createElement("span"));cartelas.append(botaoPorta);
     botaoPorta.addEventListener("click",()=>{onRumoPorta();guia.irPorta();});
-    alvos.push({botao:botaoPorta,ponto:new Vector3(porta.x,alturaDoPiso(porta.x,porta.y)+1.12,porta.y),alcance:10});
+    alvos.push({botao:botaoPorta,ponto:new Vector3(porta.x,alturaDoPiso(porta.x,porta.y)+.70,porta.y),alcance:10});
     const moradores=habitantes.map((h,i)=>{
-        const p=pontos[indices[h.etapa]],candidatos=[[.65,-.91],[.94,.51],[-.9,.68],[-.75,-.84],[1.17,0],[0,1.08]];
+        const p=pontos[indices[h.etapa]],candidatos=h.etapa===5?
+            [[1.07,.16],[-1.13,.17]]:[[.65,-.91],[.94,.51],[-.9,.68],[-.75,-.84],[1.17,0],[0,1.08]];
         const [dx,dz]=candidatos.find(([x,z])=>livre(p.x+x,p.z+z)&&Math.hypot(p.x+x-porta.x,p.z+z-porta.y)>.65) || candidatos[0];
         const ator=peregrino();ator.personalizar(h);ator.grupo.scale.setScalar(.307);
         ator.grupo.position.set(p.x+dx,alturaDoPiso(p.x+dx,p.z+dz),p.z+dz);ator.grupo.rotation.y=Math.atan2(-dx,-dz);
@@ -135,7 +142,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     controles.setAttribute("role","group");controles.setAttribute("aria-label","Câmera em terceira pessoa");
     function controle(rotulo,icone,acao){const b=criarBotao(rotulo,"");b.textContent=icone;b.addEventListener("click",acao);controles.append(b);}
     controle("Olhar à esquerda (Q)","↶",()=>girar(-.39));controle("Olhar à direita (R)","↷",()=>girar(.39));
-    controle("Enquadrar a catedral","⌖",()=>{const p=visitante.grupo.position;yaw=anguloCatedral(p.x,p.z);inclinacao=.18;atualizar();});
+    controle("Enquadrar a catedral","⌖",()=>{const p=visitante.grupo.position;yaw=anguloCatedral(p.x,p.z);inclinacao=.14;atualizar();});
     raiz.append(controles);
     const dialogo=document.createElement("dialog");dialogo.className="mundo-fala";
     const personagem=document.createElement("h2");personagem.id="mundo-nome-interlocutor";dialogo.setAttribute("aria-labelledby",personagem.id);
@@ -166,14 +173,25 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     const mirar=new Vector3(),proj=new Vector3();
     function enquadrar(){
         const p=visitante.grupo.position,s=Math.sin(yaw),c=Math.cos(yaw);
-        const boom=distancia*(largura/altura<.73?1.12:1);
+        // Na chegada, abre o quadro na direção das torres. Virar a câmera
+        // devolve a distância habitual de exploração em terceira pessoa.
+        const dx=p.x-porta.x,dz=p.z-porta.y,dist=Math.hypot(dx,dz);
+        const profundidade=dx*s+dz*c;
+        const adro=limitar((7.3-dist)/3.3,0,1)*limitar((profundidade/Math.max(.001,dist)-.55)/.42,0,1)*limitar((dz+.1)/.85,0,1);
+        const retrato=largura/altura<.75;
+        const boom=distancia*(retrato?1.12:1)+adro*(retrato?2.35:1.85);
         let recuo=boom;
         for(let a=.22;a<boom;a+=.09){
             if(paredes.bloqueado(p.x+a*s,p.z+a*c)){recuo=Math.max(.36,a-.16);break;}
         }
         const x=p.x+s*recuo,z=p.z+c*recuo;
         const y=Math.max(p.y+.37+recuo*Math.tan(inclinacao),alturaDoPiso(x,z)+.14);
-        camera.position.set(x,y,z);mirar.set(p.x-.46*s,p.y+.36,p.z-.46*c);camera.lookAt(mirar);camera.updateMatrixWorld();
+        const normal=Math.atan2(p.y+.36-y,recuo+.46);
+        const anguloPe=Math.atan2(p.y-y,recuo);
+        const anguloTorre=Math.atan2(5.72-y,Math.max(.4,recuo+profundidade+.45));
+        const alturaMira=normal+adro*((anguloPe+anguloTorre)*.5-normal)+limitar((.14-inclinacao)*1.03,-.55,.88);
+        camera.position.set(x,y,z);mirar.set(p.x-.46*s,y+(recuo+.46)*Math.tan(alturaMira),p.z-.46*c);
+        camera.lookAt(mirar);camera.updateMatrixWorld();
         for(const alvo of alvos){
             const d=Math.hypot(alvo.ponto.x-p.x,alvo.ponto.z-p.z);
             proj.copy(alvo.ponto).project(camera);
@@ -210,7 +228,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     });
     canvas.addEventListener("pointermove",e=>{
         if(origem?.id!==e.pointerId)return;
-        e.stopPropagation();yaw-=(e.clientX-origem.x)*.008;inclinacao=limitar(inclinacao+(e.clientY-origem.y)*.003,-.01,.82);
+        e.stopPropagation();yaw-=(e.clientX-origem.x)*.008;inclinacao=limitar(inclinacao+(e.clientY-origem.y)*.003,-.64,.82);
         origem.x=e.clientX;origem.y=e.clientY;atualizar();
     });
     canvas.addEventListener("lostpointercapture",()=>{origem=null;canvas.classList.remove("girando");});
@@ -227,7 +245,7 @@ export async function criarMundo(container,{etapa=0,aparencia={},onSelecionar=()
     document.addEventListener("visibilitychange",atualizar);
     redimensionar();
     guia=criarCaminhada({rota,indices,porta,etapa,posicaoLivre,onChegar,onSemRota,livre,
-        onPerto:p=>{pertoTrilha=p;informarPerto(true);},celula:.22,velocidade:2.05,raioEtapa:.70,raioPorta:.40,
+        onPerto:p=>{pertoTrilha=p;informarPerto(true);},celula:.22,velocidade:2.05,raioEtapa:.70,raioPorta:.32,
         orientar:(x,y)=>[x*Math.cos(yaw)+y*Math.sin(yaw),-x*Math.sin(yaw)+y*Math.cos(yaw)],
         aoMarcar:i=>{alvos.slice(0,indices.length).forEach((t,j)=>{if(j===i)t.botao.setAttribute("aria-current","step");else t.botao.removeAttribute("aria-current");});},
         aoMover:(p,angulo,andando,delta,salto=0)=>{

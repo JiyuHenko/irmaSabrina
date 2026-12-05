@@ -1,7 +1,7 @@
 import {
     BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, InstancedMesh, Mesh,
     MeshStandardMaterial, Object3D, PlaneGeometry, SRGBColorSpace, Vector3
-} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
 
 function graveto(pinheiro,random) {
     const tela=document.createElement("canvas");tela.width=tela.height=256;
@@ -99,7 +99,7 @@ export function criarBosque(cena,arvores,random,atualizar){
         const c=tela.getContext("2d");c.clearRect(0,0,tela.width,tela.height);
         c.drawImage(imagem,0,0,tela.width,tela.height);folhosas.needsUpdate=true;atualizar();
     };
-    imagem.src=new URL("./modelos/texturas/ramo-carvalho.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    imagem.src=new URL("./modelos/texturas/ramo-carvalho.webp?v=ea98ae4d44f2",import.meta.url).href;
     folhosas.addEventListener("dispose",()=>{ativa=false;imagem.onload=null;});
     copas.forEach((lista,i)=>{
         const m=new MeshStandardMaterial({map:i?agulhas:folhosas,side:DoubleSide,alphaTest:.46,roughness:1,

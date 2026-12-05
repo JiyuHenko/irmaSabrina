@@ -2,9 +2,9 @@ import {
     BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
     Group, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
     SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, RepeatWrapping, TorusGeometry, Vector3
-} from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
+} from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
 
-import {criarVitrais} from "./vitrais.js?v=6a29d2ebbbc4";
+import {criarVitrais} from "./vitrais.js?v=ea98ae4d44f2";
 
 const tons = [
     {alto:"#253959", fundo:"#a3abad", sol:"#ffe1ae", pedra:["#7b7980","#8a898a","#8b817a","#97908a"], luz:"#ffd184", casa:"#817779", floresta:"#365b53"},
@@ -44,7 +44,7 @@ function texturaCeu(paleta,rnd,interior) {
             ctx.globalAlpha=1;ctx.fillStyle=nevoa;ctx.fillRect(0,229,1024,86);ctx.restore();
             tex.needsUpdate=true;
         };
-        horizonte.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=6a29d2ebbbc4",import.meta.url).href;
+        horizonte.src=new URL("./modelos/texturas/serras-da-galicia.webp?v=ea98ae4d44f2",import.meta.url).href;
         tex.addEventListener("dispose",()=>{horizonte.onload=null;});
     }
     return tex;
@@ -127,7 +127,7 @@ function oficina(cena) {
         blocoTalhado.needsUpdate=true;
     }
     amostra.addEventListener("load",aplicarAmostra,{once:true});
-    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=6a29d2ebbbc4",import.meta.url).href;
+    amostra.src=new URL("./modelos/texturas/cantaria.webp?v=ea98ae4d44f2",import.meta.url).href;
     argamassa.addEventListener("dispose",()=>amostra.removeEventListener("load",aplicarAmostra));
     const brilho=new MeshBasicMaterial({toneMapped:false});
     const formas=new Map(), aux=new Object3D(), vetor=new Vector3(), cima=new Vector3(0,1,0);

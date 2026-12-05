@@ -1,8 +1,8 @@
-import {resolucaoDaCena} from "./resolucao.js?v=6a29d2ebbbc4";
-import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import { peregrino } from "./peregrino.js?v=6a29d2ebbbc4";
-import { travessias } from "./travessia.js?v=6a29d2ebbbc4";
-import { construirCenario } from "./cenarios3d.js?v=6a29d2ebbbc4";
+import {resolucaoDaCena} from "./resolucao.js?v=ea98ae4d44f2";
+import { DirectionalLight, Fog, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import { peregrino } from "./peregrino.js?v=ea98ae4d44f2";
+import { travessias, inicioDoSaltoAssistido, ritmoMaximoNaTravessia } from "./travessia.js?v=ea98ae4d44f2";
+import { construirCenario } from "./cenarios3d.js?v=ea98ae4d44f2";
 
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const velocidade=4.25, impulso=5.85, gravidade=13.4, margemPes=.12;
@@ -52,7 +52,7 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
 
     let salvo=Boolean(marcoInicial),piso=salvo?meio:0;
     let x=pisos[piso].x,z=-pisos[piso].inicio-(salvo?1.22:.75),y=pisos[piso].y;
-    let dx=0,dz=0,vy=0,coyote=.12,filaSalto=0,angulo=Math.PI,tempo=0,passada=0;
+    let dx=0,dz=0,ritmoManual=1,vy=0,coyote=.12,filaSalto=0,angulo=Math.PI,tempo=0,passada=0;
     let suspensa=false,encerrada=false,perdeu=false,quadro=0,ultimoTempo=performance.now(),ultimaPintura=-1;
     let contato="",ambienteAtivado=false,largura=0,altura=0;
     const reduz=matchMedia("(prefers-reduced-motion: reduce)"),alvoCamera=new Vector3(),olhar=new Vector3();
@@ -99,10 +99,15 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
         const anteriorY=y,anteriorZ=z,atual=piso!==null?pisos[piso]:null;
         const dentroDaLargura=p=>Math.abs(x-p.x)<=p.largura/2+margemPes;
         const sobre=p=>dentroDaLargura(p)&&-z>=p.inicio-margemPes&&-z<=p.fim+margemPes;
-        if(atual && ajudaSalto?.() && dz<-.15 && piso<pisos.length-1 && -z>=atual.fim-.30)filaSalto=.16;
+        const rapidez=velocidade*ritmoManual;
+        if(atual && ajudaSalto?.() && dz<-.15 && piso<pisos.length-1){
+            const proxima=pisos[piso+1];
+            const partida=ritmoManual===1 ? atual.fim-.30 : inicioDoSaltoAssistido(atual.fim-.30,proxima.inicio,proxima.fim,proxima.y-atual.y,-dz*rapidez,impulso,gravidade);
+            if(-z>=partida)filaSalto=.16;
+        }
         if(filaSalto>0 && coyote>0){vy=impulso;piso=null;coyote=0;filaSalto=0;}
-        x=limitar(x+dx*velocidade*dt,-8,8);
-        z=limitar(z+dz*velocidade*dt,-ultimo.fim+.25,-.18);
+        x=limitar(x+dx*rapidez*dt,-8,8);
+        z=limitar(z+dz*rapidez*dt,-ultimo.fim+.25,-.18);
         if(atual && piso!==null && !sobre(atual)){piso=null;coyote=.12;}
         if(piso===null){
             y+=vy*dt-.5*gravidade*dt*dt;vy-=gravidade*dt;
@@ -116,7 +121,7 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
         if(dx||dz){
             const face=Math.atan2(dx,dz);
             angulo+=Math.atan2(Math.sin(face-angulo),Math.cos(face-angulo))*(1-Math.exp(-dt*16));
-            passada+=dt*12*Math.min(1,Math.hypot(dx,dz));
+            passada+=dt*12*ritmoManual*Math.min(1,Math.hypot(dx,dz));
         }
         if(piso===meio && !salvo && -z>pisos[meio].inicio+.33){
             salvo=true;aoMarco();dica.textContent="Bandeira alcançada. A travessia continua daqui se você cair.";
@@ -137,9 +142,10 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
             ultimoTempo=performance.now();quadro=requestAnimationFrame(rodar);
         }
     }
-    function direcao(h,v){
+    function direcao(h,v,ritmo=1){
         if(suspensa||encerrada||perdeu)return;
         const n=Math.max(1,Math.hypot(h,v));dx=h/n;dz=v/n;
+        ritmoManual=dx||dz ? Math.min(ritmo,ritmoMaximoNaTravessia) : 1;
     }
     function pular(){if(!suspensa&&!encerrada&&!perdeu)filaSalto=.17;}
     function interagir(){
@@ -147,9 +153,9 @@ export function criarTravessia3D(host, {indice,aparencia,marcoInicial,aoMarco,ao
         if(contato==="reliquia"){aoFim(indice);return;}
         if(contato==="ambiente"){ambienteAtivado=true;cenario.ativar();dica.textContent=cenario.resposta;checarObjetos();}
     }
-    function suspender(){suspensa=true;dx=dz=filaSalto=0;cancelAnimationFrame(quadro);quadro=0;}
+    function suspender(){suspensa=true;dx=dz=filaSalto=0;ritmoManual=1;cancelAnimationFrame(quadro);quadro=0;}
     function retomar(){suspensa=false;agendar();}
-    function visibilidade(){if(document.hidden){dx=dz=filaSalto=0;cancelAnimationFrame(quadro);quadro=0;}else agendar();}
+    function visibilidade(){if(document.hidden){dx=dz=filaSalto=0;ritmoManual=1;cancelAnimationFrame(quadro);quadro=0;}else agendar();}
     function perda(e){e.preventDefault();perdeu=true;cancelAnimationFrame(quadro);quadro=0;host.dispatchEvent(new CustomEvent("travessia-sem-contexto"));}
     const observador=new ResizeObserver(tamanho);observador.observe(host);
     canvas.addEventListener("webglcontextlost",perda);document.addEventListener("visibilitychange",visibilidade);

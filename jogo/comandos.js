@@ -5,14 +5,15 @@ const teclas = {
 const campoDeTexto = "input,textarea,select,[contenteditable]:not([contenteditable=false]),dialog";
 const controle = "button,a,summary,label,input,select,textarea,dialog,[contenteditable=true],[role=button],[role=link]";
 const raio = 38, zonaMorta = 6;
+const ritmoDeCorrida = 1.6;
 
 export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) {
     const mapa = document.getElementById("area-exploravel");
     const pad = document.getElementById("direcional");
     const base = document.getElementById("analogico");
     const acoes = document.getElementById("acoes-toque");
-    const tecladas = new Set(), setas = new Map(), pressionadas = new Map();
-    let polegar = null, ultimoX = 0, ultimoY = 0;
+    const tecladas = new Set(), shifts = new Set(), setas = new Map(), pressionadas = new Map();
+    let polegar = null, ultimoX = 0, ultimoY = 0, ultimoRitmo = 1;
 
     function enviar() {
         const ativos = new Set([...tecladas,...setas.values()].map(t => teclas[t].join(",")));
@@ -22,8 +23,9 @@ export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) 
         x /= escala; y /= escala;
         for (const botao of pad.querySelectorAll("[data-tecla]"))
             botao.classList.toggle("pressionado",ativos.has(teclas[botao.dataset.tecla].join(",")));
-        if (x === ultimoX && y === ultimoY) return;
-        ultimoX = x; ultimoY = y; direcao(x,y);
+        const ritmo = shifts.size && tecladas.size && (x || y) ? ritmoDeCorrida : 1;
+        if (x === ultimoX && y === ultimoY && ritmo === ultimoRitmo) return;
+        ultimoX = x; ultimoY = y; ultimoRitmo = ritmo; direcao(x,y,ritmo);
         if (!x && !y) aoParar();
     }
     function soltar(elemento,id) {
@@ -40,7 +42,7 @@ export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) 
         for (const [id,botao] of pressionadas) {
             botao.classList.remove("pressionado"); soltar(botao,id);
         }
-        pressionadas.clear(); tecladas.clear(); setas.clear(); enviar();
+        pressionadas.clear(); tecladas.clear(); shifts.clear(); setas.clear(); enviar();
     }
     function acionar(acao) {
         if (!disponivel()) return;
@@ -54,10 +56,15 @@ export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) 
             if (!e.repeat) acionar(e.code === "Space" ? "pular" : "interagir");
             e.preventDefault(); return;
         }
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+            if (!e.repeat) { shifts.add(e.code); enviar(); }
+            return;
+        }
         if (!teclas[e.code]) return;
-        e.preventDefault(); tecladas.add(e.code); enviar();
+        e.preventDefault();
+        if (!e.repeat) { tecladas.add(e.code); enviar(); }
     });
-    window.addEventListener("keyup",e => { if (tecladas.delete(e.code)) enviar(); });
+    window.addEventListener("keyup",e => { if (shifts.delete(e.code) || tecladas.delete(e.code)) enviar(); });
 
     // O centro acompanha o dedo depois do alcance máximo, inclusive ao mudar de rumo.
     function atualizarPolegar(e) {
@@ -141,5 +148,5 @@ export function ligarComandos({disponivel, direcao, aoParar, interagir, pular}) 
     }
     window.addEventListener("blur",limpar);
     document.addEventListener("visibilitychange",() => { if (document.hidden) limpar(); });
-    return {limpar};
+    return {limpar,reaplicar:() => direcao(ultimoX,ultimoY,ultimoRitmo)};
 }

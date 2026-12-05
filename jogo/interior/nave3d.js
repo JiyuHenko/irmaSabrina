@@ -1,9 +1,9 @@
-import {resolucaoDaCena} from "../resolucao.js?v=6a29d2ebbbc4";
-import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import {peregrino,liberarCena} from "../peregrino.js?v=6a29d2ebbbc4";
-import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=6a29d2ebbbc4";
-import {construirGaleria} from "./galeria.js?v=6a29d2ebbbc4";
-import {expositores,locais,porta,transitavel} from "./geometria.js?v=6a29d2ebbbc4";
+import {resolucaoDaCena} from "../resolucao.js?v=ea98ae4d44f2";
+import {Color,DirectionalLight,Fog,HemisphereLight,PerspectiveCamera,PointLight,Scene,SRGBColorSpace,Vector3,WebGLRenderer} from "../vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import {peregrino,liberarCena} from "../peregrino.js?v=ea98ae4d44f2";
+import {construirCatedral,escala,mundoX,mundoZ} from "./arquitetura.js?v=ea98ae4d44f2";
+import {construirGaleria} from "./galeria.js?v=ea98ae4d44f2";
+import {expositores,locais,porta,transitavel} from "./geometria.js?v=ea98ae4d44f2";
 
 function dentroDoQuadro(pontos,x,y){
     let sinal=0;
@@ -22,11 +22,12 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
     canvas.setAttribute("aria-label","Nave tridimensional da catedral com uma galeria de fotografias. Arraste para olhar ao redor.");
     const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
     renderer.outputColorSpace=SRGBColorSpace;
-    const cena=new Scene();cena.background=new Color("#343241");cena.fog=new Fog("#686070",22,87);
+    const cena=new Scene();cena.background=new Color("#403b38");cena.fog=new Fog("#a29a90",30,115);
     const camera=new PerspectiveCamera(67,1,.065,105);
-    cena.add(new HemisphereLight("#c5cee5","#817884",.81));
-    const poente=new DirectionalLight("#f3ca9f",1.22);poente.position.set(12,9,7);cena.add(poente);
-    const luar=new DirectionalLight("#a5afd3",.60);luar.position.set(13,8,-19);cena.add(luar);
+    cena.add(new HemisphereLight("#f3ece2","#a8a399",1.14));
+    const poente=new DirectionalLight("#f3d9ae",1.22);poente.position.set(12,9,7);cena.add(poente);
+    const luar=new DirectionalLight("#b0c0d6",.72);luar.position.set(13,8,-19);cena.add(luar);
+    const capela=new PointLight("#ffdfa3",28,12,1.55);capela.position.set(1.15,4.15,mundoZ(136));cena.add(capela);
     const candeia=new PointLight("#ffdab8",6.3,8,1.9);cena.add(candeia);
     const avatar=peregrino();avatar.personalizar(aparencia);cena.add(avatar.grupo);
     let removida=false,ativa=true,suspensa=false,largura=1,altura=1,yaw=0,inclinacao=.06;
@@ -81,7 +82,9 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
     }
     function olharExpositor(i){
         if(!ultimoP||!expositores[i])return;
-        const e=expositores[i];yaw=Math.atan2(ultimoP.x-e.x,ultimoP.y-e.y);inclinacao=0;
+        const alvo=locais[i].olhar ?? expositores[i];
+        yaw=Math.atan2(ultimoP.x-alvo.x,ultimoP.y-alvo.y);
+        inclinacao=locais[i].olhar ? -.22 : .32;
         atualizarCamera();renderizar();aoCamera();
     }
     function projetarPino(i){
@@ -89,7 +92,7 @@ export function criarNave3D(vista,{aparencia,carregarFichas,aoQuadro,aoFalhar,ao
         const saida=i===locais.length,l=saida?porta:expositores[i];
         const dist=Math.hypot(ultimoP.x-l.x,ultimoP.y-l.y)*escala;
         if(dist>8.6||(saida&&dist<2.0))return null;
-        const v=new Vector3(mundoX(l.x),saida?.8:2.63,mundoZ(l.y)).project(camera);
+        const v=new Vector3(mundoX(l.x),saida?.8:2.13,mundoZ(l.y)).project(camera);
         if(v.z<=-1||v.z>=1||Math.abs(v.x)>.91||Math.abs(v.y)>.88)return null;
         return {x:(v.x+1)*largura/2,y:(1-v.y)*altura/2};
     }

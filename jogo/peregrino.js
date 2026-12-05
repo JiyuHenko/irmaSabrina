@@ -1,5 +1,5 @@
-import { CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "./vendor/three-0.187.0.js?v=6a29d2ebbbc4";
-import { talhar, texturaTraje } from "./talhe.js?v=6a29d2ebbbc4";
+import { CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from "./vendor/three-0.187.0.js?v=ea98ae4d44f2";
+import { talhar, texturaTraje } from "./talhe.js?v=ea98ae4d44f2";
 
 const la="#686859",linho="#bcb08e",couro="#684532",cera="#b4865c",sola="#352d29",castanho="#45352e",bronze="#b29a60",marfim="#e2d4ad";
 const iniciais={capa:"#a34e55",pele:"#b78063",prega:"#713f46",sombraPele:"#95664f",boca:"#985f54"};

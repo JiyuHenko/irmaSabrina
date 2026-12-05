@@ -1,4 +1,4 @@
-const arquivo = new URL("./audio/vigilia-das-estrelas.mp3?v=6a29d2ebbbc4", import.meta.url);
+const arquivo = new URL("./audio/vigilia-das-estrelas.mp3?v=ea98ae4d44f2", import.meta.url);
 
 export function criarTrilha() {
     const musica = new Audio();

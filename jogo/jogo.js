@@ -1,16 +1,16 @@
-import {definirResolucao} from "./resolucao.js?v=6a29d2ebbbc4";
-import { etapas, mantos, peles, chapeus } from "./etapas.js?v=6a29d2ebbbc4";
-import { missoes, paginas } from "./missoes.js?v=6a29d2ebbbc4";
-import { criarExploracao } from "./exploracao.js?v=6a29d2ebbbc4";
-import { criarCaderno } from "./caderno.js?v=6a29d2ebbbc4";
-import { criarNarrativa } from "./narrativa.js?v=6a29d2ebbbc4";
-import { criarTrilha } from "./trilha.js?v=6a29d2ebbbc4";
-import { travessias } from "./travessia.js?v=6a29d2ebbbc4";
-import { abrirPartida } from "./partida.js?v=6a29d2ebbbc4";
-import { ligarInterface } from "./interface.js?v=6a29d2ebbbc4";
+import {definirResolucao} from "./resolucao.js?v=ea98ae4d44f2";
+import { etapas, mantos, peles, chapeus } from "./etapas.js?v=ea98ae4d44f2";
+import { missoes, paginas } from "./missoes.js?v=ea98ae4d44f2";
+import { criarExploracao } from "./exploracao.js?v=ea98ae4d44f2";
+import { criarCaderno } from "./caderno.js?v=ea98ae4d44f2";
+import { criarNarrativa } from "./narrativa.js?v=ea98ae4d44f2";
+import { criarTrilha } from "./trilha.js?v=ea98ae4d44f2";
+import { travessias } from "./travessia.js?v=ea98ae4d44f2";
+import { abrirPartida } from "./partida.js?v=ea98ae4d44f2";
+import { ligarInterface } from "./interface.js?v=ea98ae4d44f2";
 
-import {criarPedidos,pedidos} from "./pedidos.js?v=6a29d2ebbbc4";
-import {criarSomDoCaminho} from "./som-do-caminho.js?v=6a29d2ebbbc4";
+import {criarPedidos,pedidos} from "./pedidos.js?v=ea98ae4d44f2";
+import {criarSomDoCaminho} from "./som-do-caminho.js?v=ea98ae4d44f2";
 const el = id => document.getElementById(id);
 const aparenciaInicial = {nome:"", capa:mantos[0][1], pele:peles[1][1], chapeu:"viajante"};
 const memoriaInicial = {iniciou:false, etapa:0, selos:[], aparencia:aparenciaInicial, som:true, modo:"3D"};
@@ -153,7 +153,7 @@ async function personalizar(iniciar=false) {
     el("avatar-preview").replaceChildren(svgViajante(rascunho));
     abrir(el("alfaiate"));
     try {
-        const {criarRetrato}=await import("./retrato3d.js?v=6a29d2ebbbc4");
+        const {criarRetrato}=await import("./retrato3d.js?v=ea98ae4d44f2");
         if(pedido===pedidoRetrato && el("alfaiate").open)retrato=criarRetrato(el("avatar-preview"),rascunho);
     } catch { /* O mesmo viajante pode ser personalizado com o retrato ilustrado. */ }
 }
